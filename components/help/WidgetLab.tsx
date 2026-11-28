@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readUpload, saveUpload } from "@/lib/help/labstore";
+import { shortLink } from "@/lib/shortlink";
 
 /** Widget lab: every StackBack storefront widget, placed on a real product form, in the
  *  store's colours, with a link that shows exactly that to anybody.
@@ -302,7 +303,7 @@ export default function WidgetLab() {
   const shareUrl = () => `${window.location.origin}/widget-lab/pdp.html#c=${code}`;
   const labUrl = () => `${window.location.origin}${window.location.pathname}${window.location.search}#/widgets/${code}`;
   const copy = async (what: "share" | "lab") => {
-    const url = what === "share" ? shareUrl() : labUrl();
+    const url = what === "share" ? await shortLink("w", "pdp", code, shareUrl()) : labUrl();
     try { await navigator.clipboard.writeText(url); } catch { window.prompt("Copy this link", url); }
     setCopied(what); setTimeout(() => setCopied(null), 1800);
   };

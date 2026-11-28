@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { mapShopifyProducts, parseCollection, type ShopifyProduct } from "@/lib/help/collection";
+import { shortLink } from "@/lib/shortlink";
 
 /** Landing Page Lab: the real StackBack landing page designs (the SB_LP_* design files, built
  *  by scripts/build-lp-design.mjs into public/lp-design), driven from here.
@@ -272,7 +273,7 @@ export default function LandingLab() {
   }
 
   const copy = async () => {
-    const url = `${window.location.origin}/lp-design/${page}.html#c=${shareCode}`;
+    const url = await shortLink("l", page, shareCode, `${window.location.origin}/lp-design/${page}.html#c=${shareCode}`);
     try { await navigator.clipboard.writeText(url); } catch { window.prompt("Copy this link", url); }
     setCopied(true); setTimeout(() => setCopied(false), 1600);
   };

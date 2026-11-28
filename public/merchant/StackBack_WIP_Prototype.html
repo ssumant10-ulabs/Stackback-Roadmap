@@ -358,9 +358,21 @@ function placeholder(m){
     + '</div>';
 }
 
-function go(id, ix){
+/* Every module and screen has its own address: #<module>/<screen-slug>. Clicks push a history
+   entry (back and forward work); opening a link or pressing back replaces nothing. */
+function slug(t){ return String(t).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+function hashFor(id, ix){ var m=byId(id), s=m && m.screens[ix||0]; return '#'+id+(s?'/'+slug(s.label):''); }
+function fromHash(){
+  var h=decodeURIComponent(location.hash.replace(/^#/,'')).split('/'), m=byId(h[0]);
+  if(!m) return null;
+  var ix=0; if(h[1]) m.screens.forEach(function(s,i){ if(slug(s.label)===h[1]) ix=i; });
+  return {id:h[0], ix:ix};
+}
+function go(id, ix, noPush){
   sel=id; screenIx=ix||0;
   var m=byId(id);
+  var h=hashFor(id, screenIx);
+  if(location.hash!==h){ if(noPush) history.replaceState(null,'',h); else history.pushState(null,'',h); }
   renderNav(); renderSubbar(m);
 
   var stage=$('stage');
@@ -459,9 +471,10 @@ function downloadScreen(s, btn){
 
 $('bellBtn').onclick = function(){ go('notif',0); };
 
-/* deep link: ?m=orders opens straight into a module */
-var qm = (location.search.match(/[?&]m=([a-z]+)/)||[])[1];
-go(byId(qm)?qm:'orders', 0);
+/* deep links: #plans/create-subscription-plan (every module and screen), or the older ?m=orders */
+addEventListener('popstate', function(){ var t=fromHash(); if(t) go(t.id, t.ix, true); });
+var qm = (location.search.match(/[?&]m=([a-z]+)/)||[])[1], t0=fromHash();
+if(t0) go(t0.id, t0.ix, true); else go(byId(qm)?qm:'orders', 0, true);
 </script>
 </body>
 </html>
