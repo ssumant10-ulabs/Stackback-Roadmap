@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readUpload, saveUpload } from "@/lib/help/labstore";
-import { shortLink } from "@/lib/shortlink";
+import { openShort, shortLink } from "@/lib/shortlink";
 
 /** Widget lab: every StackBack storefront widget, placed on a real product form, in the
  *  store's colours, with a link that shows exactly that to anybody.
@@ -738,7 +738,8 @@ export default function WidgetLab() {
               <button type="button" className={view === "mobile" ? "on" : ""} onClick={() => setView("mobile")}>Mobile</button>
             </div>
             <p className="hc-labname"><b>{item.name}</b><span>{item.hint}</span></p>
-            <a className="hc-btn ghost" href={`/widget-lab/pdp.html#c=${code}`} target="_blank" rel="noreferrer">Open</a>
+            <button type="button" className="hc-btn ghost"
+              onClick={() => mode === "upload" ? window.open(`/widget-lab/pdp.html#c=${code}`, "_blank", "noreferrer") : openShort("w", "pdp", code, shareUrl())}>Open</button>
             <button type="button" className="hc-btn primary" onClick={() => copy("share")} disabled={mode === "upload"}
               title={mode === "upload" ? "An uploaded page stays in this browser. Use a product link to share." : undefined}>
               {copied === "share" ? "Link copied" : "Copy share link"}
