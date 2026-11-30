@@ -9,7 +9,10 @@ import { fbDb } from "@/lib/firebase";
  *  With no Firebase, or if the write fails, the long `#c=` link is returned unchanged. */
 
 const ALPH = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/** Production share links use the masked preview domain; local and preview builds keep their own. */
+const PREVIEW_HOST = "https://stackback-widget-preview.vercel.app";
 export const SHORT_ORIGIN = process.env.NEXT_PUBLIC_SHORT_ORIGIN || "";
+const originFor = () => SHORT_ORIGIN || (window.location.hostname === "stackback-roadmap.vercel.app" ? PREVIEW_HOST : window.location.origin);
 
 export async function shortLink(kind: "w" | "l", page: string, code: string, longUrl: string): Promise<string> {
   const db = fbDb();
@@ -20,5 +23,5 @@ export async function shortLink(kind: "w" | "l", page: string, code: string, lon
   } catch {
     return longUrl;
   }
-  return `${SHORT_ORIGIN || window.location.origin}/${kind}/${id}`;
+  return `${originFor()}/${kind}/${id}`;
 }
