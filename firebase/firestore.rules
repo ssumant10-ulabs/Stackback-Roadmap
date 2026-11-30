@@ -12,6 +12,18 @@ service cloud.firestore {
     match /app/{docId} {
       allow read, write: if allowed();
     }
+    // Short preview links from the Widget lab and Landing Page Lab (lib/shortlink.ts).
+    // Anyone may open one; anyone may create one, but only in this exact shape; nobody edits.
+    match /links/{id} {
+      allow read: if true;
+      allow create: if id.matches('^[A-Za-z0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['c', 'k', 'p', 'at'])
+        && request.resource.data.c is string && request.resource.data.c.size() <= 8000
+        && request.resource.data.k in ['w', 'l']
+        && request.resource.data.p is string && request.resource.data.p.matches('^[a-z0-9-]{1,40}$')
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

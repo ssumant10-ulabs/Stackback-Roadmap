@@ -2,6 +2,8 @@
    design bundle runs, which builds its colours and products once at load. A new hash reloads. */
 (function () {
   var m = /#c=([A-Za-z0-9_-]+)/.exec(location.hash);
+  /* A short link (/l/{id}) serves this page with the code injected as window.__SB_C. */
+  if (!m && window.__SB_C) m = [null, String(window.__SB_C)];
   var cfg = {};
   if (m) {
     try {
