@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { mapShopifyProducts, parseCollection, type ShopifyProduct } from "@/lib/help/collection";
-import { shortLink } from "@/lib/shortlink";
+import { openShort, shortLink } from "@/lib/shortlink";
 
 /** Landing Page Lab: the real StackBack landing page designs (the SB_LP_* design files, built
  *  by scripts/build-lp-design.mjs into public/lp-design), driven from here.
@@ -505,7 +505,8 @@ export default function LandingLab() {
               <button type="button" className={view === "mobile" ? "on" : ""} onClick={() => setView("mobile")}>Mobile</button>
             </div>
             <p className="hc-labname"><b>{item.name}</b><span>{item.hint}</span></p>
-            <a className="hc-btn ghost" href={`/lp-design/${page}.html#c=${shareCode}`} target="_blank" rel="noreferrer">Open</a>
+            <button type="button" className="hc-btn ghost"
+              onClick={() => openShort("l", page, shareCode, `${window.location.origin}/lp-design/${page}.html#c=${shareCode}`)}>Open</button>
             <button type="button" className="hc-btn primary" onClick={copy}>{copied ? "Link copied" : "Copy share link"}</button>
           </div>
 
