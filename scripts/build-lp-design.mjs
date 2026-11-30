@@ -84,6 +84,10 @@ function __labProducts(cats) {
 function __labPayKey(id) { const x = String(id).toLowerCase(); return x === "perdelivery" ? "perDelivery" : x === "payasyougo" ? "payg" : x; }
 function __labPayOn(id) { const P = __LAB.pay; return !P || !P.length || P.indexOf(__labPayKey(id)) >= 0; }
 function __labPayStart(vocab) { return vocab.find(__labPayOn) || vocab[0]; }
+/* Prepaid only: an endless plan cannot be prepaid, so Endless is forced off. */
+function __labPrepaidOnly() { const P = __LAB.pay; return !!(P && P.length && P.every((k) => k === "upfront")); }
+/* Sections the lab switched off that the design has to drop itself (not just hide by CSS). */
+function __labHidden(k) { return (__LAB.hide || []).indexOf(k) >= 0; }
 /* Complete your routine: the collection's products in the design's upsell card shape. */
 function __labUpsell(subs, bundles) {
   const U = __LAB.upsell;
@@ -208,6 +212,9 @@ ${setup}
   s = must(s, '<button key={id} onClick={() => onChange(id)} className="sb-anim"', '<button key={id} data-lab-pay={id} onClick={() => onChange(id)} className="sb-anim"', 1, "gift pay toggle");
   for (const id of ["upfront", "perdelivery", "payg"]) s = must(s, `onClick={() => setSelected("${id}")}`, `data-lab-pay="${id}" onClick={() => setSelected("${id}")}`, 1, `single ${id}`);
   s = must(s, "<button key={plan.id} onClick={() => { setSelected(plan.id); setMilestonesOpen(true); }}", "<button key={plan.id} data-lab-pay={plan.id} onClick={() => { setSelected(plan.id); setMilestonesOpen(true); }}", 1, "intl pay");
+  /* prepaid only forces Endless off; free gifts can be switched off */
+  s = must(s, "const endless = P.endless !== false;", "const endless = P.endless !== false && !__labPrepaidOnly();", 1, "sub endless vs prepaid");
+  s = must(s, "if (!items || items.length === 0) return null;", 'if (!items || items.length === 0 || __labHidden("gifts")) return null;', 1, "sub gifts off");
   s = must(s, 'const [selected, setSelected] = useState("upfront");', 'const [selected, setSelected] = useState(__labPayStart(["upfront", "perdelivery", "payg"]));', 2, "sub single start");
   s = must(s, 'const [payMode, setPayMode] = useState("upfront");', 'const [payMode, setPayMode] = useState(__labPayStart(["upfront", "perDelivery", "payg"]));', 2, "sub toggle start");
   /* pincode only: the delivery popup's country + state row */
