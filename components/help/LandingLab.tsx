@@ -45,8 +45,9 @@ const DEFAULT_PAY = ["upfront", "perDelivery"];
 const KITLIKE = /\b(kit|duo|trio|combo|bundle|box|set|pack of|hamper|starter)\b/i;
 
 /* The Subscription V2 sections the admin's Content tab can switch, in page order. The first
-   two sit inside the product form; the rest are the page below it. */
+   three sit inside the product form; the rest are the page below it. */
 const SECTIONS: { k: string; name: string; festive?: boolean }[] = [
+  { k: "gifts", name: "Free gifts" },
   { k: "trust", name: "Trust cards" },
   { k: "quickq", name: "Quick questions" },
   { k: "payway", name: "Pay your way" },
@@ -361,7 +362,8 @@ export default function LandingLab() {
                   );
                 })}
               </div>
-              <p className="hc-labhint">Only these show on the page. At least one stays on.</p>
+              <p className="hc-labhint">Only these show on the page. At least one stays on.
+                {sub && (s.pay || DEFAULT_PAY).every((k) => k === "upfront") ? " Prepaid only: Endless is off, since prepaid needs a set number of deliveries." : ""}</p>
             </fieldset>
           )}
           {pane === "settings" && sub && (
@@ -386,7 +388,7 @@ export default function LandingLab() {
               </label>
               <div className="hc-labrow">
                 <button type="button" className="hc-linkish" onClick={() => set("hide", [])}>Show all</button>
-                <button type="button" className="hc-linkish" onClick={() => set("hide", SECTIONS.slice(2).map((x) => x.k))}>Hide all below the product</button>
+                <button type="button" className="hc-linkish" onClick={() => set("hide", SECTIONS.slice(3).map((x) => x.k))}>Hide all below the product</button>
               </div>
             </fieldset>
           )}
