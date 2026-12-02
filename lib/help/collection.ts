@@ -15,7 +15,7 @@ export type ShopifyProduct = {
 const abs = (s: unknown) => { const v = String(s || ""); return v.startsWith("//") ? "https:" + v : v; };
 
 export function mapShopifyProducts(list: ShopifyProduct[]): LabProduct[] {
-  return list.slice(0, 120).map((p) => {
+  return list.slice(0, 1000).map((p) => {
     const vs = p.variants || [];
     const prices = vs.map((v) => Number(v.price)).filter((n) => n > 0);
     const price = prices.length ? Math.min(...prices) : 0;
@@ -24,7 +24,7 @@ export function mapShopifyProducts(list: ShopifyProduct[]): LabProduct[] {
     const names = vs.map((v) => String(v.title || "")).filter((t) => t && t !== "Default Title");
     return {
       name: String(p.title || ""), handle: String(p.handle || ""), price, mrp: mrp > price ? mrp : undefined,
-      image: abs(p.images?.[0]?.src) || undefined, cat: String(p.product_type || "") || undefined,
+      image: abs(p.images?.[0]?.src).replace(/\?v=\d+$/, "") || undefined, cat: String(p.product_type || "") || undefined,
       option: names.length > 1 ? String(p.options?.[0]?.name || "Option") : undefined,
       variants: names.length > 1 ? names.slice(0, 6) : undefined,
       available: vs.some((v) => v.available !== false),

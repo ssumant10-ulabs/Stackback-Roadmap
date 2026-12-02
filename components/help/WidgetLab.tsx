@@ -183,6 +183,7 @@ function decode(c: string): Partial<LabState> | null {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const MOBILE_SCALE = 0.82;
+const KEEP = "sb-widget-lab";
 
 /** Pulls `name: #hex` pairs out of whatever was pasted: the stackback-color-tokens output, a
  *  settings screenshot transcribed by hand, a JSON block. Unknown names are ignored. */
@@ -250,13 +251,30 @@ export default function WidgetLab() {
   const [linkIn, setLinkIn] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [pane, setPane] = useState<"setup" | "plan" | "theme" | "settings">("setup");
+  const [srcTab, setSrcTab] = useState<"sample" | "link" | "upload">("link");
   const stage = useRef<HTMLDivElement>(null);
   const fileIn = useRef<HTMLInputElement>(null);
 
-  /* A lab link opens the lab on those settings: #/widgets/<c>. */
+  /* The lab's state in this tab, so moving to another module and back keeps the product
+     page and every setting. A lab link (#/widgets/<c>) still wins over it. */
+  const [ready, setReady] = useState(false);
+  /* The latest state to keep, written a beat after a change and once more on the way out. */
+  const keep = useRef<string | null>(null);
+  const flush = () => { if (keep.current) { try { sessionStorage.setItem(KEEP, keep.current); } catch { /* full: keep going */ } } };
+  // flush reads only the ref, so the cleanup always writes the newest state.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => flush, []);
   useEffect(() => {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(KEEP) || "null");
+      if (kept?.s) setS({ ...DEFAULT, ...kept.s });
+      if (typeof kept?.linkIn === "string") setLinkIn(kept.linkIn);
+      if (typeof kept?.pane === "string") setPane(kept.pane);
+      if (typeof kept?.srcTab === "string") setSrcTab(kept.srcTab);
+    } catch { /* a fresh lab */ }
     const m = window.location.hash.match(/^#\/widgets\/([A-Za-z0-9_-]+)/);
     const got = m && decode(m[1]);
+    setReady(true);
     if (got) {
       setS({ ...DEFAULT, ...got, t: { ...DEFAULT.t, ...(got.t || {}) }, d: { ...DEFAULT.d, ...(got.d || {}) },
         co: { ...DEFAULT.co, ...(got.co || {}) }, p: { ...DEFAULT.p, ...(got.p || {}) } });
@@ -377,8 +395,14 @@ export default function WidgetLab() {
   };
 
   const mode: "sample" | "link" | "upload" = s.src?.u ? "link" : s.src?.up ? "upload" : "sample";
-  const [srcTab, setSrcTab] = useState<"sample" | "link" | "upload">("sample");
-  useEffect(() => { setSrcTab(mode); }, [mode]);
+  /* Product link first: the sample stays under the widget until a link is loaded. */
+  useEffect(() => { if (mode !== "sample") setSrcTab(mode); }, [mode]);
+  useEffect(() => {
+    if (!ready) return;
+    keep.current = JSON.stringify({ s, linkIn, pane, srcTab });
+    const t = setTimeout(flush, 300);
+    return () => clearTimeout(t);
+  }, [ready, s, linkIn, pane, srcTab]);
   const isDropdown = s.w === "subscription-dropdown";
 
   const pickedTokens = parseTokens(paste);
@@ -417,7 +441,7 @@ export default function WidgetLab() {
           <fieldset className="hc-labset">
             <legend>Product page</legend>
             <div className="hc-labseg full">
-              {([["sample", "Sample"], ["upload", "Upload page"], ["link", "Product link"]] as const).map(([v, n]) => (
+              {([["link", "Product link"], ["upload", "Upload page"], ["sample", "Sample"]] as const).map(([v, n]) => (
                 <button key={v} type="button" className={srcTab === v ? "on" : ""}
                   onClick={() => { setSrcTab(v); if (v === "sample") set("src", undefined); }}>{n}</button>
               ))}

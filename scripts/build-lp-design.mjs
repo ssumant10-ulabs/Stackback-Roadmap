@@ -103,6 +103,29 @@ function __labUpsell(subs, bundles) {
   if (U.subs && U.subs.length) subs.splice(0, subs.length, ...U.subs.map((p) => card(p, "sub")));
   if (U.bundles && U.bundles.length) bundles.splice(0, bundles.length, ...U.bundles.map((p) => card(p, "bundle")));
 }
+/* A shared link opened on a phone: the page fills that screen instead of a 393 x 852 frame. */
+const __LAB_PHONE = (() => {
+  if (__LAB.view === "mobile" || __LAB.view === "desktop" || typeof window === "undefined" || window.innerWidth >= 768) return null;
+  return { w: Math.max(320, Math.min(500, window.innerWidth)), h: window.innerHeight };
+})();
+/* The lab frame says which view to draw. A shared link carries none, so it follows the
+   screen it opens on: a phone gets the mobile page, not the desktop page squeezed. */
+function __labView() {
+  const fixed = __LAB.view === "mobile" || __LAB.view === "desktop" ? __LAB.view : null;
+  const pick = () => (typeof window !== "undefined" && window.innerWidth < 768 ? "mobile" : "desktop");
+  const [v, setV] = useState(fixed || pick());
+  useEffect(() => {
+    if (fixed) return;
+    const on = () => {
+      /* the phone frame is sized once at load, so a turned phone reloads into the new size */
+      if (__LAB_PHONE && Math.abs(window.innerWidth - __LAB_PHONE.w) > 40) { location.reload(); return; }
+      setV(pick());
+    };
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  return v;
+}
 function __labPost(s, source) {
   try {
     if (window.parent === window) return;
@@ -119,6 +142,8 @@ function __labPost(s, source) {
 
 function patchCommon(src, file) {
   let s = PRELUDE + patchBrands(src);
+  s = must(s, "const PHONE_W = 393, PHONE_H = 852, SIDE = 16, CONT_SIDE = 10;",
+    "const PHONE_W = __LAB_PHONE ? __LAB_PHONE.w : 393, PHONE_H = __LAB_PHONE ? __LAB_PHONE.h : 852, SIDE = 16, CONT_SIDE = 10;", 1, "phone size");
   s = must(s, 'brand: "Your Brand",', 'brand: __LAB.brandName || "Your Brand",', 2, "brand name");
   /* the setup line the design's own root runs before rendering */
   const m = /\n {2}SET = s; FEST = [^\n]*\n/.exec(s);
@@ -130,6 +155,9 @@ function patchCommon(src, file) {
 {
   const file = "SB_LP_Bundles.jsx";
   let { s, setup } = patchCommon(readFileSync(join(root, "design-src/lp", file), "utf8"), file);
+  s = must(s, 'bannerImage: "",', 'bannerImage: __LAB.banner || "",', 1, "bundle banner image");
+  s = must(s, 'overflow: "hidden", borderRadius: sh.card, border: stroke(0.75, GREY_DARK), background: pageBgColor() }}',
+    'overflow: "hidden", ...(__LAB_PHONE && !D ? {} : { borderRadius: sh.card, border: stroke(0.75, GREY_DARK) }), background: pageBgColor() }}', 1, "bundle phone frame");
   s = must(s, "\nlet CATS = CATS_ALL.slice(0, 3);", "\n__labProducts(CATS_ALL);\nlet CATS = CATS_ALL.slice(0, 3);", 1, "CATS_ALL products");
   /* store logo in the header, when the lab has one */
   s = must(s, "const BrandLogo = ({ textSize = 18 }) =>",
@@ -148,7 +176,7 @@ function patchCommon(src, file) {
     'aspectRatio: "1 / 1", background: p.image ? `url(${JSON.stringify(p.image)}) center / cover no-repeat` : C.fill, borderRadius: sh.img, overflow: "hidden", cursor: locked', 1, "card image");
   s += `
 export function LabRoot() {
-  const view = __LAB.view === "mobile" ? "mobile" : "desktop";
+  const view = __labView();
   const s = { ...SET_DEFAULT, ...(__LAB.settings || {}) };
 ${setup}
   useEffect(() => { __labPost(s, "bundles"); });
@@ -171,6 +199,8 @@ ${setup}
     "const VARIANTS = (__LAB.product && __LAB.product.variants && __LAB.product.variants.length) ? __LAB.product.variants.slice(0, 6) : ['Classic', 'Reserve', 'Light', 'Intense'];", 1, "VARIANTS");
   s = must(s, "\n// Fallback pricing (250g × 1)",
     "\nif (__LAB.product && __LAB.product.price) { const P = __LAB.product; const mrp = Math.round(P.mrp && P.mrp > P.price ? P.mrp : P.price); QUANTITY_OPTIONS.splice(0, QUANTITY_OPTIONS.length, ...[1, 2, 3, 4].map((u) => ({ label: u === 1 ? '1 unit' : u + ' units', price: Math.round(P.price) * u, mrp: mrp * u }))); }\n// Fallback pricing (250g × 1)", 1, "QUANTITY_OPTIONS");
+  s = must(s, 'overflow: "hidden", borderRadius: sh.card, border: stroke(0.75, GREY_DARK), background: bg }}',
+    'overflow: "hidden", ...(__LAB_PHONE && mob ? {} : { borderRadius: sh.card, border: stroke(0.75, GREY_DARK) }), background: bg }}', 1, "sub phone frame");
   s = must(s, "(fest ? diwaliBrand() : brandFromSettings(widgetSettings))", "(fest ? diwaliBrand() : { ...brandFromSettings(widgetSettings), ...(__LAB.brand || {}) })", 1, "page brand");
   s = must(s, "useState('Classic');", "useState(VARIANTS[0]);", 1, "first variant");
   s = must(s, "'Signature Collection — Subscription Edition'", "((__LAB.product && __LAB.product.name) || 'Signature Collection — Subscription Edition')", 2, "product title");
@@ -221,7 +251,7 @@ ${setup}
   s = must(s, '{/* country + state */}\n      <div style={{ display: "flex", gap: 6, width: "100%" }}>', '{/* country + state */}\n      <div data-address-row="1" style={{ display: "flex", gap: 6, width: "100%" }}>', 1, "sub address row");
   s += `
 export function LabRoot() {
-  const view = __LAB.view === "mobile" ? "mobile" : "desktop";
+  const view = __labView();
   const s = { ...SET_DEFAULT, ...(__LAB.settings || {}) };
 ${setup}
   useEffect(() => { __labPost(s, "subscription"); });
