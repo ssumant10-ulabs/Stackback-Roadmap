@@ -1,7 +1,7 @@
 /** Server side of the short preview links (see lib/shortlink.ts). */
 
 const ID = /^[A-Za-z0-9]{8}$/;
-const CODE = /^[A-Za-z0-9_-]{1,8000}$/;
+const CODE = /^[A-Za-z0-9_-]{1,400000}$/;
 const PAGE = /^[a-z0-9-]{1,40}$/;
 
 export type Link = { c: string; k: string; p: string };

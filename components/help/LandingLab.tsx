@@ -32,6 +32,8 @@ interface LPState {
   /** Store header: the logo image and the name, from the store or typed in. */
   logo?: string;
   brandName?: string;
+  /** Bundle pages' top banner: the collection's (or the store's) banner image. */
+  banner?: string;
   /** Complete your routine (subscription page): the collection's other products. */
   upsell?: { subs: Prod[]; bundles: Prod[] };
 }
@@ -94,7 +96,15 @@ const PRESETS: { name: string; b: Brand }[] = [
 const HEX = /^#[0-9a-f]{6}$/i;
 const DESK_W = 1440, DESK_H = 821, PHONE_W = 393, PHONE_H = 852;
 
-const DEFAULT: LPState = { page: "byob", settings: { theme: "normal" }, brand: PRESETS[0].b, source: "sample" };
+const DEFAULT: LPState = { page: "byob", settings: { theme: "normal" }, brand: PRESETS[0].b, source: "collection" };
+/* The lab's state in this tab, so moving to another module and back keeps the store, the
+   collection and the picked products. A #c= link still wins over it. */
+const KEEP = "sb-lp-lab";
+/* The colour reader's field names, mapped onto the landing page's six tokens. */
+const BRAND_KEY: Record<string, keyof Brand> = {
+  Brand_Primary: "primary", Brand_Secondary: "secondary", Brand_Accent: "accent",
+  Product_Tile: "tileText", Product_Tile_Background: "tile", Widget_Background: "bg",
+};
 
 function encode(s: unknown): string {
   const bytes = new TextEncoder().encode(JSON.stringify(s));
@@ -131,6 +141,10 @@ function productsFromSavedPage(html: string): Prod[] {
   }).filter((p) => p.name && p.price > 0);
 }
 
+/* What the page reads of a product: the handle and stock flag stay in the lab, so a big
+   collection still fits the link. */
+const slim = ({ handle: _h, available: _a, ...p }: Prod): Prod => p;
+
 function readPlanProducts(want: "subscription" | "bundle"): Prod[] {
   try {
     const d = JSON.parse(localStorage.getItem("sb-help-planform") || "null")?.answers;
@@ -145,7 +159,7 @@ function readPlanProducts(want: "subscription" | "bundle"): Prod[] {
 
 export default function LandingLab() {
   const [s, setS] = useState<LPState>(DEFAULT);
-  const [pane, setPane] = useState<"settings" | "products" | "brand">("settings");
+  const [pane, setPane] = useState<"settings" | "products" | "brand">("products");
   const [view, setView] = useState<"desktop" | "mobile">("desktop");
   const [scale, setScale] = useState(1);
   const [meta, setMeta] = useState<Meta | null>(null);
@@ -157,11 +171,32 @@ export default function LandingLab() {
   const stage = useRef<HTMLDivElement>(null);
   const fileIn = useRef<HTMLInputElement>(null);
 
+  const [ready, setReady] = useState(false);
+  /* The latest state to keep, written a beat after a change and once more on the way out. */
+  const keep = useRef<string | null>(null);
+  const flush = () => { if (keep.current) { try { sessionStorage.setItem(KEEP, keep.current); } catch { /* full: keep going */ } } };
+  // flush reads only the ref, so the cleanup always writes the newest state.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => flush, []);
   useEffect(() => {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(KEEP) || "null");
+      if (kept?.s) setS({ ...DEFAULT, ...kept.s });
+      if (kept?.coll) setColl(kept.coll);
+      if (typeof kept?.collIn === "string") setCollIn(kept.collIn);
+      if (typeof kept?.pane === "string") setPane(kept.pane);
+    } catch { /* a fresh lab */ }
     const m = /[?&]c=([A-Za-z0-9_-]+)/.exec(window.location.hash);
     const got = m ? decode(m[1]) : null;
     if (got) setS((x) => ({ ...x, ...got }));
+    setReady(true);
   }, []);
+  useEffect(() => {
+    if (!ready) return;
+    keep.current = JSON.stringify({ s, coll, collIn, pane });
+    const t = setTimeout(flush, 300);
+    return () => clearTimeout(t);
+  }, [ready, s, coll, collIn, pane]);
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
@@ -196,9 +231,10 @@ export default function LandingLab() {
       pay: s.pay || DEFAULT_PAY,
       ...(s.logo ? { logo: s.logo } : {}),
       ...(s.brandName ? { brandName: s.brandName } : {}),
+      ...(!sub && s.banner ? { banner: s.banner } : {}),
       ...(sub && hide.length ? { hide } : {}),
-      ...(sub && s.upsell ? { upsell: s.upsell } : {}),
-      ...(sub ? (s.product ? { product: s.product } : {}) : (s.products?.length ? { products: s.products } : {})),
+      ...(sub && s.upsell ? { upsell: { subs: s.upsell.subs.map(slim), bundles: s.upsell.bundles.map(slim) } } : {}),
+      ...(sub ? (s.product ? { product: slim(s.product) } : {}) : (s.products?.length ? { products: s.products.map(slim) } : {})),
     };
   }, [s, view, sub, dividersOn]);
   const code = useMemo(() => encode(cfg), [cfg]);
@@ -219,15 +255,24 @@ export default function LandingLab() {
         try {
           const r = await fetch(u, { credentials: "omit" });
           if (!r.ok) continue;
-          const list = mapShopifyProducts(((await r.json()) as { products?: ShopifyProduct[] }).products || []);
-          if (list.length) { setColl({ url: `${c.origin}/collections/${c.handle}`, products: list }); pickDefault(list, c.origin); return; }
+          let raw = ((await r.json()) as { products?: ShopifyProduct[] }).products || [];
+          /* 250 a page: read on while pages come back full, up to 1,000 products. */
+          for (let pg = 2; pg <= 4 && raw.length === (pg - 1) * 250; pg++) {
+            try {
+              const n = await fetch(`${u}&page=${pg}`, { credentials: "omit" });
+              if (!n.ok) break;
+              raw = raw.concat(((await n.json()) as { products?: ShopifyProduct[] }).products || []);
+            } catch { break; }
+          }
+          const list = mapShopifyProducts(raw);
+          if (list.length) { setColl({ url: `${c.origin}/collections/${c.handle}`, products: list }); pickDefault(list, c.origin, c.handle); return; }
         } catch { /* blocked in the browser: try the next */ }
       }
       const r = await fetch(`/api/lp-lab/collection?url=${encodeURIComponent(`${c.origin}/collections/${c.handle}`)}`);
       const j = await r.json();
       if (!j.ok) { setErr(j.error); return; }
       setColl({ url: j.url, products: j.products });
-      pickDefault(j.products, c.origin);
+      pickDefault(j.products, c.origin, c.handle);
     } catch { setErr("That collection could not be read. Upload the saved collection page instead."); } finally { setBusy(false); }
   }
   async function uploadCollection(f?: File) {
@@ -238,14 +283,14 @@ export default function LandingLab() {
     setColl({ url: f.name, products: list });
     pickDefault(list);
   }
-  function pickDefault(list: Prod[], origin?: string) {
+  function pickDefault(list: Prod[], origin?: string, handle?: string) {
     setS((x) => {
       const product = x.product && list.some((p) => (p.handle || p.name) === (x.product!.handle || x.product!.name)) ? x.product : list[0];
       return { ...x, source: "collection",
         products: list.filter((p) => p.available !== false).slice(0, 12),
         product, upsell: upsellFrom(list, product) };
     });
-    if (origin) void readStore(origin);
+    if (origin) { void readStore(origin, handle); void readColours(origin); }
   }
   /* The rest of the collection fills Complete your routine: kits and sets on the Bundles tab,
      everything else on Subscriptions. The page's own product is left out. */
@@ -255,14 +300,29 @@ export default function LandingLab() {
     const subsList = rest.filter((p) => !KITLIKE.test(p.name));
     return { subs: subsList.slice(0, 8), bundles: (kits.length ? kits : rest.slice(8)).slice(0, 8) };
   }
-  /* The store's own name and logo for the header (only when not typed in by hand). */
-  async function readStore(origin: string) {
+  /* The store's own name, logo and banner. A newly loaded store replaces whatever the last
+     store (or a hand edit) left, so one store's logo never sits on another's page. */
+  async function readStore(origin: string, handle?: string) {
+    setS((x) => ({ ...x, logo: undefined, brandName: undefined, banner: undefined }));
     try {
-      const r = await fetch(`/api/lp-lab/store?url=${encodeURIComponent(origin)}`);
+      const r = await fetch(`/api/lp-lab/store?url=${encodeURIComponent(origin)}${handle ? `&handle=${encodeURIComponent(handle)}` : ""}`);
       const j = await r.json();
       if (!j.ok) return;
-      setS((x) => ({ ...x, logo: x.logo || j.logo || undefined, brandName: x.brandName || j.name || undefined }));
-    } catch { /* the header keeps the store name typed in, or Your Brand */ }
+      setS((x) => ({ ...x, logo: j.logo || undefined, brandName: j.name || undefined, banner: j.banner || undefined }));
+    } catch { /* the header shows Your Brand until one is typed in */ }
+  }
+  /* The store's colours, read by the same reader as the admin's Branding screen. */
+  const [colourNote, setColourNote] = useState<string | null>(null);
+  async function readColours(origin: string) {
+    setColourNote("Reading the store's colours…");
+    try {
+      const r = await fetch("/api/brand-colours?url=" + encodeURIComponent(origin));
+      const j = await r.json();
+      const next: Partial<Brand> = {};
+      for (const t of (j.tokens || []) as { key: string; hex: string }[]) if (BRAND_KEY[t.key] && HEX.test(t.hex)) next[BRAND_KEY[t.key]] = t.hex.toLowerCase();
+      if (Object.keys(next).length) { setS((x) => ({ ...x, brand: { ...x.brand, ...next } })); setColourNote(`Colours read from ${new URL(origin).host}.`); }
+      else setColourNote(j.error || "No colours could be read from that store. Set them by hand.");
+    } catch { setColourNote("No colours could be read from that store. Set them by hand."); }
   }
   /* Keyed by handle: a store can carry two products with the same title. */
   const pid = (p: Prod) => p.handle || p.name;
@@ -270,7 +330,7 @@ export default function LandingLab() {
   function toggle(p: Prod) {
     if (sub) { setS((x) => ({ ...x, product: p, upsell: coll ? upsellFrom(coll.products, p) : x.upsell })); return; }
     const cur = s.products || [];
-    set("products", cur.some((x) => pid(x) === pid(p)) ? cur.filter((x) => pid(x) !== pid(p)) : [...cur, p].slice(0, 24));
+    set("products", cur.some((x) => pid(x) === pid(p)) ? cur.filter((x) => pid(x) !== pid(p)) : [...cur, p]);
   }
 
   const copy = async () => {
@@ -298,7 +358,7 @@ export default function LandingLab() {
       <div className="hc-labgrid">
         <aside className="hc-labctl">
           <div className="hc-labpanes" role="tablist" aria-label="Landing page controls" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
-            {([["settings", "Settings"], ["products", "Products"], ["brand", "Brand"]] as const).map(([k, n]) => (
+            {([["products", "Products"], ["settings", "Settings"], ["brand", "Brand"]] as const).map(([k, n]) => (
               <button key={k} type="button" role="tab" aria-selected={pane === k} className={pane === k ? "on" : ""} onClick={() => setPane(k)}>{n}</button>
             ))}
           </div>
@@ -400,8 +460,8 @@ export default function LandingLab() {
             <fieldset className="hc-labset">
               <legend>Products from</legend>
               <div className="hc-labseg full">
+                <button type="button" className={s.source === "collection" ? "on" : ""} onClick={() => set("source", "collection")}>Collection link</button>
                 <button type="button" className={s.source === "sample" ? "on" : ""} onClick={() => setS((x) => ({ ...x, source: "sample", products: undefined, product: undefined }))}>Design sample</button>
-                <button type="button" className={s.source === "collection" ? "on" : ""} onClick={() => set("source", "collection")}>Collection</button>
                 <button type="button" className={s.source === "plans" ? "on" : ""} onClick={() => {
                   const list = readPlanProducts(sub ? "subscription" : "bundle");
                   setS((x) => ({ ...x, source: "plans", products: list.length ? list : undefined, product: list[0] }));
@@ -425,7 +485,7 @@ export default function LandingLab() {
                   <p className="hc-labsub">{sub ? "Pick the product for this page" : `Pick the products (${s.products?.length || 0} of ${coll.products.length})`}</p>
                   {!sub && (
                     <div className="hc-labrow" style={{ marginTop: 0 }}>
-                      <button type="button" className="hc-linkish" onClick={() => set("products", coll.products.slice(0, 24))}>Select all</button>
+                      <button type="button" className="hc-linkish" onClick={() => set("products", coll.products.filter((p) => p.available !== false))}>Select all</button>
                       <button type="button" className="hc-linkish" onClick={() => set("products", [])}>Clear</button>
                     </div>
                   )}
@@ -456,6 +516,13 @@ export default function LandingLab() {
                   onChange={(e) => { const v = e.target.value.trim(); set("logo", /^https?:\/\//i.test(v) ? v : undefined); }} />
               </label>
               {s.logo && <div className="hc-lplogo"><img src={s.logo} alt="Store logo" /><button type="button" className="hc-linkish" onClick={() => set("logo", undefined)}>Remove</button></div>}
+              {!sub && (<>
+                <label className="hc-labfield" style={{ marginTop: 8 }}><span>Banner image link</span>
+                  <input className="hc-labin" value={s.banner || ""} placeholder="Read from the collection or home page" spellCheck={false}
+                    onChange={(e) => { const v = e.target.value.trim(); set("banner", /^https?:\/\//i.test(v) ? v : undefined); }} />
+                </label>
+                {s.banner && <div className="hc-lplogo"><img src={s.banner} alt="Store banner" /><button type="button" className="hc-linkish" onClick={() => set("banner", undefined)}>Remove</button></div>}
+              </>)}
             </fieldset>
             <fieldset className="hc-labset">
               <legend>Widget settings colours</legend>
@@ -482,6 +549,7 @@ export default function LandingLab() {
                   );
                 })}
               </div>
+              {colourNote && <p className="hc-labhint">{colourNote}</p>}
               <p className="hc-labhint">The Diwali theme draws its own palette; these apply on the Normal theme.</p>
             </fieldset>
           </>)}

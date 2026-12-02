@@ -38,10 +38,10 @@ export async function GET(req: Request) {
      answer when they rate-limit collection reads. */
   const tries = [`${u.origin}/collections/${m[1]}/products.json?limit=250`];
   if (m[1] === "all") tries.push(`${u.origin}/products.json?limit=250`);
-  let body = "";
+  let body = "", base = tries[0];
   let lastErr: unknown = null;
   for (const t of tries) {
-    try { body = await getText(t, 3_000_000, 10_000); lastErr = null; break; } catch (e) { lastErr = e; }
+    try { body = await getText(t, 3_000_000, 10_000); base = t; lastErr = null; break; } catch (e) { lastErr = e; }
   }
   if (lastErr) {
     const why = String(lastErr);
@@ -54,6 +54,11 @@ export async function GET(req: Request) {
   try { list = (JSON.parse(body) as { products?: ShopifyProduct[] }).products || []; }
   catch { return fail("That link did not answer as a Shopify collection. Upload the saved page instead.", 422); }
   if (!list.length) return fail("That collection has no products.", 422);
+  /* Shopify answers 250 a page: read on while pages come back full, up to 1,000 products. */
+  for (let page = 2; page <= 4 && list.length === (page - 1) * 250; page++) {
+    try { list = list.concat((JSON.parse(await getText(`${base}&page=${page}`, 3_000_000, 10_000)) as { products?: ShopifyProduct[] }).products || []); }
+    catch { break; }
+  }
 
   const products = mapShopifyProducts(list);
   return NextResponse.json({ ok: true, url: `${u.origin}/collections/${m[1]}`, products });
