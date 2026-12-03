@@ -40,31 +40,38 @@ export const CATEGORIES = [
   "Water, Juices, Kombucha & Bottled Beverages",
 ];
 
+/** The StackBack plan prices a store can be on, lowest first. */
+export const PLAN_PRICES = ["$30", "$40", "$99", "$150", "$350", "$399"];
+
+/* Widths are what a column needs for its values, not a share of the screen: the table is as
+   wide as its columns and scrolls sideways, so a short value never sits in a 600px cell. */
 export const PILOT_COLUMNS: PilotCol[] = [
-  { key: "name", label: "Store", kind: "readonly", width: 170 },
-  { key: "activationStatus", label: "Status", kind: "select", options: ["Activated", "Active", "Inactive"], width: 128 },
-  { key: "poc", label: "POC", kind: "select", options: POCS, width: 112 },
-  { key: "category", label: "Category", kind: "select", options: CATEGORIES, width: 200 },
-  { key: "paymentType", label: "Payment", kind: "select", options: ["Prepaid", "PAYG", "Both"], width: 116 },
-  { key: "groupCreated", label: "Group created", kind: "date", width: 132 },
-  { key: "pilotStart", label: "Pilot start", kind: "date", width: 132 },
-  { key: "lastTouch", label: "Last touch", kind: "date", width: 140 },
-  { key: "activationNotes", label: "Comments", kind: "long", width: 300 },
-  { key: "bundles", label: "Bundles", kind: "select", options: ["Yes", "No"], width: 96, hidden: true },
-  { key: "discountMargin", label: "Discount margin", kind: "text", width: 150, hidden: true },
-  { key: "frequency", label: "Frequency & cycles", kind: "text", width: 190, hidden: true },
-  { key: "shipping", label: "Shipping", kind: "text", width: 140, hidden: true },
-  { key: "themeNotes", label: "Theme compatibility", kind: "long", width: 240, hidden: true },
-  { key: "email", label: "Email", kind: "text", width: 210, hidden: true },
-  { key: "onboardingNotes", label: "Onboarding notes", kind: "long", width: 300, hidden: true },
-  { key: "url", label: "Store URL", kind: "text", width: 200, hidden: true },
+  { key: "name", label: "Store", kind: "readonly", width: 160 },
+  { key: "activationStatus", label: "Status", kind: "select", options: ["Activated", "Active", "Inactive"], width: 136 },
+  { key: "poc", label: "POC", kind: "select", options: POCS, width: 118 },
+  { key: "category", label: "Category", kind: "select", options: CATEGORIES, width: 180 },
+  { key: "paymentType", label: "Payment", kind: "select", options: ["Prepaid", "PAYG", "Both"], width: 104 },
+  { key: "planPrice", label: "Plan price", kind: "select", options: PLAN_PRICES, width: 96 },
+  { key: "groupCreated", label: "Group created", kind: "date", width: 128 },
+  { key: "pilotStart", label: "Pilot start", kind: "date", width: 128 },
+  { key: "lastTouch", label: "Last touch", kind: "date", width: 136 },
+  { key: "activationNotes", label: "Comments", kind: "long", width: 260 },
+  { key: "bundles", label: "Bundles", kind: "select", options: ["Yes", "No"], width: 84, hidden: true },
+  { key: "discountMargin", label: "Discount margin", kind: "text", width: 120, hidden: true },
+  { key: "frequency", label: "Frequency & cycles", kind: "text", width: 150, hidden: true },
+  { key: "shipping", label: "Shipping", kind: "text", width: 120, hidden: true },
+  { key: "themeNotes", label: "Theme compatibility", kind: "long", width: 220, hidden: true },
+  { key: "email", label: "Email", kind: "text", width: 190, hidden: true },
+  { key: "onboardingNotes", label: "Onboarding notes", kind: "long", width: 260, hidden: true },
+  { key: "url", label: "Store URL", kind: "text", width: 170, hidden: true },
 ];
 
 /** Built-ins plus whatever the team has added. Everything downstream (the table, the picker,
  *  the CSV) works off this, so a custom column is not a special case anywhere else. */
 export const allColumns = (custom: CustomCol[] = []): PilotCol[] => [
   ...PILOT_COLUMNS,
-  ...custom.map((c) => ({ key: c.key as keyof PilotStore, label: c.label, kind: c.kind, options: c.options, width: 170 })),
+  ...custom.map((c) => ({ key: c.key as keyof PilotStore, label: c.label, kind: c.kind, options: c.options,
+    width: c.kind === "long" ? 240 : c.kind === "date" ? 128 : c.kind === "select" ? 140 : 150 })),
 ];
 export const isCustomKey = (k: string) => k.startsWith("c_");
 /** Custom values live in `p.custom`, built-ins on the record itself. */
@@ -75,6 +82,9 @@ export const cellValue = (p: PilotStore, key: string): string => {
 
 export const DEFAULT_ORDER = PILOT_COLUMNS.map((c) => c.key as string);
 export const DEFAULT_VISIBLE = PILOT_COLUMNS.filter((c) => !c.hidden).map((c) => c.key as string);
+/** The team's Payment Status column, found by its name: it was added from the table, so its
+ *  key is whatever the add generated. */
+export const paymentStatusCol = (custom: CustomCol[] = []) => custom.find((c) => /payment\s*status/i.test(c.label)) || null;
 export const colByKey = (k: string) => PILOT_COLUMNS.find((c) => (c.key as string) === k);
 
 /** CSV with the columns in the order the user has them on screen, so an export matches

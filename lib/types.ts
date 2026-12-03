@@ -202,6 +202,17 @@ export interface CustomCol {
   options?: string[];
 }
 
+/** The activation log's layout, shared by the whole team: which columns show, in what order,
+ *  and the filters it opens with. Written only by the Save button, never by a click, so one
+ *  person trying a layout does not move everyone's table. */
+export interface PilotView {
+  order: string[];
+  visible: string[];
+  filters?: Record<string, string>;
+  at?: string;
+  by?: string;
+}
+
 export interface PilotStore {
   id: string;
   /** Values for custom columns, keyed by their `c_` key. */
@@ -228,6 +239,8 @@ export interface PilotStore {
   poc?: string | null;
   activationStatus?: string | null;
   paymentType?: string | null;
+  /** The StackBack plan the store pays for, a fixed price list. */
+  planPrice?: string | null;
   discountMargin?: string | null;
   shipping?: string | null;
   frequency?: string | null;

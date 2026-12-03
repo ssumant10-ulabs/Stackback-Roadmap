@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { Activity, ActivityKind, Assignee, Comment, CustomCol, Feature, FeatureBand, Filter, Node, PilotStore, Roadmap, Roster, Shot, SimpleMode, Status, TeamGran, Theme, TimelineMode, ViewId } from "./types";
+import type { Activity, ActivityKind, Assignee, Comment, CustomCol, Feature, FeatureBand, Filter, Node, PilotStore, PilotView, Roadmap, Roster, Shot, SimpleMode, Status, TeamGran, Theme, TimelineMode, ViewId } from "./types";
 import { DEFAULT_ROSTER, STATUS_CYCLE } from "./constants";
 import { SEED_VERSION, seed, stampIds } from "./seed";
 import { uid, newRoadmapId } from "./id";
@@ -88,6 +88,8 @@ interface Data {
   colColors?: Record<string, Record<string, string>>;
   /** Columns the team added to the activation log. */
   customCols?: CustomCol[];
+  /** The activation log's shared layout. See PilotView. */
+  pilotView?: PilotView | null;
   /** Where the two admin surfaces live. Shared, so hosting them somewhere real is a
    *  one-time change for the whole team rather than a per-browser setting. */
   adminUrl?: string;
@@ -254,6 +256,7 @@ export class Store {
           this.data.colRemoved = r.colRemoved || {};
           this.data.colColors = r.colColors || {};
           this.data.customCols = r.customCols || [];
+          this.data.pilotView = (r.pilotView as PilotView) || null;
           this.setBase(r);
           this.migrated = "adopted";
           if (stale) {
@@ -336,6 +339,7 @@ export class Store {
     this.data.colRemoved = r.colRemoved || {};
     this.data.colColors = r.colColors || {};
     this.data.customCols = r.customCols || [];
+    this.data.pilotView = (r.pilotView as PilotView) || null;
     this.rebuildHelpers();
   }
 
@@ -368,6 +372,7 @@ export class Store {
           this.data.colRemoved = (p.colRemoved as Record<string, string[]>) || {};
           this.data.colColors = (p.colColors as Record<string, Record<string, string>>) || {};
           this.data.customCols = p.customCols || [];
+          this.data.pilotView = (p.pilotView as PilotView) || null;
           found = true;
         }
       }
@@ -590,6 +595,14 @@ export class Store {
     return true;
   }
   get customCols(): CustomCol[] { return this.data.customCols || []; }
+  get pilotView(): PilotView | null { return this.data.pilotView || null; }
+  /** Saves the activation log's layout for the whole team. */
+  savePilotView(v: { order: string[]; visible: string[]; filters: Record<string, string> }) {
+    this.data.pilotView = { order: [...v.order], visible: [...v.visible], filters: { ...v.filters },
+      at: new Date().toISOString(), by: this.me || undefined };
+    this.log("roadmap", "Pilot table layout saved", `${v.visible.length} columns shown`);
+    this.commit();
+  }
   /** Adds a column to the activation log. The key is derived from the label but prefixed and
    *  uniquified, so two columns named the same do not overwrite each other's values. */
   addCustomCol(label: string, kind: CustomCol["kind"]): string | null {
@@ -1045,6 +1058,7 @@ export class Store {
       colRemoved: this.data.colRemoved,
       colColors: this.data.colColors,
       customCols: this.data.customCols,
+      pilotView: this.data.pilotView ?? null,
     };
   }
   private persist() {
@@ -1101,7 +1115,7 @@ export class Store {
         sprints: this.data.sprints, pilotCategories: this.data.pilotCategories,
         colOptions: this.data.colOptions, colOrder: this.data.colOrder,
         colRemoved: this.data.colRemoved, colColors: this.data.colColors,
-        customCols: this.data.customCols,
+        customCols: this.data.customCols, pilotView: this.data.pilotView ?? null,
       }));
       localStorage.setItem(ROSTER_KEY, JSON.stringify(this.data.roster));
     }
