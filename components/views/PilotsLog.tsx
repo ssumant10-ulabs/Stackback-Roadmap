@@ -235,11 +235,6 @@ type Filters = { status: string; poc: string; category: string; pay: string };
 const NO_FILTERS: Filters = { status: "", poc: "", category: "", pay: "" };
 const asFilters = (f?: Record<string, string>): Filters => ({ ...NO_FILTERS, ...(f || {}) });
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const when = (iso?: string) => {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return isNaN(+d) ? "" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-};
 
 export function PilotsLog() {
   const s = useStore();
@@ -439,18 +434,16 @@ export function PilotsLog() {
         </div>
       </div>
 
-      <div className={`pl-viewbar${dirty ? " dirty" : ""}`} role="status">
-        {dirty ? (<>
+      {dirty && (
+        <div className="pl-viewbar dirty" role="status">
           <span className="pl-viewdot" />
           <span>{shared ? "Layout or filters changed. Only you see this until you save." : "This layout is not saved for the team yet."}</span>
           <span className="pl-viewact">
             {shared && <button type="button" className="btn ghost sm" onClick={discard}>Discard</button>}
             <button type="button" className="btn primary sm" onClick={saveView}>Save for everyone</button>
           </span>
-        </>) : (
-          <span>Team layout{shared?.at ? `, saved ${when(shared.at)}` : ""}{shared?.by ? ` by ${shared.by}` : ""}. Drag a heading or a column below to move it.</span>
-        )}
-      </div>
+        </div>
+      )}
 
       {picker && (
         <div className="pl-panel">
