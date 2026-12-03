@@ -1,4 +1,4 @@
-import type { Activity, CustomCol, Feature, PilotStore, Roadmap, Roster } from "./types";
+import type { Activity, CustomCol, Feature, PilotStore, PilotView, Roadmap, Roster } from "./types";
 import type { Sprint } from "./sprint";
 import { fbDb, firebaseEnabled } from "./firebase";
 import {
@@ -29,6 +29,7 @@ export interface RemoteState {
   colRemoved?: Record<string, string[]>;
   colColors?: Record<string, Record<string, string>>;
   customCols?: CustomCol[];
+  pilotView?: PilotView | null;
   adminUrl?: string;
   uiuxUrl?: string;
   /** When the server copy was last written. Used to decide whether an edit recovered from
@@ -69,6 +70,7 @@ export function split(s: RemoteState): Record<string, Bag> {
       colOptions: s.colOptions ?? {}, colOrder: s.colOrder ?? {}, colRemoved: s.colRemoved ?? {},
       colColors: s.colColors ?? {},
       customCols: s.customCols ?? [],
+      pilotView: s.pilotView ?? null,
     },
   };
 }
@@ -94,6 +96,7 @@ function merge(r: Bag, f: Bag, p: Bag): RemoteState | null {
     colRemoved: (p.colRemoved as Record<string, string[]>) || {},
     colColors: (p.colColors as Record<string, Record<string, string>>) || {},
     customCols: (p.customCols as CustomCol[]) || [],
+    pilotView: (p.pilotView as PilotView) || null,
     revs: {
       [DOCS.roadmap]: (r.rev as number) || 0,
       [DOCS.features]: (f.rev as number) || 0,
@@ -157,6 +160,8 @@ export function mergeDoc(name: string, server: Bag, base: Bag, mine: Bag): Bag {
     pilotCategories: mergeField(server.pilotCategories, base.pilotCategories, mine.pilotCategories) ?? [],
     colOptions: M("colOptions"), colOrder: M("colOrder"),
     colRemoved: M("colRemoved"), colColors: M("colColors"),
+    /* One layout, saved whole: the later Save is the layout. */
+    pilotView: mergeField(server.pilotView, base.pilotView, mine.pilotView) ?? null,
   };
 }
 

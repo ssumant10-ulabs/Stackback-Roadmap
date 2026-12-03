@@ -1,10 +1,10 @@
 "use client";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { useStore } from "@/lib/store";
 
-/** Per-browser column choice for the activation log. */
+/** The old per-browser column choice. Read once as the starting draft before the first team save. */
 const COLS_KEY = "stackback_pilot_cols_v1";
-import { DEFAULT_ORDER, DEFAULT_STATUSES, DEFAULT_VISIBLE, POCS, STATUS_META, allColumns, cellValue, isCustomKey, toCsv, type PilotCol } from "@/lib/pilotColumns";
+import { DEFAULT_ORDER, DEFAULT_STATUSES, DEFAULT_VISIBLE, POCS, STATUS_META, allColumns, cellValue, isCustomKey, paymentStatusCol, toCsv, type PilotCol } from "@/lib/pilotColumns";
 import { daysSince, fmtShort, parseLoose } from "@/lib/pilotDates";
 import type { PilotStore } from "@/lib/types";
 import { IcCaretDown, IcCaretUp, IcPlus, IcTrash } from "../icons";
@@ -231,34 +231,60 @@ function OptionEditor({ cols }: { cols: PilotCol[] }) {
   );
 }
 
+type Filters = { status: string; poc: string; category: string; pay: string };
+const NO_FILTERS: Filters = { status: "", poc: "", category: "", pay: "" };
+const asFilters = (f?: Record<string, string>): Filters => ({ ...NO_FILTERS, ...(f || {}) });
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const when = (iso?: string) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(+d) ? "" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+};
+
 export function PilotsLog() {
   const s = useStore();
   const version = s.getSnapshot();
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
-  const [poc, setPoc] = useState("");
-  const [category, setCategory] = useState("");
   const [adding, setAdding] = useState("");
-  const [order, setOrder] = useState<string[]>(DEFAULT_ORDER);
-  const [visible, setVisible] = useState<string[]>(DEFAULT_VISIBLE);
-  const [colsReady, setColsReady] = useState(false);
-  /* Which columns you chose is a per-person view preference, so it belongs in this browser
-     rather than in the shared record. It used to live only in component state, which meant
-     every reload threw the choice away. */
-  useEffect(() => {
+
+  /* The layout (ticked columns, their order, the filters) is the team's, saved in the shared
+     record by the Save button. Changes here are a draft until then, so trying a layout never
+     moves anyone else's table. Before the first team save, this browser's old per-person
+     choice is the starting draft, so nobody's setup is lost in the switch. */
+  const shared = s.pilotView;
+  const legacy = (): { order: string[]; visible: string[] } | null => {
     try {
-      const raw = localStorage.getItem(COLS_KEY);
-      if (!raw) return;
-      const p = JSON.parse(raw);
-      if (Array.isArray(p.order) && p.order.length) setOrder(p.order);
-      if (Array.isArray(p.visible)) setVisible(p.visible);
-    } catch {}
-    setColsReady(true);
-  }, []);
+      const p = JSON.parse(localStorage.getItem(COLS_KEY) || "null");
+      return p && Array.isArray(p.order) && p.order.length && Array.isArray(p.visible) ? p : null;
+    } catch { return null; }
+  };
+  const start = () => {
+    const l = shared ? null : legacy();
+    return {
+      order: shared?.order?.length ? shared.order : l?.order || DEFAULT_ORDER,
+      visible: shared?.visible || l?.visible || DEFAULT_VISIBLE,
+      filters: asFilters(shared?.filters),
+    };
+  };
+  const [order, setOrder] = useState<string[]>(() => start().order);
+  const [visible, setVisible] = useState<string[]>(() => start().visible);
+  const [filters, setFilters] = useState<Filters>(() => start().filters);
+  const setF = (k: keyof Filters, v: string) => setFilters((f) => ({ ...f, [k]: v }));
+  /* A teammate's save arrives live. Take it, unless this screen had changes not yet saved
+     (judged against the layout it was last in step with): those stay, and Discard brings the
+     team's layout in. */
+  const prev = useRef(shared);
   useEffect(() => {
-    if (!colsReady) return;
-    try { localStorage.setItem(COLS_KEY, JSON.stringify({ order, visible })); } catch {}
-  }, [order, visible, colsReady]);
+    const was = prev.current;
+    if (shared?.at === was?.at) return;
+    prev.current = shared;
+    if (!shared) return;
+    const local = was && (!same(mine, norm(was.order, was.visible)) || !same(filters, asFilters(was.filters)));
+    if (!local) { setOrder(shared.order); setVisible(shared.visible); setFilters(asFilters(shared.filters)); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shared?.at]);
+  const discard = () => { const v = start(); setOrder(shared ? v.order : DEFAULT_ORDER); setVisible(shared ? v.visible : DEFAULT_VISIBLE); setFilters(v.filters); };
+
   const [picker, setPicker] = useState(false);
   const [dragCol, setDragCol] = useState<string | null>(null);
 
@@ -266,35 +292,52 @@ export function PilotsLog() {
   const [newColKind, setNewColKind] = useState<"text" | "select" | "long" | "date">("text");
   const every = allColumns(s.customCols);
   const byKey = (k: string) => every.find((c) => (c.key as string) === k);
-  // A column added since this browser saved its order would otherwise never appear.
+  // A column added since the layout was saved would otherwise never appear.
   const added = every.map((c) => c.key as string).filter((k) => !order.includes(k));
-  const fullOrder = [...order, ...added];
-  // Custom columns are visible until explicitly unticked: a column nobody can see is not a
-  // column. `added` are the ones this browser has not recorded a choice for yet.
+  const fullOrder = [...order.filter((k) => byKey(k)), ...added];
+  // A column nobody has made a choice about yet shows: a column nobody can see is not a column.
   const shown = (k: string) => visible.includes(k) || added.includes(k);
   const cols = fullOrder.filter(shown).map(byKey).filter(Boolean) as PilotCol[];
 
+  /* Compared as drawn: columns since deleted drop out and new ones join, on both sides, so a
+     column added after the save does not read as an unsaved change. */
+  const norm = (o: string[], v: string[]) => {
+    const extra = every.map((c) => c.key as string).filter((k) => !o.includes(k));
+    const fo = [...o.filter((k) => byKey(k)), ...extra];
+    return { o: fo, v: fo.filter((k) => v.includes(k) || extra.includes(k)) };
+  };
+  const mine = { o: fullOrder, v: fullOrder.filter(shown) };
+  const saved = shared ? norm(shared.order?.length ? shared.order : DEFAULT_ORDER, shared.visible || DEFAULT_VISIBLE) : null;
+  const dirty = !saved || !same(mine, saved) || !same(filters, asFilters(shared?.filters));
+  const saveView = () => {
+    setOrder(mine.o); setVisible(mine.v);
+    s.savePilotView({ order: mine.o, visible: mine.v, filters });
+  };
+
+  const payCol = paymentStatusCol(s.customCols);
+  const payKey = payCol?.key || "";
+  const payOpts = payCol ? [...new Set([...s.optionsFor(payKey, payCol.options || []),
+    ...s.pilots.map((p) => cellValue(p, payKey)).filter(Boolean)])] : [];
+
+  const { status, poc, category, pay } = filters;
   const rows = useMemo(() => {
     const t = q.trim().toLowerCase();
     return s.pilots.filter((p) => {
       if (status && (p.activationStatus || "") !== status) return false;
       if (poc && (p.poc || "") !== poc) return false;
       if (category && (p.category || "") !== category) return false;
+      if (pay && payKey && (pay === "__none" ? cellValue(p, payKey) !== "" : cellValue(p, payKey) !== pay)) return false;
       if (!t) return true;
       return [p.name, p.url, p.category, p.poc, p.activationNotes, p.onboardingNotes, p.email, p.themeNotes]
         .some((v) => (v || "").toLowerCase().includes(t));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s.pilots, q, status, poc, category, version]);
+  }, [s.pilots, q, status, poc, category, pay, payKey, version]);
 
   /* Every row must land in a group. The four in GROUPS are the ones with a meaning worth
      spelling out; a status the team adds gets a group of its own rather than falling through
-     the gaps. Adding a status used to make its stores vanish from the table entirely, which
-     read as data loss even though the records were intact.
-     
-     Group order follows the dropdown, so reordering a status in the values panel moves its
-     rows here too. It used to be GROUPS then the team's own statuses sorted alphabetically
-     after them, which pinned a team-added status to the bottom whatever the panel said. */
+     the gaps. Group order follows the dropdown, so reordering a status in the values panel
+     moves its rows here too. */
   const buckets = useMemo(() => s.statusBuckets(rows).filter((b) => b.n > 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rows, s, version]);
@@ -316,19 +359,28 @@ export function PilotsLog() {
     noNext: rows.filter((p) => !p.activationNotes).length,
   }), [rows, s.pilots.length]);
 
+  /* Moves within the full order, hidden columns included, so a column dropped next to one that
+     is not on screen still lands where it was dropped. */
   const moveCol = (from: string, to: string) => {
     if (from === to) return;
-    const next = order.filter((k) => k !== from);
+    const next = fullOrder.filter((k) => k !== from);
     next.splice(next.indexOf(to), 0, from);
     setOrder(next);
   };
+  const dragProps = (k: string) => ({
+    draggable: true,
+    onDragStart: (e: DragEvent) => { e.dataTransfer.effectAllowed = "move"; setDragCol(k); },
+    onDragEnd: () => setDragCol(null),
+    onDragOver: (e: DragEvent) => { if (dragCol) e.preventDefault(); },
+    onDrop: (e: DragEvent) => { e.preventDefault(); if (dragCol) moveCol(dragCol, k); setDragCol(null); },
+  });
 
   /** A new column starts visible: the team just asked for it, so hiding it would be perverse. */
   const addCol = () => {
     const key = s.addCustomCol(newCol, newColKind);
     if (!key) return;
     setVisible([...visible, key]);
-    setOrder([...order, key]);
+    setOrder([...fullOrder, key]);
     setNewCol("");
   };
   const exportCsv = () => {
@@ -339,9 +391,10 @@ export function PilotsLog() {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const nFilters = Object.values(filters).filter(Boolean).length;
 
   return (
-    <>
+    <div className="pl-log">
       <div className="pl-statbar">
         <span><b>{stats.shown}</b>{stats.shown !== stats.all && <em> of {stats.all}</em>} stores</span>
         {buckets.map((b) => (
@@ -353,55 +406,85 @@ export function PilotsLog() {
 
       <div className="pl-tools">
         <input className="pl-search" placeholder="Search stores, owners, notes…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="pl-sel big" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          {s.optionsFor("activationStatus", DEFAULT_STATUSES)
-            .map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
-        <select className="pl-sel big" value={poc} onChange={(e) => setPoc(e.target.value)}>
-          <option value="">All owners</option>
-          {POCS.map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
-        <select className="pl-sel big" value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="">All categories</option>
-          {[...new Set(s.pilots.map((p) => p.category).filter(Boolean))].map((a) => <option key={a as string} value={a as string}>{a}</option>)}
-        </select>
+        <div className="pl-filters">
+          <select className={`pl-sel big${status ? " set" : ""}`} value={status} onChange={(e) => setF("status", e.target.value)} aria-label="Status">
+            <option value="">All statuses</option>
+            {s.optionsFor("activationStatus", DEFAULT_STATUSES).map((a) => <option key={a} value={a}>{a}</option>)}
+          </select>
+          <select className={`pl-sel big${poc ? " set" : ""}`} value={poc} onChange={(e) => setF("poc", e.target.value)} aria-label="Owner">
+            <option value="">All owners</option>
+            {POCS.map((a) => <option key={a} value={a}>{a}</option>)}
+          </select>
+          <select className={`pl-sel big${category ? " set" : ""}`} value={category} onChange={(e) => setF("category", e.target.value)} aria-label="Category">
+            <option value="">All categories</option>
+            {[...new Set(s.pilots.map((p) => p.category).filter(Boolean))].map((a) => <option key={a as string} value={a as string}>{a}</option>)}
+          </select>
+          {payCol && (
+            <select className={`pl-sel big${pay ? " set" : ""}`} value={pay} onChange={(e) => setF("pay", e.target.value)} aria-label={payCol.label}>
+              <option value="">All payment statuses</option>
+              {payOpts.map((a) => <option key={a} value={a}>{a}</option>)}
+              <option value="__none">Not set</option>
+            </select>
+          )}
+          {nFilters > 0 && <button type="button" className="pl-clear" onClick={() => setFilters(NO_FILTERS)}>Clear</button>}
+        </div>
         <div className="pl-right">
-          <button type="button" className="btn ghost sm" onClick={() => setPicker(!picker)}>Columns</button>
+          <button type="button" className={`btn ghost sm${picker ? " on" : ""}`} aria-expanded={picker} onClick={() => setPicker(!picker)}>Columns</button>
           <button type="button" className="btn ghost sm" onClick={exportCsv}>Export CSV</button>
           <div className="pl-add">
             <input placeholder="Add a store…" value={adding} onChange={(e) => setAdding(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (s.addPilot(adding)) setAdding(""); } }} />
-            <button type="button" onClick={() => { if (s.addPilot(adding)) setAdding(""); }}><IcPlus /></button>
+            <button type="button" aria-label="Add store" onClick={() => { if (s.addPilot(adding)) setAdding(""); }}><IcPlus /></button>
           </div>
         </div>
       </div>
 
+      <div className={`pl-viewbar${dirty ? " dirty" : ""}`} role="status">
+        {dirty ? (<>
+          <span className="pl-viewdot" />
+          <span>{shared ? "Layout or filters changed. Only you see this until you save." : "This layout is not saved for the team yet."}</span>
+          <span className="pl-viewact">
+            {shared && <button type="button" className="btn ghost sm" onClick={discard}>Discard</button>}
+            <button type="button" className="btn primary sm" onClick={saveView}>Save for everyone</button>
+          </span>
+        </>) : (
+          <span>Team layout{shared?.at ? `, saved ${when(shared.at)}` : ""}{shared?.by ? ` by ${shared.by}` : ""}. Drag a heading or a column below to move it.</span>
+        )}
+      </div>
+
       {picker && (
-        <div className="pl-picker">
-          {fullOrder.map((k) => {
-            const c = byKey(k);
-            if (!c || c.kind === "readonly") return null;
-            const on = shown(k);
-            return (
-              <label key={k} className={on ? "on" : ""}>
-                <input type="checkbox" checked={on}
-                  onChange={() => setVisible(on ? visible.filter((x) => x !== k) : [...visible, k])} />
-                {c.label}
-                {isCustomKey(k) && (
-                  <button type="button" className="pl-colx" title={`Delete the ${c.label} column and its values`}
-                    onClick={(e) => {
-                      e.preventDefault(); e.stopPropagation();
-                      if (confirm(`Delete the "${c.label}" column? The values stored under it go too.`)) {
-                        s.removeCustomCol(k);
-                        setVisible(visible.filter((x) => x !== k));
-                        setOrder(order.filter((x) => x !== k));
-                      }
-                    }}>×</button>
-                )}
-              </label>
-            );
-          })}
+        <div className="pl-panel">
+          <div className="pl-panel-hd">
+            <b>Columns</b>
+            <span>Tick to show, drag to move. Saved for everyone with the Save button.</span>
+            <button type="button" className="pl-linkbtn" onClick={() => { setVisible(DEFAULT_VISIBLE); setOrder(DEFAULT_ORDER); }}>Back to defaults</button>
+          </div>
+          <div className="pl-picker">
+            {fullOrder.map((k) => {
+              const c = byKey(k);
+              if (!c || c.kind === "readonly") return null;
+              const on = shown(k);
+              return (
+                <label key={k} className={`${on ? "on" : ""}${dragCol === k ? " dragging" : ""}`} {...dragProps(k)} title="Drag to move">
+                  <span className="pl-grip" aria-hidden="true">⋮⋮</span>
+                  <input type="checkbox" checked={on}
+                    onChange={() => setVisible(on ? fullOrder.filter((x) => x !== k && shown(x)) : [...fullOrder.filter(shown), k])} />
+                  {c.label}
+                  {isCustomKey(k) && (
+                    <button type="button" className="pl-colx" title={`Delete the ${c.label} column and its values`}
+                      onClick={(e) => {
+                        e.preventDefault(); e.stopPropagation();
+                        if (confirm(`Delete the "${c.label}" column? The values stored under it go too.`)) {
+                          s.removeCustomCol(k);
+                          setVisible(visible.filter((x) => x !== k));
+                          setOrder(fullOrder.filter((x) => x !== k));
+                        }
+                      }}>×</button>
+                  )}
+                </label>
+              );
+            })}
+          </div>
           <span className="pl-newcol">
             <input placeholder="New column…" value={newCol} onChange={(e) => setNewCol(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCol(); } }} />
@@ -411,28 +494,27 @@ export function PilotsLog() {
               <option value="long">Long text</option>
               <option value="date">Date</option>
             </select>
-            <button type="button" onClick={addCol}>Add</button>
+            <button type="button" onClick={addCol}>Add column</button>
           </span>
-          <button type="button" className="btn ghost sm" onClick={() => { setVisible(DEFAULT_VISIBLE); setOrder(DEFAULT_ORDER); }}>Reset</button>
+          <OptionEditor cols={fullOrder.map(byKey).filter(Boolean) as PilotCol[]} />
         </div>
       )}
 
-      {picker && <OptionEditor cols={fullOrder.map(byKey).filter(Boolean) as PilotCol[]} />}
-
       <div className="pl-wrap">
         <table className="pl-table log">
+          <colgroup>
+            <col style={{ width: 40 }} />
+            {cols.map((c) => <col key={c.key as string} style={{ width: c.width }} />)}
+            <col style={{ width: 40 }} />
+          </colgroup>
           <thead>
             <tr>
               <th className="thin">#</th>
               {cols.map((c) => (
-                <th key={c.key as string} style={{ minWidth: c.width }}
-                  draggable={c.kind !== "readonly"}
+                <th key={c.key as string}
+                  {...(c.kind !== "readonly" ? dragProps(c.key as string) : {})}
                   className={`${dragCol === c.key ? "dragging" : ""}${c.kind !== "readonly" ? " draggable" : ""}`}
-                  onDragStart={() => setDragCol(c.key as string)}
-                  onDragEnd={() => setDragCol(null)}
-                  onDragOver={(e) => { if (dragCol) e.preventDefault(); }}
-                  onDrop={() => { if (dragCol) moveCol(dragCol, c.key as string); setDragCol(null); }}
-                  title={c.kind !== "readonly" ? "Drag to reorder" : undefined}>
+                  title={c.kind !== "readonly" ? "Drag to move" : undefined}>
                   {c.label}
                 </th>
               ))}
@@ -466,7 +548,7 @@ export function PilotsLog() {
           </tbody>
         </table>
       </div>
-      <p className="pl-src">Drag a column heading to reorder. Every cell saves as you leave it.</p>
-    </>
+      <p className="pl-src">Every cell saves for everyone as you leave it. The layout saves with Save for everyone.</p>
+    </div>
   );
 }
