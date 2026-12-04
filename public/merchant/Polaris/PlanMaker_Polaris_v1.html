@@ -156,6 +156,20 @@
   .demo button{font:inherit;font-size:12px;border:1px solid #4b5563;background:#374151;color:#e5e7eb;border-radius:7px;padding:3px 9px;cursor:pointer}
   .demo button.on{background:#e5e7eb;color:#111827;border-color:#e5e7eb}
   .demo .sep{width:1px;height:18px;background:#4b5563}
+  /* purchase options, 2026-12-04 round 3 */
+  .pos{display:flex;flex-wrap:wrap;gap:6px}
+  .po{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--p-line);border-radius:8px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:var(--p-ink);padding:4px 10px 4px 8px;cursor:pointer}
+  .po i{width:14px;height:14px;border-radius:4px;border:1.5px solid #8a8a8a;box-sizing:border-box;display:grid;place-items:center}
+  .po.on{border-color:#303030;background:#fafafa}
+  .po.on i{background:#303030;border-color:#303030}
+  .po.on i::after{content:'';width:3px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .po.mix i{background:#8a8a8a;border-color:#8a8a8a}
+  .bulk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 18px;background:#fafafa;border-bottom:1px solid var(--p-line2);font-size:12.5px}
+  .bulk .sp{flex:1}
+  .bulk label{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+  .cb.mix{background:#303030;border-color:#303030}
+  .cb.mix::after{content:'';width:8px;height:2px;background:#fff}
+  .noopt{color:#8e1f0b;font-size:12px;font-weight:550}
 </style>
 </head>
 <body>
@@ -183,7 +197,7 @@
 <script>
 (function(){
   /* ===================================================================
-     Plan Maker v1 (2026-12-04). Route /app/plan-maker.
+     Plan Maker v1 (2026-12-04, round 3: purchase options per plan, select all, bulk options). Route /app/plan-maker.
      Read orders (Shopify bulk operation, plan_suggestor_dataset)
        -> What we found -> Suggested plans -> Create drafts.
      Thin data: offer a longer lookback, then catalogue presets.
@@ -213,19 +227,19 @@
   var SUBS=[
     {id:'s1',on:true,name:'Coffee Monthly',prods:['House Blend 250g','Monsoon Malabar 250g','Estate Dark 250g'],
       why:'<b>38%</b> of buyers came back, typically every <b>27 days</b>.',freq:'Every 4 weeks',freqs:['Every 3 weeks','Every 4 weeks','Every 5 weeks'],
-      opts:['AutoPay','Prepaid 4','Prepaid 8','Prepaid 12'],disc:[10,12,14,15],conf:'High'},
+      pay:{pre:true,auto:true,payg:false},d:{auto:10,payg:10,pre:[12,14,15]},conf:'High'},
     {id:'s2',on:true,name:'Filter Coffee 500g',prods:['Filter Coffee 500g'],
       why:'<b>44%</b> of buyers came back, typically every <b>41 days</b>.',freq:'Every 6 weeks',freqs:['Every 5 weeks','Every 6 weeks','Every 8 weeks'],
-      opts:['AutoPay','Prepaid 4','Prepaid 8'],disc:[8,10,12,null],conf:'High',
+      pay:{pre:true,auto:true,payg:false},d:{auto:8,payg:8,pre:[10,12,null]},conf:'High',
       nudge:{s:'a',t:'<b>Filter Coffee 500g is already in a live plan</b> (Filter Coffee, prepaid 6). Both plans’ options would merge on its widget.',a:'Skip this product'}},
     {id:'s3',on:true,name:'Cold Brew Cans',prods:['Cold Brew Cans, 6-pack'],
       why:'<b>29%</b> of buyers came back, typically every <b>13 days</b>.',freq:'Every 2 weeks',freqs:['Every week','Every 2 weeks','Every 3 weeks'],
-      opts:['AutoPay','Prepaid 4','Prepaid 8','Prepaid 12'],disc:[3,6,9,18],conf:'Medium',
-      hot:3,nudge:{s:'a',t:'<b>Prepaid 12 at 18% is above your cap of 15%</b> (your typical markdown is 10%, plus 5).',a:'Set to 15%'},
+      pay:{pre:true,auto:true,payg:true},d:{auto:5,payg:3,pre:[6,9,18]},conf:'Medium',
+      hot:2,nudge:{s:'a',t:'<b>Prepaid 12 at 18% is above your cap of 15%</b> (your typical markdown is 10%, plus 5).',a:'Set to 15%'},
       nudge2:{s:'b',t:'<b>Pay as you go at 3% is below your coupon WELCOME10.</b> Buyers may use the coupon instead.',a:'Raise to 10%'}},
     {id:'s4',on:false,name:'Tea Sampler',prods:['Masala Chai Sampler'],
       why:'<b>18%</b> of buyers came back, typically every <b>34 days</b>. Only <b>41 buyers</b>, so treat this as a test.',freq:'Every 4 weeks',freqs:['Every 4 weeks','Every 6 weeks'],
-      opts:['AutoPay','Prepaid 4'],disc:[5,8,null,null],conf:'Low'}
+      pay:{pre:true,auto:true,payg:false},d:{auto:5,payg:5,pre:[8,null,null]},conf:'Low'}
   ];
   var BUNS=[
     {id:'b1',on:true,name:'Brew Starter Kit',type:'Fixed box',prods:['French Press 600ml','House Blend 250g'],
@@ -300,9 +314,24 @@
         '</tbody></table></div>'+
       '<div class="foot"><button type="button" class="btn" id="reread">Read again</button><span class="sp"></span><button type="button" class="btn pri" id="toSuggest">See suggested plans</button></div>';
   }
+  var PO=[['pre','Prepaid'],['auto','AutoPay'],['payg','Pay as you go']];
+  function hasOpt(x){ return x.pay.pre||x.pay.auto||x.pay.payg; }
+  function noOpts(){ return SUBS.some(function(x){ return x.on&&!hasOpt(x); }); }
+  function optNames(x){ var a=[]; if(x.pay.pre) a.push('Prepaid '+x.d.pre.map(function(v,i){return v===null?null:[4,8,12][i];}).filter(Boolean).join(' / ')); if(x.pay.auto) a.push('AutoPay'); if(x.pay.payg) a.push('Pay as you go'); return a; }
   function ladder(x){
-    var L=['AutoPay','Prepaid 4','Prepaid 8','Prepaid 12'];
-    return '<span class="ladder">'+x.disc.map(function(d,i){ if(d===null) return ''; return '<span'+(x.hot===i?' class="hot"':'')+'><small>'+L[i]+'</small><b>'+d+'%</b></span>'; }).join('')+'</span>';
+    var cells=[];
+    if(x.pay.payg) cells.push(['Pay as you go',x.d.payg,false]);
+    if(x.pay.auto) cells.push(['AutoPay',x.d.auto,false]);
+    if(x.pay.pre) x.d.pre.forEach(function(v,i){ if(v!==null) cells.push(['Prepaid '+[4,8,12][i],v,x.hot===i]); });
+    if(!cells.length) return '<span class="noopt">Pick at least one purchase option</span>';
+    return '<span class="ladder">'+cells.map(function(c){ return '<span'+(c[2]?' class="hot"':'')+'><small>'+c[0]+'</small><b>'+c[1]+'%</b></span>'; }).join('')+'</span>';
+  }
+  function poChips(x){ return '<span class="pos">'+PO.map(function(o){ return '<button type="button" class="po'+(x.pay[o[0]]?' on':'')+'" data-po="'+x.id+':'+o[0]+'"><i></i>'+o[1]+'</button>'; }).join('')+'</span>'; }
+  function bulkBar(){
+    var sel=SUBS.filter(function(x){return x.on;}), all=sel.length===SUBS.length, none=!sel.length;
+    return '<div class="bulk"><label><button type="button" class="cb'+(all?' on':none?'':' mix')+'" id="selAll" aria-label="Select all"></button>'+(all?'Clear all':'Select all '+SUBS.length)+'</label><span class="sp"></span>'+
+      (none?'<span class="mu">Select plans to set their purchase options together</span>':'<span class="mu">Purchase options for '+sel.length+' selected</span><span class="pos">'+PO.map(function(o){ var n=sel.filter(function(x){return x.pay[o[0]];}).length; return '<button type="button" class="po'+(n===sel.length?' on':n?' mix':'')+'" data-bulk="'+o[0]+'"><i></i>'+o[1]+'</button>'; }).join('')+'</span>')+
+    '</div>';
   }
   function nudgeHtml(n,id,k){ return n?'<div class="nudge '+(n.s==='b'?'info':'attn')+'"><span class="dot '+n.s+'"></span><span>'+n.t+'<button type="button" class="lnk" data-fix="'+id+':'+k+'">'+n.a+'</button></span></div>':''; }
   function subRec(x){
@@ -312,9 +341,10 @@
       '<div class="cfg">'+
         '<span class="k">Products</span><span class="prods">'+x.prods.map(function(p){ return '<span class="pc"><i></i>'+esc(p)+'</span>'; }).join('')+'</span>'+
         '<span class="k">Delivers</span><span><select class="sel" data-freq="'+x.id+'">'+x.freqs.map(function(f){ return '<option'+(f===x.freq?' selected':'')+'>'+f+'</option>'; }).join('')+'</select></span>'+
+        '<span class="k">Purchase options</span><span>'+poChips(x)+'</span>'+
         '<span class="k">Discount per option</span><span>'+ladder(x)+(S.checkout==='third'?' <span class="fa" style="font-size:12px">One discount code per option, made with the plan</span>':'')+'</span>'+
       '</div>'+
-      nudgeHtml(x.nudge,x.id,1)+nudgeHtml(x.nudge2,x.id,2)+
+      (x.id==='s2'||x.pay.pre?nudgeHtml(x.nudge,x.id,1):'')+(x.pay.payg?nudgeHtml(x.nudge2,x.id,2):'')+
     '</div></div>';
   }
   function bunRec(x){
@@ -326,18 +356,18 @@
     '</div></div>';
   }
   function suggestScreen(){
-    var list=S.tab==='subs'?SUBS.map(subRec).join(''):BUNS.map(bunRec).join('');
+    var list=S.tab==='subs'?'<p class="help" style="padding:10px 18px 0;margin:0">Purchase options start from what you sell (Prepaid and AutoPay). Change them per plan, or for every selected plan at once.</p>'+bulkBar()+SUBS.map(subRec).join(''):BUNS.map(bunRec).join('');
     var ns=SUBS.filter(function(x){return x.on;}).length, nb=BUNS.filter(function(x){return x.on;}).length;
     return '<div class="card">'+
       '<div class="tabs"><button type="button" data-tab="subs"'+(S.tab==='subs'?' class="on"':'')+'>Subscriptions ('+SUBS.length+')</button><button type="button" data-tab="buns"'+(S.tab==='buns'?' class="on"':'')+'>Bundles ('+BUNS.length+')</button></div>'+
       list+
-      '<div class="sticky"><span class="mu">'+ns+' subscription'+(ns===1?'':'s')+' and '+nb+' bundle'+(nb===1?'':'s')+' selected. Edit details after they’re created.</span><span class="sp"></span><button type="button" class="btn" id="backFound">Back</button><button type="button" class="btn pri" id="toReview"'+(picked()?'':' disabled')+'>Review '+picked()+'</button></div>'+
+      '<div class="sticky"><span class="mu">'+ns+' subscription'+(ns===1?'':'s')+' and '+nb+' bundle'+(nb===1?'':'s')+' selected. Edit details after they’re created.</span><span class="sp"></span><button type="button" class="btn" id="backFound">Back</button><button type="button" class="btn pri" id="toReview"'+(picked()&&!noOpts()?'':' disabled')+'>Review '+picked()+'</button></div>'+
     '</div>';
   }
   function reviewScreen(){
-    var open=SUBS.filter(function(x){return x.on&&(x.nudge||x.nudge2);}).length;
+    var open=SUBS.filter(function(x){return x.on&&((x.nudge&&(x.id==='s2'||x.pay.pre))||(x.nudge2&&x.pay.payg));}).length;
     var rows=SUBS.filter(function(x){return x.on;}).map(function(x){
-      return '<div class="sum"><span class="dot n" style="margin-top:6px"></span><div class="t"><b>'+esc(x.name)+'</b>'+x.prods.length+' product'+(x.prods.length===1?'':'s')+', '+x.freq.toLowerCase()+', '+x.opts.join(', ')+'</div><span class="badge">Subscription</span></div>';
+      return '<div class="sum"><span class="dot n" style="margin-top:6px"></span><div class="t"><b>'+esc(x.name)+'</b>'+x.prods.length+' product'+(x.prods.length===1?'':'s')+', '+x.freq.toLowerCase()+', '+optNames(x).join(', ')+'</div><span class="badge">Subscription</span></div>';
     }).concat(BUNS.filter(function(x){return x.on;}).map(function(x){
       return '<div class="sum"><span class="dot n" style="margin-top:6px"></span><div class="t"><b>'+esc(x.name)+'</b>'+x.type+', '+x.price+'</div><span class="badge">Bundle</span></div>';
     })).join('');
@@ -384,12 +414,15 @@
     if($('toSuggest')) $('toSuggest').onclick=function(){ S.step='suggest'; render(); };
     document.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick=function(){ S.tab=b.dataset.tab; render(); }; });
     document.querySelectorAll('[data-tog]').forEach(function(b){ b.onclick=function(){ var id=b.dataset.tog; SUBS.concat(BUNS).forEach(function(x){ if(x.id===id) x.on=!x.on; }); render(); }; });
+    document.querySelectorAll('[data-po]').forEach(function(b){ b.onclick=function(){ var p=b.dataset.po.split(':'); SUBS.forEach(function(x){ if(x.id===p[0]) x.pay[p[1]]=!x.pay[p[1]]; }); render(); }; });
+    document.querySelectorAll('[data-bulk]').forEach(function(b){ b.onclick=function(){ var k=b.dataset.bulk, sel=SUBS.filter(function(x){return x.on;}), v=!sel.every(function(x){return x.pay[k];}); sel.forEach(function(x){ x.pay[k]=v; }); render(); toast((v?'Added ':'Removed ')+{pre:'Prepaid',auto:'AutoPay',payg:'Pay as you go'}[k]+(v?' to ':' from ')+sel.length+' plans'); }; });
+    if($('selAll')) $('selAll').onclick=function(){ var all=SUBS.every(function(x){return x.on;}); SUBS.forEach(function(x){ x.on=!all; }); render(); };
     document.querySelectorAll('[data-freq]').forEach(function(s){ s.onchange=function(){ SUBS.forEach(function(x){ if(x.id===s.dataset.freq) x.freq=s.value; }); }; });
     document.querySelectorAll('[data-fix]').forEach(function(b){ b.onclick=function(){
       var p=b.dataset.fix.split(':'), x=SUBS.filter(function(s){return s.id===p[0];})[0];
       if(p[0]==='s2'){ x.on=false; x.nudge=null; toast('Filter Coffee 500g skipped'); }
-      else if(p[1]==='1'){ x.disc[3]=15; x.hot=null; x.nudge=null; toast('Prepaid 12 set to 15%'); }
-      else { x.disc[0]=10; x.disc[1]=Math.max(x.disc[1],11); x.disc[2]=Math.max(x.disc[2],13); x.nudge2=null; toast('Pay as you go set to 10%, ladder kept rising'); }
+      else if(p[1]==='1'){ x.d.pre[2]=15; x.hot=null; x.nudge=null; toast('Prepaid 12 set to 15%'); }
+      else { x.d.payg=10; x.d.auto=Math.max(x.d.auto,10); x.d.pre[0]=Math.max(x.d.pre[0],11); x.d.pre[1]=Math.max(x.d.pre[1],13); x.nudge2=null; toast('Pay as you go set to 10%, ladder kept rising'); }
       render();
     }; });
     if($('backFound')) $('backFound').onclick=function(){ S.step='found'; render(); };

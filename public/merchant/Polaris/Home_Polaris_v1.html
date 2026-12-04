@@ -321,6 +321,21 @@
   .dleg span{display:inline-flex;align-items:center;gap:6px}
   .dleg i{width:9px;height:9px;border-radius:2px;display:inline-block}
   .phead .hbtns{display:flex;gap:8px;align-items:center}
+  .fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .fb{width:44px;height:44px;border-radius:50%;border:1px solid var(--p-line);background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.14);display:grid;place-items:center;cursor:pointer;font:inherit;font-size:17px;font-weight:700;color:var(--p-ink);position:relative;padding:0}
+  .fb.dark{background:#303030;border-color:#303030;color:#fff}
+  .fb:hover::after{content:attr(data-l);position:absolute;right:52px;top:50%;transform:translateY(-50%);background:#1a1a1a;color:#fff;font-size:12px;font-weight:550;white-space:nowrap;padding:5px 9px;border-radius:7px}
+  .fabmenu{background:#fff;border:1px solid var(--p-line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:6px;min-width:210px}
+  .fabmenu .fh{font-size:12px;color:var(--p-muted);padding:6px 10px 4px}
+  .fabmenu button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;cursor:pointer}
+  .fabmenu button:hover{background:#f1f1f1}
+  .rzcall{display:flex;gap:12px;align-items:center;margin:0 16px 12px;padding:12px 14px;border-radius:10px;background:var(--p-crit-bg);border:1px solid #f4b5a8;border-left:4px solid #e51c00;font-size:12.5px;color:#5c1405}
+  .rzcall b{display:block;font-size:13.5px;font-weight:700;color:#8e1f0b}
+  .rzcall .rzic{flex:none;width:26px;height:26px;border-radius:50%;background:#e51c00;color:#fff;display:grid;place-items:center;font-weight:800}
+  .rzcall.inline{margin:10px 0}
+  .cashtb td.r b{font-weight:650}
+  .cashtb tr.tot td{font-weight:650;border-top:1px solid var(--p-line)}
+  .cashtb .hl{background:#f6f2fb}
   @media (max-width:1100px){.kgrid.four{grid-template-columns:repeat(2,1fr)}}
   @media (max-width:760px){.chs.three,.two{grid-template-columns:1fr}.kgrid.four{grid-template-columns:1fr}}
 </style>
@@ -352,7 +367,7 @@
 <script>
 (function(){
   /* ===================================================================
-     Home v1 (2026-12-04, review round 1 applied same day). One route, three states:
+     Home v1 (2026-12-04, review rounds 1 to 3 applied same day). One route, three states:
        wizard  first run only: what you sell, how customers pay, checkout
                (only when Prepaid or Pay as you go is picked, since Custom
                Checkout Adapt does not apply to AutoPay), StackBack plan
@@ -594,7 +609,7 @@
       h='<p>StackBack creates each delivery’s order in Shopify one at a time, as it falls due.</p>'+
         '<div class="chk">'+rows+'</div>'+
         (S.pay.pre?'<div class="fgrid one"><div><label for="ld">Days before delivery to create prepaid orders</label><input class="inp'+(S.leadErr?' err':'')+'" id="ld" value="'+esc(S.lead)+'" inputmode="numeric" style="width:120px">'+(S.leadErr?'<div class="ferr"><span class="dot r"></span>Enter a whole number from 1 to 30.</div>':'<div class="hint">Default 7. Covers packing and courier time.</div>')+'</div></div>':'')+
-        (S.pay.auto?'<div class="chk"><div class="cr"><span class="dot '+(S.rzp?'g':'r')+'"></span><span class="k">Razorpay for AutoPay</span><span>'+(S.rzp?'Connected, receiving events':'Not connected. AutoPay stays off on your store until it is.')+'</span><span>'+(S.rzp?'':'<button type="button" class="lnk" id="rzpGo">Connect Razorpay</button>')+'</span></div></div>':'')+
+        (S.pay.auto?(S.rzp?'<div class="chk"><div class="cr"><span class="dot g"></span><span class="k">Razorpay for AutoPay</span><span>Connected, receiving events</span><span></span></div></div>':rzCall('inline')):'')+
         '<div class="acts"><button type="button" class="btn pri" id="saveOps">Save</button><a class="btn pla" href="Settings_Polaris_v2.html">More in Settings</a></div>';
     } else if(n===5){
       var blocked=!S.done[1]||!S.done[2];
@@ -612,16 +627,21 @@
     return h;
   }
 
+  function rzCall(cls){
+    if(!S.pay.auto||S.rzp) return '';
+    return '<div class="rzcall '+cls+'"><span class="rzic">!</span><div style="flex:1"><b>Connect Razorpay to sell AutoPay</b>AutoPay stays off on your store until Razorpay is connected. Razorpay may take time to verify your account, so start now.</div><button type="button" class="btn pri" data-rzp="1">Connect Razorpay</button></div>';
+  }
   function guideCard(){
     var L=steps(), tot=L.length, c=doneCount(), pct=Math.round(c/tot*100);
     if(c===tot) return '<div class="card"><div class="live"><span class="bigdot"><i></i></span><div style="flex:1"><h2>'+esc(SHOP)+' is live on StackBack</h2><p class="help" style="font-size:13px">All '+tot+' steps done. The guide moves to Settings &gt; Setup if you need it again.</p></div><button type="button" class="btn pri" id="toLive">Go to dashboard</button></div></div>';
-    if(S.guide==='min') return '<div class="card"><div class="sgmin"><b>Setup guide</b><span class="pbar"><i style="width:'+pct+'%"></i></span><span class="mu">'+c+' of '+tot+' done</span><span style="flex:1"></span><button type="button" class="btn sm" id="gShow">Show guide</button></div></div>';
+    if(S.guide==='min') return (S.pay.auto&&!S.rzp?'<div class="card" style="padding-top:12px">'+rzCall('')+'</div>':'')+'<div class="card"><div class="sgmin"><b>Setup guide</b><span class="pbar"><i style="width:'+pct+'%"></i></span><span class="mu">'+c+' of '+tot+' done</span><span style="flex:1"></span><button type="button" class="btn sm" id="gShow">Show guide</button></div></div>';
     return '<div class="card sg"><div class="sghd"><div style="flex:1"><h2>Get StackBack live</h2><p class="help">Steps tick off on their own as we see them done on your store.</p><div class="prog"><span class="pbar"><i style="width:'+pct+'%"></i></span>'+c+' of '+tot+' done</div></div>'+
       '<div class="menuwrap"><button type="button" class="btn sm" id="gMenu" aria-label="Guide options">&ctdot;</button>'+(S.menu?'<div class="menu"><button type="button" id="gHide">Hide setup guide</button></div>':'')+'</div></div>'+
+      rzCall('')+
       '<div class="sgl">'+L.map(function(st){
         var open=S.open===st.n, d=S.done[st.n];
         var manual=!(d||st.n===1||st.n===4||st.n===5||st.n===6);
-        return '<div class="sgs'+(open?' open':'')+(d?' done':'')+'"><div class="sh" data-open="'+st.n+'"><span class="num">'+st.n+'</span><span class="st">'+st.t+'</span>'+(d?'<span class="badge ok">Done</span>':'<span class="tm">'+st.tm+'</span>')+'</div>'+
+        return '<div class="sgs'+(open?' open':'')+(d?' done':'')+'"><div class="sh" data-open="'+st.n+'"><span class="num">'+st.n+'</span><span class="st">'+st.t+'</span>'+(d?'<span class="badge ok">Done</span>':(st.n===4&&S.pay.auto&&!S.rzp?'<span class="badge crit">Razorpay needed</span>':'<span class="tm">'+st.tm+'</span>'))+'</div>'+
           (open?'<div class="sgb"><div class="txt">'+stepBody(st.n)+(manual?'<div style="margin-top:10px"><button type="button" class="btn pla" data-mark="'+st.n+'">Mark as done</button><span class="fa" style="font-size:12px">Only if our check can’t see it.</span></div>':'')+'</div><div class="ill">'+ILL[st.n]+'</div></div>':'')+
         '</div>';
       }).join('')+'</div>'+
@@ -638,7 +658,7 @@
   }
 
   function renderSetup(){
-    $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1><span class="sp"></span>'+helpBtns()+'</div>'+windowBanner()+guideCard()+faqCard(FAQ_SETUP)+'</div>';
+    $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1></div>'+windowBanner()+guideCard()+faqCard(FAQ_SETUP)+'</div>';
     bindSetup(); bindHelp();
   }
 
@@ -653,7 +673,7 @@
     if($('gShow')) $('gShow').onclick=function(){ S.guide='full'; renderSetup(); };
     if($('toLive')) $('toLive').onclick=function(){ S.view='live'; render(); };
     if($('chPlan')) $('chPlan').onclick=function(){ toast('Opens Billing'); };
-    if($('rzpGo')) $('rzpGo').onclick=function(){ S.rzp=true; renderSetup(); toast('Razorpay connected (opens AutoPay settings in the app)'); };
+    document.querySelectorAll('[data-rzp]').forEach(function(e){ e.onclick=function(){ S.rzp=true; renderSetup(); toast('Razorpay connected (opens AutoPay settings in the app)'); }; });
     if($('impBook')) $('impBook').onclick=function(){ S.imp='booked'; renderSetup(); };
     if($('impDone')) $('impDone').onclick=function(){ S.imp='done'; S.done[6]=true; nextOpen(); renderSetup(); toast('Import finished. Step 6 done'); };
     if($('ld')) $('ld').oninput=function(e){ S.lead=e.target.value; };
@@ -741,16 +761,22 @@
   function segbar(title,segs){
     var tot=segs.reduce(function(a,s){return a+s[1];},0);
     return '<div class="sbw"><div class="sbt">'+title+'</div><div class="sb">'+segs.map(function(s){ return '<i style="width:'+(s[1]/tot*100).toFixed(1)+'%;background:'+s[2]+'"></i>'; }).join('')+'</div>'+
-      '<div class="sbl">'+segs.map(function(s){ return '<span><i style="background:'+s[2]+'"></i>'+s[0]+'<b>'+inr(s[1])+'</b><em>'+Math.round(s[1]/tot*100)+'%</em></span>'; }).join('')+'</div></div>';
+      '<div class="sbl">'+segs.map(function(s){ return '<span><i style="background:'+s[2]+'"></i>'+s[0]+'<b>'+inr(s[1])+'</b><em>'+(s[3]!=null?s[3]+' contracts':Math.round(s[1]/tot*100)+'%')+'</em></span>'; }).join('')+'</div></div>';
   }
   function cashCard(){
-    var R=RANGE[S.range], model=[];
-    if(S.pay.pre) model.push(['Prepaid',R.pre[0],'#0f766e']);
-    if(S.pay.auto) model.push(['AutoPay',R.pre[1],'#5b2a91']);
-    if(S.pay.payg) model.push(['Pay as you go',R.pre[2],'#2563eb']);
-    return '<div class="card"><div class="chd"><h2>Cash collected</h2><span class="sp"></span><span class="fa" style="font-size:12px">Last '+S.range+' days</span></div><div class="cardpad" style="padding-top:6px">'+
-      (model.length>1?segbar('By way of paying',model):'')+
-      segbar('By subscriber',[['New',R.mv[0],'#16a34a'],['Recurring',R.mv[1],'#303030'],['Reactivated',R.mv[2],'#a16207']])+
+    var R=RANGE[S.range], f={7:0.24,30:1,90:2.78}[S.range], rows=[];
+    if(S.pay.pre) rows.push(['Prepaid',Math.round(96*f),R.pre[0],R.pre[0]]);
+    if(S.pay.auto) rows.push(['AutoPay',Math.round(118*f),R.pre[1],708000*f,1]);
+    if(S.pay.payg) rows.push(['Pay as you go',Math.round(41*f),R.pre[2],236000*f]);
+    var tc=rows.reduce(function(a,r){return a+r[1];},0), tcash=rows.reduce(function(a,r){return a+r[2];},0), tval=rows.reduce(function(a,r){return a+r[3];},0);
+    var mvC=[Math.round(64*f),Math.round(331*Math.sqrt(f)),Math.max(1,Math.round(9*f))];
+    return '<div class="card"><div class="chd"><h2>Cash collected</h2><span class="badge">'+tc+' contracts sold</span><span class="sp"></span><span class="fa" style="font-size:12px">Last '+S.range+' days</span></div>'+
+      '<table class="tb cashtb"><thead><tr><th>Way of paying</th><th class="r">Contracts sold</th><th class="r">Cash collected</th><th class="r">Contract value <span class="tip" data-t="The full value of every delivery on contracts sold in the period. Prepaid collects it upfront; AutoPay and Pay as you go collect it one delivery at a time.">i</span></th></tr></thead><tbody>'+
+        rows.map(function(r){ return '<tr'+(r[4]?' class="hl"':'')+'><td>'+r[0]+'</td><td class="r">'+r[1]+'</td><td class="r">'+inr(r[2])+'</td><td class="r"><b>'+inr(r[3])+'</b></td></tr>'; }).join('')+
+        (rows.length>1?'<tr class="tot"><td>Total</td><td class="r">'+tc+'</td><td class="r">'+inr(tcash)+'</td><td class="r">'+inr(tval)+'</td></tr>':'')+
+      '</tbody></table>'+
+      '<div class="cardpad" style="padding-top:4px">'+(S.pay.auto?'<p class="help" style="margin:2px 0 0">AutoPay collects one delivery at a time, so its cash looks lower than prepaid. Compare contract value.</p>':'')+
+      segbar('By subscriber',[['New',R.mv[0],'#16a34a',mvC[0]],['Recurring',R.mv[1],'#303030',mvC[1]],['Reactivated',R.mv[2],'#a16207',mvC[2]]])+
       '<p class="help" style="margin-top:8px">Reactivated: subscribers who had cancelled or lapsed and subscribed again.</p>'+
     '</div></div>';
   }
@@ -812,9 +838,10 @@
     return '<div class="card"><div class="chd"><h2>Common questions</h2><span class="sp"></span><button type="button" class="lnk" data-hc="1">Help center</button></div><div class="faq">'+
       L.map(function(q){ return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>'; }).join('')+'</div></div>';
   }
-  function helpBtns(){
-    return '<div class="hbtns"><button type="button" class="btn pla" data-hc="1">Help center</button><div class="menuwrap"><button type="button" class="btn" id="gtMenu">Get in touch</button>'+
-      (S.gtm?'<div class="menu"><button type="button" data-gt="wa">Chat on WhatsApp</button><button type="button" data-gt="call">Book a call</button><button type="button" data-gt="mail">Email support</button></div>':'')+'</div></div>';
+  function fab(){
+    var chat='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>';
+    return '<div class="fab">'+(S.gtm?'<div class="fabmenu"><div class="fh">Get in touch with StackBack</div><button type="button" data-gt="wa">Chat on WhatsApp</button><button type="button" data-gt="call">Book a call</button><button type="button" data-gt="mail">Email support</button></div>':'')+
+      '<button type="button" class="fb" data-hc="1" data-l="Help center" aria-label="Help center">?</button><button type="button" class="fb dark" id="gtMenu" data-l="Get in touch" aria-label="Get in touch">'+chat+'</button></div>';
   }
   function bindHelp(){
     document.querySelectorAll('[data-hc]').forEach(function(e){ e.onclick=function(){ toast('Opens the StackBack Help Center'); }; });
@@ -823,7 +850,7 @@
   }
   function renderLive(){
     $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1><span class="sp"></span>'+
-        '<span class="rng">'+[7,30,90].map(function(r){ return '<button type="button" data-r="'+r+'"'+(S.range===r?' class="on"':'')+'>'+r+' days</button>'; }).join('')+'</span>'+helpBtns()+
+        '<span class="rng">'+[7,30,90].map(function(r){ return '<button type="button" data-r="'+r+'"'+(S.range===r?' class="on"':'')+'>'+r+' days</button>'; }).join('')+'</span>'+
         '<div class="menuwrap"><button type="button" class="btn pri" id="cMenu">Create plans</button>'+(S.cmenu?'<div class="menu"><a href="PlanMaker_Polaris_v1.html" style="text-decoration:none"><button type="button">From my orders (Plan Maker)</button></a><a href="PlanSetup_Polaris_v3.html" style="text-decoration:none"><button type="button">Subscription plan</button></a><a href="BundleSetup_Polaris_v2.html" style="text-decoration:none"><button type="button">Bundle</button></a></div>':'')+'</div>'+
       '</div>'+
       attention()+kpis()+
@@ -871,6 +898,8 @@
     renderNav();
     if(S.view==='wizard') renderWizard(); else if(S.view==='setup') renderSetup(); else renderLive();
     renderDemo();
+    if(!$('fabw')){ var f=document.createElement('div'); f.id='fabw'; document.body.appendChild(f); }
+    $('fabw').innerHTML=fab(); bindHelp();
   }
   render();
 })();
