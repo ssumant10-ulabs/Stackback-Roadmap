@@ -604,8 +604,10 @@ const B = (item,state,note) => ({item,state,note:note||''});
 const FILES = {
 
 home:[
-  F('/Specs/AdminHome/StackBack_Spec_AdminHome_PostOnboarding_Dashboard_Prototype.jsx','Post-onboarding dashboard prototype','locked','Prototype locked 2026-07-06, reviewed 2026-07-16. The steady-state Home.'),
-  F('/Specs/AdminHome/StackBack_Spec_AdminHome_Onboarding_v1.md','Onboarding revamp spec v1.1','spec','Judged finalized and sound, then parked 2026-07-16 pending a rework in a different fashion.'),
+  F('/merchant/Polaris/Home_Polaris_v1.html','Home, Polaris v1: onboarding and dashboard','proto','v1 2026-12-04, pending review. First run: 3-question wizard (what you sell, checkout type with theme detection, StackBack plan with a 2-day free setup window approved as a Shopify charge; pilots skip billing). Setup guide on Home: 5 steps that tick from real store state (first plan via Plan Maker by default, widget on the live theme, portal link in a menu plus brand, order and payment settings with validation, see it live), Mark as done only as fallback, hide to a bar, Do more list. Live dashboard: Needs attention (orders and payments, cancellation queue, setup problems, plan hygiene), Deliveries / Growth / Retention cards, next 7 days, plans table, Plan Maker card, store setup status, activity.'),
+  F('/merchant/Polaris/PlanMaker_Polaris_v1.html','Plan Maker, Polaris v1','proto','v1 2026-12-04, pending review. Route /app/plan-maker. Read paid orders (3 / 6 / 12 months, Shopify bulk read with progress, stop and failure states), what we found (repeat rate, typical gap, category split, bought together), suggested subscriptions and bundles with confidence, frequency and discount ladder, guardrail nudges (product already in a live plan, discount over cap, pay as you go below a common coupon), create as drafts. Thin data: offer 12 months, then catalogue presets.'),
+  F('/Specs/AdminHome/StackBack_Spec_AdminHome_PostOnboarding_Dashboard_Prototype.jsx','Post-onboarding dashboard prototype','ref','Superseded for review by Home v1 on 2026-12-04. Was locked 2026-07-06.'),
+  F('/Specs/AdminHome/StackBack_Spec_AdminHome_Onboarding_v1.md','Onboarding revamp spec v1.1','ref','Parked 2026-07-16. The rework is Home v1 (2026-12-04).'),
   F('/Specs/AdminHome/StackBack_Spec_AdminHome_Onboarding_Prototype.jsx','Onboarding revamp prototype','proto','Finalized and unchanged. Parked with the spec above.'),
   F('/Specs/AdminHome/StackBack_Spec_AdminHome_Dashboard_Prototype.jsx','Standalone analytics dashboard','ref','Parked. The analytics-only cut, superseded on Home by the post-onboarding prototype.')
 ],
@@ -720,8 +722,9 @@ gear:[
 const BACKLOG = {
 
 home:[
-  B('Decide whether the onboarding revamp stays parked','open','Spec and prototype are both finalized. Parked 2026-07-16 for a rework in a different fashion, which was never scoped.'),
-  B('Should a churn or retention KPI sit on the glance layer','open','The main open risk on the dashboard. Shipping a subscriptions home with no top-line retention metric.'),
+  B('Review Home v1 and Plan Maker v1','open','Unparked 2026-12-04 as Home v1 (wizard, setup guide, dashboard) plus the Plan Maker route.'),
+  B('Dev confirms for Home v1','open','Detect the app block on the live theme, the portal link in a menu (Admin API menus) and the first subscription order; store checkout type per shop; Shopify charge with trialDays 2; merchant churn, retention after delivery 1 and revenue due (none computed today); Needs attention feeds.'),
+  B('Dev confirms for Plan Maker v1','open','Merchant-facing route over plan_suggestor_dataset (today internal admin only, 3 months); 6 and 12 month look back; recommendation engine per the Plan Recommendation Agent Guide; create plans and bundles as drafts.'),
   B('Add dismiss or snooze to the Health banner','open','Non-dismissable on a screen seen daily is different from onboarding, where an interrupt is fine.'),
   B('Delivery schedule defaults render in minutes','bug','Prototype nit for dev handoff. Should be days or hours.'),
   B('Status-card horizontal scroll is not implemented','bug','grid-cols-3 crushes on mobile. The scroll behaviour was described but never built.'),
@@ -890,7 +893,7 @@ home:{
   why:[
     'Home is the one module with no nav slot, because the app-name row is the Home link in an embedded app. That is correct, and it is also why this module is easy to lose: it does not appear in the item list that everything else is tracked against.',
     'It carries two screens, not one. A store with nothing set up needs onboarding; a store three months in needs a dashboard. The two prototypes exist separately and both are approved, so the open work is sequencing rather than design.',
-    'Three review risks are still open on the dashboard and none is closed by this IA revision: churn and retention are absent from the glance layer, the PAYG-weighted analytics blocks are default-on with no prepaid-only suppression, and the health banner cannot be dismissed on a screen a merchant sees every day.'
+    'Three review risks are still open on the dashboard and none is closed by this IA revision: churn and retention are absent from the glance layer (closed by Home v1, 2026-12-04), the PAYG-weighted analytics blocks are default-on with no prepaid-only suppression, and the health banner cannot be dismissed on a screen a merchant sees every day.'
   ],
   render(){ return `
     ${chromeRow('State',[tab('New store, onboarding',1),tab('Steady state, dashboard',0)])}
@@ -1644,7 +1647,6 @@ const Q=[
  ['Notifications','Bell or no bell? An embedded app cannot add to Shopify\'s top bar, so a bell needs StackBack\'s own header row and persistent chrome on every screen.','Vertical space on all thirteen modules. Needs an App Bridge check first.'],
  ['Plans, Subscriptions, Orders','Are the route renames worth doing? Plans, Subscriptions and Orders all read better than purchase-options, purchase-contracts and timeline-order-v3, but renaming a live route breaks bookmarks and support macros.','Whether this refactor touches routing at all, or only labels and structure.'],
  ['Settings','Where does the shipped Jobs dashboard belong? It is an engineering surface with no place in the locked eleven, and Settings is an assignment made here rather than a decision taken.','One route with no confirmed home.'],
- ['Home','Should a churn or retention KPI sit on the Home glance layer? Shipping a subscriptions home with no top-line retention metric is the main open risk on that prototype.','The Home dashboard and, indirectly, what Analytics has to carry alone.']
 ];
 document.getElementById('qBody').innerHTML = Q.map(([m,q,b],i)=>
   `<tr><td class="n">${i+1}</td><td><b>${m}</b></td><td>${q}</td><td style="color:var(--p-muted)">${b}</td></tr>`
