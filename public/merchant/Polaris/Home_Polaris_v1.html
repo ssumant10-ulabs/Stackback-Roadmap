@@ -301,6 +301,26 @@
   .hr .hb{grid-column:1/-1;display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
   .hr .hb i{display:block;height:100%}
   .hr .hs{grid-column:1/-1;font-size:12px;color:var(--p-muted)}
+  .faq details{border-top:1px solid var(--p-line2);padding:0 16px}
+  .faq details:first-child{border-top:0}
+  .faq summary{list-style:none;cursor:pointer;padding:11px 0;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'+';margin-left:auto;color:var(--p-muted);font-weight:500;font-size:16px}
+  .faq details[open] summary::after{content:'\2212'}
+  .faq p{margin:0 0 12px;font-size:12.5px;color:var(--p-muted);line-height:1.5}
+  .faq{padding-bottom:4px}
+  .anudge{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:-2px 0 10px 18px;padding:9px 12px;border-radius:9px;background:var(--p-info-bg);color:#003a5a;font-size:12.5px;line-height:1.45}
+  .anudge span{flex:1 1 260px}
+  .dbars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:150px;margin-top:6px}
+  .dcol{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .dcol .c{font-size:12px;font-weight:650}
+  .dcol .bar{width:100%;max-width:44px;border-radius:5px 5px 2px 2px;overflow:hidden;display:flex;flex-direction:column-reverse;background:#d4d4d4}
+  .dcol .bar i{display:block;background:#303030}
+  .dcol .d{font-size:11.5px;color:var(--p-muted);white-space:nowrap}
+  .dleg{display:flex;gap:16px;font-size:12px;color:var(--p-muted);margin-top:10px}
+  .dleg span{display:inline-flex;align-items:center;gap:6px}
+  .dleg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  .phead .hbtns{display:flex;gap:8px;align-items:center}
   @media (max-width:1100px){.kgrid.four{grid-template-columns:repeat(2,1fr)}}
   @media (max-width:760px){.chs.three,.two{grid-template-columns:1fr}.kgrid.four{grid-template-columns:1fr}}
 </style>
@@ -379,7 +399,7 @@
     open:1, guide:'full', menu:false, cmenu:false, attn:'issues', attnAll:false, range:30,
     drafts:+(h.get('drafts')||0), theme:'ok', rzp:false, imp:'none',
     done:{1:false,2:false,3:false,4:false,5:false,6:false},
-    lead:'7', leadErr:false
+    lead:'7', leadErr:false, autoCancel:null, gtm:false
   };
   function setupDefaults(){ if(!S.sell){ S.sell='both'; } if(!S.pay.pre&&!S.pay.auto&&!S.pay.payg){ S.pay={pre:true,auto:true,payg:false}; } if(S.checkout==='detect') S.checkout='shopify'; }
   if(S.drafts){ S.view='setup'; setupDefaults(); }
@@ -438,7 +458,7 @@
         '<div class="why"><b>Why we ask</b>Each way of paying sets up differently: prepaid and pay as you go go through your checkout, AutoPay needs Razorpay. Pick all that apply.</div>'+
         '<div class="chs three">'+
           multi('pre','Prepaid','Pay once for a set number of deliveries.')+
-          multi('auto','AutoPay','Charged automatically each delivery, on UPI or card mandates.')+
+          multi('auto','AutoPay','Charged automatically each delivery, on a UPI or card mandate. Turns on once Razorpay is connected.')+
           multi('payg','Pay as you go','Pays a link before each delivery.')+
         '</div>'+
         (S.payErr&&!canNext?'<div class="ferr" style="margin-top:10px"><span class="dot r"></span>Pick at least one way to pay.</div>':'');
@@ -557,7 +577,7 @@
         '</div>'+
         (S.theme==='vintage'?'<div class="nudge crit"><span class="dot r"></span><span><b>Your live theme can’t hold app blocks.</b> Vintage themes need the widget added by our team. <button type="button" class="lnk">Talk to us</button></span></div>':'')+
         (noPlan&&!S.done[2]?'<div class="nudge attn"><span class="dot a"></span><span>No live plan yet, so the widget has nothing to show. Finish step 1 first, or add the block now and it appears once a plan is live.</span></div>':'')+
-        '<div class="acts"><button type="button" class="btn pri" data-ext="theme">Open theme editor</button><button type="button" class="btn" data-check="2">Check again</button><a class="btn pla" href="Widgets_Polaris_v1.html">Choose widget per product</a></div>';
+        '<div class="acts"><button type="button" class="btn pri" data-ext="theme">Open theme editor</button><button type="button" class="btn" data-check="2">Check again</button><a class="btn pla" href="Widgets_Polaris_v1.html#tab=lib">Choose widget template</a></div>';
     } else if(n===3){
       h='<p>Customers use the portal to skip, reschedule, edit or cancel. Put the link in your store menu so they can find it.</p>'+
         '<div class="url"><code>'+PORTAL+'</code><button type="button" class="btn sm" data-copy="1">Copy</button></div>'+
@@ -574,7 +594,7 @@
       h='<p>StackBack creates each delivery’s order in Shopify one at a time, as it falls due.</p>'+
         '<div class="chk">'+rows+'</div>'+
         (S.pay.pre?'<div class="fgrid one"><div><label for="ld">Days before delivery to create prepaid orders</label><input class="inp'+(S.leadErr?' err':'')+'" id="ld" value="'+esc(S.lead)+'" inputmode="numeric" style="width:120px">'+(S.leadErr?'<div class="ferr"><span class="dot r"></span>Enter a whole number from 1 to 30.</div>':'<div class="hint">Default 7. Covers packing and courier time.</div>')+'</div></div>':'')+
-        (S.pay.auto?'<div class="chk"><div class="cr"><span class="dot '+(S.rzp?'g':'r')+'"></span><span class="k">Razorpay for AutoPay</span><span>'+(S.rzp?'Connected, receiving events':'Not connected. AutoPay checkouts can’t create mandates yet.')+'</span><span>'+(S.rzp?'':'<button type="button" class="lnk" id="rzpGo">Connect Razorpay</button>')+'</span></div></div>':'')+
+        (S.pay.auto?'<div class="chk"><div class="cr"><span class="dot '+(S.rzp?'g':'r')+'"></span><span class="k">Razorpay for AutoPay</span><span>'+(S.rzp?'Connected, receiving events':'Not connected. AutoPay stays off on your store until it is.')+'</span><span>'+(S.rzp?'':'<button type="button" class="lnk" id="rzpGo">Connect Razorpay</button>')+'</span></div></div>':'')+
         '<div class="acts"><button type="button" class="btn pri" id="saveOps">Save</button><a class="btn pla" href="Settings_Polaris_v2.html">More in Settings</a></div>';
     } else if(n===5){
       var blocked=!S.done[1]||!S.done[2];
@@ -607,8 +627,7 @@
       }).join('')+'</div>'+
       '<details class="more"><summary><span class="chev">&#8250;</span>Do more with StackBack <span class="fa" style="font-weight:500">Optional</span></summary>'+
         (S.sell!=='migrate'?'<div class="mrow"><div class="t"><b>Import subscribers from another app</b>Our team moves active subscribers and their next dates.</div><button type="button" class="btn sm">Book import</button></div>':'')+
-        '<div class="mrow"><div class="t"><b>WhatsApp updates</b>Order, payment and delivery messages on WhatsApp.</div><a class="btn sm" href="Settings_Polaris_v2.html">Set up</a></div>'+
-        '<div class="mrow"><div class="t"><b>Checkout and thank-you blocks</b>Show subscription details at checkout and after.</div><button type="button" class="btn sm" data-ext="checkout">Add blocks</button></div>'+
+        '<div class="mrow"><div class="t"><b>WhatsApp updates</b>Order, payment and delivery messages, sent from the StackBack WhatsApp number. Charged per message sent.</div><a class="btn sm" href="Settings_Polaris_v2.html">Set up</a></div>'+
       '</details></div>';
   }
 
@@ -619,8 +638,8 @@
   }
 
   function renderSetup(){
-    $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1></div>'+windowBanner()+guideCard()+'</div>';
-    bindSetup();
+    $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1><span class="sp"></span>'+helpBtns()+'</div>'+windowBanner()+guideCard()+faqCard(FAQ_SETUP)+'</div>';
+    bindSetup(); bindHelp();
   }
 
   function bindSetup(){
@@ -652,18 +671,21 @@
   // severity: r critical, a warning, b info. Sorted r > a > b.
   function attItems(){
     var A=[];
-    if(S.pay.auto&&!S.rzp) A.push({g:'Setup problems',s:'r',t:'Razorpay isn’t connected',d:'You sell AutoPay, but customers can’t set up a mandate until Razorpay is connected.',a:'Connect Razorpay',h:'#'});
-    if(S.pay.auto&&S.rzp) A.push({g:'Setup problems',s:'r',t:'Razorpay isn’t set up right',d:'No webhook events since 2 Dec, so AutoPay debits aren’t being confirmed.',a:'Fix in AutoPay',h:'#'});
+    if(S.pay.auto&&!S.rzp) A.push({g:'Setup problems',s:'r',t:'Razorpay isn’t connected',d:'AutoPay is off on your store until Razorpay is connected.',a:'Connect Razorpay',h:'#'});
+    if(S.pay.auto&&S.rzp) A.push({g:'Setup problems',s:'r',t:'Razorpay isn’t set up right',d:'No webhook events since 2 Dec. AutoPay is off on your store until this is fixed.',a:'Fix in AutoPay',h:'#'});
     A.push({g:'Orders and payments',s:'r',t:'3 orders failed to reach Shopify',d:'Oldest is 2 days late. Customers are waiting.',a:'Go to Orders',h:'Orders_Polaris_v5.html'});
     if(S.pay.auto) A.push({g:'Orders and payments',s:'r',t:'2 AutoPay debits failed today',d:'Retries run tomorrow at 10 AM. Customers have been told.',a:'View debits',h:'#'});
     if(S.pay.auto||S.pay.payg) A.push({g:'Orders and payments',s:'a',t:'5 subscriptions pause in 24 hours',d:'Last payment reminder sent, still unpaid.',a:'Payment Reminders',h:'PaymentReminders_Polaris_v6.html'});
-    A.push({g:'Cancellation queue',s:'a',t:'4 cancellation requests waiting',d:'Oldest 2 days. 1 asks for a refund.',a:'Review',h:'Subscriptions_Polaris_v1.html'});
+    var acn=S.pay.auto&&S.autoCancel===null?'<div class="anudge"><span><b>2 of these are AutoPay.</b> Cancel AutoPay subscriptions automatically when the customer asks? The mandate is revoked straight away.</span><button type="button" class="btn sm" id="acOn">Cancel automatically</button><button type="button" class="lnk" id="acOff">Keep reviewing</button></div>':'';
+    if(S.pay.auto&&S.autoCancel) A.push({g:'Cancellation queue',s:'a',t:'2 cancellation requests waiting',d:'Prepaid only. AutoPay requests now cancel on their own. 1 asks for a refund.',a:'Review',h:'Subscriptions_Polaris_v1.html'});
+    else A.push({g:'Cancellation queue',s:'a',t:'4 cancellation requests waiting',x:acn,d:'Oldest 2 days.'+(S.pay.auto?' 2 are AutoPay.':'')+' 1 asks for a refund.',a:'Review',h:'Subscriptions_Polaris_v1.html'});
     A.push({g:'Setup problems',s:'r',t:'Widget missing on 2 products in a live plan',d:'Cold Brew Cans, Filter Coffee 500g. Customers can’t subscribe to them.',a:'Go to Widget',h:'Widgets_Polaris_v1.html'});
     A.push({g:'Setup problems',s:'a',t:'3 products are in two live plans',d:'Shoppers see both plans’ options merged on one widget.',a:'Go to Plans',h:'../PurchaseOptions_Listing_v13.html'});
     A.push({g:'Setup problems',s:'a',t:'Automatic discount BULK10 stacks with Coffee Monthly',d:'Subscribers get both discounts at checkout.',a:'View plan',h:'PlanSetup_Polaris_v3.html'});
     A.push({g:'Plan hygiene',s:'a',t:'Flash sale “Diwali Drop” ended 2 days ago and is still live',d:'It still shows its sale price on the widget.',a:'Move to draft',h:'#'});
     A.push({g:'Plan hygiene',s:'b',t:'2 draft plans not published',d:'Created by Plan Maker on 28 Nov.',a:'Review drafts',h:'../PurchaseOptions_Listing_v13.html'});
     if(S.pay.auto) A.push({g:'Plan hygiene',s:'b',t:'Coffee Annual AutoPay debit is ₹16,800',d:'Above the ₹15,000 UPI AutoPay limit, so UPI buyers are asked for a card or eNACH.',a:'View plan',h:'PlanSetup_Polaris_v3.html'});
+    A.push({g:'Grow sales',s:'b',t:'Plan Maker found 3 products with repeat buyers',d:'Since your last run on 28 Nov. Turn them into plans or bundles.',a:'Find new plans',h:'PlanMaker_Polaris_v1.html'});
     A.push({g:'Grow sales',s:'b',t:'Coffee Monthly and 2 bundles have no landing page',d:'A landing page sells one plan from ads, WhatsApp and links.',a:'Create landing page',h:'#'});
     return A;
   }
@@ -684,7 +706,7 @@
       '<div class="ag">'+body+'</div>'+
       '<div class="attfoot"><button type="button" class="lnk" id="attAll">'+(S.attnAll?'Show top 5':'Show all '+ATT.length+', by area')+'</button></div></div>';
   }
-  function attRow(x){ return '<div class="ar"><span class="dot '+x.s+'"></span><div class="t">'+esc(x.t)+'<small>'+esc(x.d)+'</small></div><a class="btn sm" href="'+x.h+'">'+x.a+'</a></div>'; }
+  function attRow(x){ return '<div class="ar"><span class="dot '+x.s+'"></span><div class="t">'+esc(x.t)+'<small>'+esc(x.d)+'</small></div><a class="btn sm" href="'+x.h+'">'+x.a+'</a></div>'+(x.x||''); }
 
   // Metrics: the July-locked dashboard (active subscribers, total subscriptions, upcoming deliveries 7d,
   // cash collected by movement and billing model, payment health, expected revenue) plus churn.
@@ -728,7 +750,8 @@
     if(S.pay.payg) model.push(['Pay as you go',R.pre[2],'#2563eb']);
     return '<div class="card"><div class="chd"><h2>Cash collected</h2><span class="sp"></span><span class="fa" style="font-size:12px">Last '+S.range+' days</span></div><div class="cardpad" style="padding-top:6px">'+
       (model.length>1?segbar('By way of paying',model):'')+
-      segbar('By customer',[['New',R.mv[0],'#16a34a'],['Repeat',R.mv[1],'#303030'],['Came back',R.mv[2],'#a16207']])+
+      segbar('By subscriber',[['New',R.mv[0],'#16a34a'],['Recurring',R.mv[1],'#303030'],['Reactivated',R.mv[2],'#a16207']])+
+      '<p class="help" style="margin-top:8px">Reactivated: subscribers who had cancelled or lapsed and subscribed again.</p>'+
     '</div></div>';
   }
   function payHealth(){
@@ -754,25 +777,65 @@
       '</tbody></table></div>';
   }
   function side(){
-    return '<div class="card"><div class="cardpad"><div class="pmk"><span class="ic"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#303030" stroke-width="1.6"><path d="M4 15V10m4 5V6m4 9v-5m4 5V4"/></svg></span><div><b style="font-size:13.5px">Plan Maker</b><p class="help">3 products picked up repeat buyers since your last run on 28 Nov.</p></div></div>'+
-        '<div style="margin-top:12px;display:flex;gap:8px"><a class="btn pri sm" href="PlanMaker_Polaris_v1.html">Find new plans</a></div></div></div>'+
-      '<div class="card"><div class="chd"><h2>Activity</h2><span class="sp"></span><button type="button" class="lnk" id="actAll">View all</button></div><div class="cardpad" style="padding-top:6px">'+
+    return '<div class="card"><div class="chd"><h2>Activity</h2><span class="sp"></span><button type="button" class="lnk" id="actAll">View all</button></div><div class="cardpad" style="padding-top:6px">'+
         [['g','New subscription PC-1042, Coffee Monthly, AutoPay','12 min ago'],['a','Cancellation request PC-0981, asks for a refund','48 min ago'],['r','AutoPay debit failed PC-1007, insufficient funds','2 h ago'],['g','New subscription PC-1041, Cold Brew Box, prepaid 3','3 h ago'],['n','Plan Coffee Annual edited by Priya','Yesterday'],['n','Flash sale Diwali Drop ended','2 days ago']]
         .map(function(a){ return '<div class="act"><span class="dot '+a[0]+'"></span><div class="t">'+a[1]+'<small>'+a[2]+'</small></div></div>'; }).join('')+
-      '</div></div>';
+      '</div></div>'+faqCard(FAQ_LIVE);
+  }
+  function deliveries(){
+    var po=prepaidOnly();
+    var D=[['Thu 4',14,9],['Fri 5',18,11],['Sat 6',9,6],['Sun 7',6,4],['Mon 8',16,10],['Tue 9',19,12],['Wed 10',14,8]];
+    var P=[['Filter Coffee 500g',29,12],['Coffee beans 1 kg',22,9],['Cold Brew Cans, 6-pack',11,6],['Starter Kit',8,3]];
+    var mx=Math.max.apply(null,D.map(function(d){return d[1];}));
+    return '<div class="card"><div class="chd"><h2>Deliveries by day</h2><span class="badge">96 in the next 7 days</span><span class="sp"></span><a class="lnk" href="Inventory_Polaris_v4.html">Inventory</a></div><div class="cardpad" style="padding-top:4px">'+
+      '<div class="dbars">'+D.map(function(d){ var paid=po?d[1]:d[2]; return '<div class="dcol"><span class="c">'+d[1]+'</span><span class="bar" style="height:'+Math.round(d[1]/mx*110)+'px"><i style="height:'+(paid/d[1]*100).toFixed(1)+'%"></i></span><span class="d">'+d[0]+'</span></div>'; }).join('')+'</div>'+
+      (po?'':'<div class="dleg"><span><i style="background:#303030"></i>Paid</span><span><i style="background:#d4d4d4"></i>Not paid yet</span></div>')+
+    '</div><table class="tb"><thead><tr><th>Units to pack, next 7 days</th>'+(po?'<th class="r">Units</th>':'<th class="r">Paid</th><th class="r">Not paid yet</th><th class="r">Total</th>')+'</tr></thead><tbody>'+
+      P.map(function(r){ return '<tr><td>'+r[0]+'</td>'+(po?'<td class="r">'+(r[1]+r[2])+'</td>':'<td class="r">'+r[1]+'</td><td class="r">'+r[2]+'</td><td class="r">'+(r[1]+r[2])+'</td>')+'</tr>'; }).join('')+
+    '</tbody></table></div>';
+  }
+  var FAQ_SETUP=[
+    ['When does billing start?','After your 2-day free setup window, on your Shopify invoice. Cancel before then and you pay nothing.'],
+    ['The widget isn\u2019t showing on my product page.','The product must be in a live plan and the StackBack block must be on your live theme. Step 2 checks both.'],
+    ['Does StackBack work with GoKwik or Shiprocket checkout?','Yes. Prepaid and pay-as-you-go plans sell through a StackBack product with one discount code per option.'],
+    ['Why does AutoPay need Razorpay?','Razorpay sets up the UPI or card mandate that pays for each delivery. AutoPay stays off on your store until it is connected.'],
+    ['Can I bring subscribers from another app?','Yes. Our team imports your active subscribers with their next delivery dates.']
+  ];
+  var FAQ_LIVE=[
+    ['What happens when an AutoPay debit fails?','We retry and tell the customer. If the last retry fails, the subscription pauses.'],
+    ['When is each delivery\u2019s order created in Shopify?','Prepaid: the set number of days before delivery. AutoPay: once the debit succeeds. Pay as you go: once the customer pays.'],
+    ['Can customers skip, pause or cancel on their own?','Yes, from the customer portal. Cancellations wait in your queue unless they cancel automatically.'],
+    ['How are WhatsApp messages charged?','Per message sent. They go out from the StackBack WhatsApp number.'],
+    ['An order failed to reach Shopify. What now?','Open Orders, fix the reason shown and push it again.']
+  ];
+  function faqCard(L){
+    return '<div class="card"><div class="chd"><h2>Common questions</h2><span class="sp"></span><button type="button" class="lnk" data-hc="1">Help center</button></div><div class="faq">'+
+      L.map(function(q){ return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>'; }).join('')+'</div></div>';
+  }
+  function helpBtns(){
+    return '<div class="hbtns"><button type="button" class="btn pla" data-hc="1">Help center</button><div class="menuwrap"><button type="button" class="btn" id="gtMenu">Get in touch</button>'+
+      (S.gtm?'<div class="menu"><button type="button" data-gt="wa">Chat on WhatsApp</button><button type="button" data-gt="call">Book a call</button><button type="button" data-gt="mail">Email support</button></div>':'')+'</div></div>';
+  }
+  function bindHelp(){
+    document.querySelectorAll('[data-hc]').forEach(function(e){ e.onclick=function(){ toast('Opens the StackBack Help Center'); }; });
+    if($('gtMenu')) $('gtMenu').onclick=function(ev){ ev.stopPropagation(); S.gtm=!S.gtm; render(); };
+    document.querySelectorAll('[data-gt]').forEach(function(e){ e.onclick=function(){ S.gtm=false; render(); toast({wa:'Opens a WhatsApp chat with the StackBack team',call:'Opens a calendar to book a call with the StackBack team',mail:'Opens an email to StackBack support'}[e.dataset.gt]); }; });
   }
   function renderLive(){
     $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1><span class="sp"></span>'+
-        '<span class="rng">'+[7,30,90].map(function(r){ return '<button type="button" data-r="'+r+'"'+(S.range===r?' class="on"':'')+'>'+r+' days</button>'; }).join('')+'</span>'+
+        '<span class="rng">'+[7,30,90].map(function(r){ return '<button type="button" data-r="'+r+'"'+(S.range===r?' class="on"':'')+'>'+r+' days</button>'; }).join('')+'</span>'+helpBtns()+
         '<div class="menuwrap"><button type="button" class="btn pri" id="cMenu">Create plans</button>'+(S.cmenu?'<div class="menu"><a href="PlanMaker_Polaris_v1.html" style="text-decoration:none"><button type="button">From my orders (Plan Maker)</button></a><a href="PlanSetup_Polaris_v3.html" style="text-decoration:none"><button type="button">Subscription plan</button></a><a href="BundleSetup_Polaris_v2.html" style="text-decoration:none"><button type="button">Bundle</button></a></div>':'')+'</div>'+
       '</div>'+
       attention()+kpis()+
-      '<div class="pcols"><div class="maincol">'+cashCard()+
+      '<div class="pcols"><div class="maincol">'+deliveries()+cashCard()+
         ((S.pay.auto||S.pay.payg)?'<div class="two">'+payHealth()+expected()+'</div>':'')+
         topPlans()+'</div><div class="sidecol">'+side()+'</div></div>'+
     '</div>';
     document.querySelectorAll('[data-r]').forEach(function(b){ b.onclick=function(){ S.range=+b.dataset.r; renderLive(); }; });
     if($('attAll')) $('attAll').onclick=function(){ S.attnAll=!S.attnAll; renderLive(); };
+    if($('acOn')) $('acOn').onclick=function(){ S.autoCancel=true; render(); toast('AutoPay cancellations now happen on their own. Change it in Settings.'); };
+    if($('acOff')) $('acOff').onclick=function(){ S.autoCancel=false; render(); toast('AutoPay cancellations stay in your queue'); };
+    bindHelp();
     $('cMenu').onclick=function(ev){ ev.stopPropagation(); S.cmenu=!S.cmenu; renderLive(); };
     $('actAll').onclick=function(){ toast('Opens Admin alerts, the full activity log'); };
   }
@@ -802,7 +865,7 @@
     }; });
   }
 
-  document.addEventListener('click',function(){ if(S.menu||S.cmenu){ S.menu=false; S.cmenu=false; render(); } });
+  document.addEventListener('click',function(){ if(S.menu||S.cmenu||S.gtm){ S.menu=false; S.cmenu=false; S.gtm=false; render(); } });
 
   function render(){
     renderNav();
