@@ -169,6 +169,8 @@
   .bulk label{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
   .cb.mix{background:#303030;border-color:#303030}
   .cb.mix::after{content:'';width:8px;height:2px;background:#fff}
+  .proj{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;margin:-2px 0 10px;color:var(--p-muted)}
+  .proj b{color:#0c5132;font-weight:650}
   .noopt{color:#8e1f0b;font-size:12px;font-weight:550}
 </style>
 </head>
@@ -197,7 +199,7 @@
 <script>
 (function(){
   /* ===================================================================
-     Plan Maker v1 (2026-12-04, round 3: purchase options per plan, select all, bulk options). Route /app/plan-maker.
+     Plan Maker v1 (2026-12-04, round 3: purchase options per plan, select all, bulk options; round 4: projected revenue, Publish all). Route /app/plan-maker.
      Read orders (Shopify bulk operation, plan_suggestor_dataset)
        -> What we found -> Suggested plans -> Create drafts.
      Thin data: offer a longer lookback, then catalogue presets.
@@ -227,25 +229,25 @@
   var SUBS=[
     {id:'s1',on:true,name:'Coffee Monthly',prods:['House Blend 250g','Monsoon Malabar 250g','Estate Dark 250g'],
       why:'<b>38%</b> of buyers came back, typically every <b>27 days</b>.',freq:'Every 4 weeks',freqs:['Every 3 weeks','Every 4 weeks','Every 5 weeks'],
-      pay:{pre:true,auto:true,payg:false},d:{auto:10,payg:10,pre:[12,14,15]},conf:'High'},
+      pay:{pre:true,auto:true,payg:false},d:{auto:10,payg:10,pre:[12,14,15]},conf:'High',proj:112000},
     {id:'s2',on:true,name:'Filter Coffee 500g',prods:['Filter Coffee 500g'],
       why:'<b>44%</b> of buyers came back, typically every <b>41 days</b>.',freq:'Every 6 weeks',freqs:['Every 5 weeks','Every 6 weeks','Every 8 weeks'],
-      pay:{pre:true,auto:true,payg:false},d:{auto:8,payg:8,pre:[10,12,null]},conf:'High',
+      pay:{pre:true,auto:true,payg:false},d:{auto:8,payg:8,pre:[10,12,null]},conf:'High',proj:74000,
       nudge:{s:'a',t:'<b>Filter Coffee 500g is already in a live plan</b> (Filter Coffee, prepaid 6). Both plans’ options would merge on its widget.',a:'Skip this product'}},
     {id:'s3',on:true,name:'Cold Brew Cans',prods:['Cold Brew Cans, 6-pack'],
       why:'<b>29%</b> of buyers came back, typically every <b>13 days</b>.',freq:'Every 2 weeks',freqs:['Every week','Every 2 weeks','Every 3 weeks'],
-      pay:{pre:true,auto:true,payg:true},d:{auto:5,payg:3,pre:[6,9,18]},conf:'Medium',
+      pay:{pre:true,auto:true,payg:true},d:{auto:5,payg:3,pre:[6,9,18]},conf:'Medium',proj:31000,
       hot:2,nudge:{s:'a',t:'<b>Prepaid 12 at 18% is above your cap of 15%</b> (your typical markdown is 10%, plus 5).',a:'Set to 15%'},
       nudge2:{s:'b',t:'<b>Pay as you go at 3% is below your coupon WELCOME10.</b> Buyers may use the coupon instead.',a:'Raise to 10%'}},
     {id:'s4',on:false,name:'Tea Sampler',prods:['Masala Chai Sampler'],
       why:'<b>18%</b> of buyers came back, typically every <b>34 days</b>. Only <b>41 buyers</b>, so treat this as a test.',freq:'Every 4 weeks',freqs:['Every 4 weeks','Every 6 weeks'],
-      pay:{pre:true,auto:true,payg:false},d:{auto:5,payg:5,pre:[8,null,null]},conf:'Low'}
+      pay:{pre:true,auto:true,payg:false},d:{auto:5,payg:5,pre:[8,null,null]},conf:'Low',proj:9000}
   ];
   var BUNS=[
     {id:'b1',on:true,name:'Brew Starter Kit',type:'Fixed box',prods:['French Press 600ml','House Blend 250g'],
-      why:'Bought together in <b>12%</b> of orders that had a French Press.',price:'₹1,749 instead of ₹1,948 (10% off)',sub:'One-time, or on subscription for the coffee'},
+      why:'Bought together in <b>12%</b> of orders that had a French Press.',price:'₹1,749 instead of ₹1,948 (10% off)',sub:'One-time, or on subscription for the coffee',proj:70000},
     {id:'b2',on:true,name:'Pick any 3 coffees',type:'Buy more save more',prods:['Any 250g coffee (9 products)'],
-      why:'<b>23%</b> of coffee orders had 3 or more bags.',price:'3 bags 10% off, 5 bags 15% off',sub:'Each level is at least 2% better than the single-bag plan'}
+      why:'<b>23%</b> of coffee orders had 3 or more bags.',price:'3 bags 10% off, 5 bags 15% off',sub:'Each level is at least 2% better than the single-bag plan',proj:52000}
   ];
   function picked(){ return SUBS.filter(function(x){return x.on;}).length+BUNS.filter(function(x){return x.on;}).length; }
 
@@ -334,10 +336,12 @@
     '</div>';
   }
   function nudgeHtml(n,id,k){ return n?'<div class="nudge '+(n.s==='b'?'info':'attn')+'"><span class="dot '+n.s+'"></span><span>'+n.t+'<button type="button" class="lnk" data-fix="'+id+':'+k+'">'+n.a+'</button></span></div>':''; }
+  function projHtml(x,basis){ return '<div class="proj"><span>'+basis+'</span><b>about '+inr(x.proj)+' a month</b></div>'; }
+  function hasNote(x){ return x.id.charAt(0)==='s'&&((x.nudge&&(x.id==='s2'||x.pay.pre))||(x.nudge2&&x.pay.payg)); }
   function subRec(x){
     return '<div class="rec'+(x.on?'':' off')+'"><button type="button" class="cb'+(x.on?' on':'')+'" data-tog="'+x.id+'" aria-label="Include '+esc(x.name)+'"></button><div class="rb">'+
       '<div class="rt"><b>'+esc(x.name)+'</b><span class="badge">Subscription</span><span class="badge '+(x.conf==='High'?'ok':x.conf==='Medium'?'info':'attn')+'">'+x.conf+' confidence</span></div>'+
-      '<div class="why">'+x.why+'</div>'+
+      '<div class="why">'+x.why+'</div>'+projHtml(x,'If 10% of repeat buyers subscribe')+
       '<div class="cfg">'+
         '<span class="k">Products</span><span class="prods">'+x.prods.map(function(p){ return '<span class="pc"><i></i>'+esc(p)+'</span>'; }).join('')+'</span>'+
         '<span class="k">Delivers</span><span><select class="sel" data-freq="'+x.id+'">'+x.freqs.map(function(f){ return '<option'+(f===x.freq?' selected':'')+'>'+f+'</option>'; }).join('')+'</select></span>'+
@@ -350,7 +354,7 @@
   function bunRec(x){
     return '<div class="rec'+(x.on?'':' off')+'"><button type="button" class="cb'+(x.on?' on':'')+'" data-tog="'+x.id+'" aria-label="Include '+esc(x.name)+'"></button><div class="rb">'+
       '<div class="rt"><b>'+esc(x.name)+'</b><span class="badge">Bundle</span><span class="badge">'+x.type+'</span></div>'+
-      '<div class="why">'+x.why+'</div>'+
+      '<div class="why">'+x.why+'</div>'+projHtml(x,'At the same buy-together rate')+
       '<div class="cfg"><span class="k">Products</span><span class="prods">'+x.prods.map(function(p){ return '<span class="pc"><i></i>'+esc(p)+'</span>'; }).join('')+'</span>'+
         '<span class="k">Price</span><span>'+x.price+'</span><span class="k">Buying</span><span>'+x.sub+'</span></div>'+
     '</div></div>';
@@ -372,19 +376,23 @@
       return '<div class="sum"><span class="dot n" style="margin-top:6px"></span><div class="t"><b>'+esc(x.name)+'</b>'+x.type+', '+x.price+'</div><span class="badge">Bundle</span></div>';
     })).join('');
     return '<div class="card"><div class="chd"><h2>Create '+picked()+' drafts</h2></div>'+
-      '<p class="help" style="padding:0 18px 10px;margin:0">Drafts don’t show on your store. Open each one to check it, then publish. Publish checks run there.</p>'+
+      '<p class="help" style="padding:0 18px 10px;margin:0">Drafts don’t show on your store. Publish checks run on each one next, and you can publish every ready plan in one go.</p>'+
       (open?'<div style="padding:0 18px 10px"><div class="nudge attn" style="margin:0"><span class="dot a"></span><span><b>'+open+' suggestion'+(open===1?' has':'s have')+' an open note.</b> It carries into the draft and shows again before publish.<button type="button" class="lnk" id="backSug">Fix now</button></span></div></div>':'')+
       rows+
       '<div class="sticky"><span class="sp"></span><button type="button" class="btn" id="backSug2">Back</button><button type="button" class="btn pri" id="create">Create '+picked()+' drafts</button></div></div>';
   }
   function createdScreen(){
-    var all=SUBS.filter(function(x){return x.on;}).map(function(x){ return [x.name,'Subscription','PlanSetup_Polaris_v3.html']; })
-      .concat(BUNS.filter(function(x){return x.on;}).map(function(x){ return [x.name,'Bundle','BundleSetup_Polaris_v2.html']; }));
-    return '<div class="card"><div class="ok-hero"><span class="bigdot"><i></i></span><div style="flex:1"><h2 style="margin:0;font-size:16px;font-weight:700">'+all.length+' drafts created</h2><p class="help" style="font-size:13px">Open each to check products, prices and the widget preview, then publish.</p></div><a class="btn pri" href="Home_Polaris_v1.html#view=setup&drafts='+all.length+'">Back to Home</a></div>'+
-      all.map(function(a){ return '<div class="sum"><span class="dot n" style="margin-top:6px"></span><div class="t"><b>'+esc(a[0])+'</b>'+a[1]+'</div><span class="badge">Draft</span><a class="btn sm" href="'+a[2]+'">Open</a></div>'; }).join('')+
+    var all=SUBS.filter(function(x){return x.on;}).map(function(x){ return [x.name,'Subscription','PlanSetup_Polaris_v3.html',hasNote(x)]; })
+      .concat(BUNS.filter(function(x){return x.on;}).map(function(x){ return [x.name,'Bundle','BundleSetup_Polaris_v2.html',false]; }));
+    var ready=all.filter(function(a){return !a[3];}).length, held=all.length-ready;
+    var hero=S.published
+      ?'<div class="ok-hero"><span class="bigdot"><i></i></span><div style="flex:1"><h2 style="margin:0;font-size:16px;font-weight:700">'+ready+' plans live</h2><p class="help" style="font-size:13px">'+(held?held+(held===1?' kept as draft until its note is fixed. ':' kept as drafts until their notes are fixed. '):'')+'Publish checks passed on every live plan.</p></div><a class="btn pri" href="Home_Polaris_v1.html#view=setup&published='+ready+'">Back to Home</a></div>'
+      :'<div class="ok-hero"><span class="bigdot"><i></i></span><div style="flex:1"><h2 style="margin:0;font-size:16px;font-weight:700">'+all.length+' drafts created</h2><p class="help" style="font-size:13px">Publish checks ran on each one. '+ready+' are ready to go live'+(held?', '+held+' still '+(held===1?'has':'have')+' a note':'')+'.</p></div><a class="btn" href="Home_Polaris_v1.html#view=setup&drafts='+all.length+'">Back to Home</a><button type="button" class="btn pri" id="pubAll"'+(ready?'':' disabled')+'>Publish '+ready+' ready</button></div>';
+    return '<div class="card">'+hero+
+      all.map(function(a){ var st=a[3]?'<span class="badge attn">Has a note</span>':S.published?'<span class="badge ok">Live</span>':'<span class="badge info">Ready</span>';
+        return '<div class="sum"><span class="dot '+(a[3]?'a':S.published?'g':'n')+'" style="margin-top:6px"></span><div class="t"><b>'+esc(a[0])+'</b>'+a[1]+(a[3]?', fix the note in the plan, then publish':'')+'</div>'+st+'<a class="btn sm" href="'+a[2]+'">Open</a></div>'; }).join('')+
     '</div>';
   }
-
   function render(){
     clearInterval(S.timer);
     var body={read:readCard,reading:readingCard,error:errorCard,thin:thinCard,presets:function(){ return thinCard()+presetsCard(); },found:foundScreen,suggest:suggestScreen,review:reviewScreen,created:createdScreen}[S.step]();
@@ -429,7 +437,8 @@
     if($('toReview')) $('toReview').onclick=function(){ S.step='review'; render(); };
     if($('backSug')) $('backSug').onclick=function(){ S.step='suggest'; S.tab='subs'; render(); };
     if($('backSug2')) $('backSug2').onclick=function(){ S.step='suggest'; render(); };
-    if($('create')) $('create').onclick=function(){ S.step='created'; render(); };
+    if($('create')) $('create').onclick=function(){ S.step='created'; S.published=false; render(); };
+    if($('pubAll')) $('pubAll').onclick=function(){ S.published=true; render(); toast('Plans published. Widgets show on their products now.'); };
   }
   function demo(){
     function b(id,l,on){ return '<button type="button" data-d="'+id+'"'+(on?' class="on"':'')+'>'+l+'</button>'; }

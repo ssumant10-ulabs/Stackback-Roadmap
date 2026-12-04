@@ -277,6 +277,12 @@
   .plr .pw{display:block;font-size:12px;color:#8e1f0b;margin-top:4px;font-weight:550}
   .ptag{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;background:#ebebeb;margin-left:4px;vertical-align:1px}
   .ptag.g{background:var(--p-success-bg);color:#0c5132}
+  .ptag.b{background:var(--p-info-bg);color:var(--p-info)}
+  .qh{font-size:13.5px;font-weight:650;margin:16px 0 8px;display:flex;gap:8px;align-items:baseline}
+  .qh .fa{font-size:12px;font-weight:500}
+  .why + .qh{margin-top:4px}
+  .mig{margin-top:14px}
+  .mig .ch{width:100%}
   .plr .pp{flex:none;text-align:right;min-width:92px}
   .plr .pp b{font-size:16px;font-weight:700}
   .plr .pp small{font-size:12px;color:var(--p-muted)}
@@ -321,6 +327,21 @@
   .dleg span{display:inline-flex;align-items:center;gap:6px}
   .dleg i{width:9px;height:9px;border-radius:2px;display:inline-block}
   .phead .hbtns{display:flex;gap:8px;align-items:center}
+  .hchip{display:inline-flex;align-items:center;gap:7px;margin-left:12px;border:1px solid var(--p-line);background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:#0c5132}
+  .hchip.bad{color:#8e1f0b;border-color:#f4b5a8;background:#fff6f4}
+  .hmenu{left:12px;right:auto;min-width:330px;padding:8px 10px}
+  .hrow{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:6px 2px}
+  .hrow .k{flex:1;font-weight:600}
+  .crs{display:grid;grid-template-columns:1fr 70px 34px;gap:8px;align-items:center;font-size:12.5px;padding:4px 0}
+  .crs .b{height:7px;border-radius:4px;background:#f1f1f1;overflow:hidden}
+  .crs .b i{display:block;height:100%;background:#8a8a8a}
+  .crs .n{text-align:right;font-weight:650}
+  .ret{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end;height:130px;margin-top:6px}
+  .rc{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .rc .v{font-size:12.5px;font-weight:650}
+  .rc .bar{width:100%;max-width:56px;height:80px;display:flex;align-items:flex-end;background:#f4f4f4;border-radius:5px;overflow:hidden}
+  .rc .bar i{display:block;width:100%;background:#303030;border-radius:5px 5px 0 0}
+  .rc .d{font-size:11.5px;color:var(--p-muted)}
   .fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   .fb{width:44px;height:44px;border-radius:50%;border:1px solid var(--p-line);background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.14);display:grid;place-items:center;cursor:pointer;font:inherit;font-size:17px;font-weight:700;color:var(--p-ink);position:relative;padding:0}
   .fb.dark{background:#303030;border-color:#303030;color:#fff}
@@ -397,7 +418,7 @@
 
   // Pricing sheet "StackBack Pricing - Ignition 9500" (Dec 2026). Billed monthly in USD on the Shopify invoice; rupee figures approximate.
   var TIERS=[
-    {k:'IGNITION',n:'Ignition',p:99,inr:'9,500',cap:'Everything in Unlimited, first 3 months',d:'Set up by our team, live in 2 days. Weekly experiments with a founder, a dedicated CSM and the Playbook Library. Pick a plan from month 4.',tag:'75% off for 3 months',feat:true},
+    {k:'IGNITION',n:'Ignition',p:99,inr:'9,500',cap:'Everything in Unlimited, first 3 months',d:'Weekly experiments with a founder, a dedicated CSM and the Playbook Library. Pick a plan from month 4.',tag:'75% off for 3 months',feat:true},
     {k:'STARTER',n:'Starter',p:99,inr:'9,500',cap:'100 new subscriptions a month',d:'Prepaid and pay as you go. Customer portal lite. Every bundle format.',noAuto:true},
     {k:'PLUS',n:'Plus',p:149,inr:'14,300',cap:'150 new subscriptions a month',d:'Adds AutoPay on UPI and cards, a customisable portal, multiple widgets.'},
     {k:'GROWTH',n:'Growth',p:249,inr:'23,900',cap:'400 new subscriptions a month',d:'Adds rewards and freebies, one-click landing pages, a dedicated CSM.'},
@@ -409,15 +430,16 @@
   var h=new URLSearchParams(location.search+'&'+location.hash.replace(/^#/,''));
   var S={
     view:h.get('view')||'wizard', wz:0, pilot:h.get('pilot')==='1',
-    sell:null, migrateFrom:'Recharge', pay:{pre:false,auto:false,payg:false}, payErr:false,
+    sell:null, migrate:false, detected:true, migrateFrom:'Recharge', pay:{pre:false,auto:false,payg:false}, payErr:false,
     checkout:'detect', thirdParty:'GoKwik', tier:'IGNITION', approve:false,
     open:1, guide:'full', menu:false, cmenu:false, attn:'issues', attnAll:false, range:30,
     drafts:+(h.get('drafts')||0), theme:'ok', rzp:false, imp:'none',
     done:{1:false,2:false,3:false,4:false,5:false,6:false},
-    lead:'7', leadErr:false, autoCancel:null, gtm:false
+    lead:'7', leadErr:false, autoCancel:null, gtm:false, hm:false, saveOn:false, liveDays:12
   };
   function setupDefaults(){ if(!S.sell){ S.sell='both'; } if(!S.pay.pre&&!S.pay.auto&&!S.pay.payg){ S.pay={pre:true,auto:true,payg:false}; } if(S.checkout==='detect') S.checkout='shopify'; }
   if(S.drafts){ S.view='setup'; setupDefaults(); }
+  if(+(h.get('published')||0)){ S.view='setup'; setupDefaults(); S.done[1]=true; S.open=2; }
   if(S.view!=='wizard') setupDefaults();
 
   function needsCheckout(){ return S.pay.pre||S.pay.payg; }
@@ -431,9 +453,12 @@
   $('navHome').onclick=function(){ if(S.view!=='wizard'){ window.scrollTo(0,0); } };
 
   /* ---------------- wizard ---------------- */
+  // Round 4: what you sell + how customers pay on one screen, migration detected from another app's selling plans,
+  // Razorpay connected inside the wizard for AutoPay stores (verification can take time), plan fit tag, Scale as a link.
   function wzList(){
-    var L=[{id:'sell',t:'What you sell',s:'About 1 min'},{id:'pay',t:'How customers pay',s:'About 1 min'}];
+    var L=[{id:'store',t:'Your store',s:'About 1 min'}];
     if(needsCheckout()||!S.pay.auto) L.push({id:'checkout',t:'Your checkout',s:'About 1 min'});
+    if(S.pay.auto) L.push({id:'rzp',t:'Connect Razorpay',s:'For AutoPay'});
     if(!S.pilot) L.push({id:'plan',t:'Your StackBack plan',s:'2-day free setup'});
     return L;
   }
@@ -442,7 +467,7 @@
     return L.map(function(w,i){
       var cls=i<S.wz?'done':(i===S.wz?'on':'');
       return '<div class="wst '+cls+'"><span class="n">'+(i+1)+'</span><div><b>'+w.t+'</b><span>'+w.s+'</span></div></div>'+
-        (w.id==='pay'&&skipped?'<div class="wst skip"><span class="n">&ndash;</span><div><b>Your checkout</b><span>Not needed for AutoPay only</span></div></div>':'');
+        (w.id==='store'&&skipped?'<div class="wst skip"><span class="n">&ndash;</span><div><b>Your checkout</b><span>Not needed for AutoPay only</span></div></div>':'');
     }).join('');
   }
   function choice(group,val,title,sub,tag){
@@ -453,30 +478,32 @@
     var on=S.pay[key];
     return '<button type="button" class="ch mc'+(on?' on':'')+'" data-pay="'+key+'"><span class="bx"></span><span><b>'+title+'</b><span>'+sub+'</span></span></button>';
   }
+  function fitTier(){ return S.pay.auto?'PLUS':'STARTER'; }
   function renderWizard(){
     var L=wzList(), cur=L[S.wz], body='', canNext=true, n=L.length;
     var kick=cur?'<div class="kick">Step '+(S.wz+1)+' of '+n+'</div>':'';
-    if(cur&&cur.id==='sell'){
-      canNext=!!S.sell;
-      body=kick+'<h2>What do you want to sell with StackBack?</h2>'+
-        '<div class="why"><b>Why we ask</b>Your setup guide and first plan start from this. You can sell all of it later.</div>'+
-        '<div class="chs">'+
+    if(cur&&cur.id==='store'){
+      var payOk=S.pay.pre||S.pay.auto||S.pay.payg;
+      canNext=!!S.sell&&payOk;
+      body=kick+'<h2>Tell us about your store</h2>'+
+        '<div class="why"><b>Why we ask</b>Your setup guide and first plans start from this. You can change it later.</div>'+
+        '<div class="qh">What will you sell?</div>'+
+        '<div class="chs three">'+
           choice('sell','subs','Subscriptions','Repeat deliveries of the same products.')+
-          choice('sell','bundles','Bundles','Fixed boxes, build-your-own boxes and buy-more-save-more.')+
-          choice('sell','both','Both','Subscriptions and bundles, including bundles on subscription.')+
-          choice('sell','migrate','Moving from another app','Bring your current subscribers across to StackBack.')+
+          choice('sell','bundles','Bundles','Fixed boxes, build-your-own and buy-more-save-more.')+
+          choice('sell','both','Both','Including bundles on subscription.')+
         '</div>'+
-        (S.sell==='migrate'?'<div class="xtra"><label for="mig">Which app are you moving from?</label><select class="sel" id="mig">'+['Recharge','Appstle','Seal','Loop','Another app'].map(function(a){return '<option'+(a===S.migrateFrom?' selected':'')+'>'+a+'</option>';}).join('')+'</select><p class="help" style="margin-top:8px">Importing your subscribers becomes step 6 of your setup guide.</p></div>':'');
-    } else if(cur&&cur.id==='pay'){
-      canNext=S.pay.pre||S.pay.auto||S.pay.payg;
-      body=kick+'<h2>How will customers pay?</h2>'+
-        '<div class="why"><b>Why we ask</b>Each way of paying sets up differently: prepaid and pay as you go go through your checkout, AutoPay needs Razorpay. Pick all that apply.</div>'+
+        '<div class="qh">How will customers pay? <span class="fa">Pick all that apply</span></div>'+
         '<div class="chs three">'+
           multi('pre','Prepaid','Pay once for a set number of deliveries.')+
-          multi('auto','AutoPay','Charged automatically each delivery, on a UPI or card mandate. Turns on once Razorpay is connected.')+
+          multi('auto','AutoPay','Charged each delivery on a UPI or card mandate. Needs Razorpay.')+
           multi('payg','Pay as you go','Pays a link before each delivery.')+
         '</div>'+
-        (S.payErr&&!canNext?'<div class="ferr" style="margin-top:10px"><span class="dot r"></span>Pick at least one way to pay.</div>':'');
+        (S.payErr&&!payOk?'<div class="ferr" style="margin-top:10px"><span class="dot r"></span>Pick at least one way to pay.</div>':'')+
+        (S.detected
+          ?'<div class="mig'+(S.migrate?' on':'')+'"><button type="button" class="ch mc'+(S.migrate?' on':'')+'" id="migT"><span class="bx"></span><span><b>Move my 214 Recharge subscribers to StackBack</b><span>We found active Recharge subscriptions on your store. Adds an import step to your setup guide.</span></span></button></div>'
+          :'<div class="mig"><button type="button" class="lnk" id="migT">'+(S.migrate?'Not moving from another app':'Moving from another subscription app?')+'</button>'+
+            (S.migrate?'<div class="xtra"><label for="mig">Which app?</label><select class="sel" id="mig">'+['Recharge','Appstle','Seal','Loop','Another app'].map(function(a){return '<option'+(a===S.migrateFrom?' selected':'')+'>'+a+'</option>';}).join('')+'</select><p class="help" style="margin-top:8px">Importing your subscribers becomes step 6 of your setup guide.</p></div>':'')+'</div>');
     } else if(cur&&cur.id==='checkout'){
       canNext=S.checkout!=='detect';
       body=kick+'<h2>Which checkout does your store use?</h2>'+
@@ -487,39 +514,47 @@
           choice('checkout','third','Another checkout','GoKwik, Shiprocket, Razorpay Magic, Simpl or similar.','Found on your theme')+
         '</div>'+
         (S.checkout==='third'?'<div class="xtra"><label for="tp">Checkout provider</label><select class="sel" id="tp">'+['GoKwik','Shiprocket Checkout','Razorpay Magic Checkout','Simpl','Another provider'].map(function(a){return '<option'+(a===S.thirdParty?' selected':'')+'>'+a+'</option>';}).join('')+'</select><p class="help" style="margin-top:8px">AutoPay is unaffected: its mandate is set up by StackBack, not your checkout.</p></div>':'');
+    } else if(cur&&cur.id==='rzp'){
+      body=kick+'<h2>Connect Razorpay for AutoPay</h2>'+
+        '<div class="why"><b>Why now</b>Razorpay sets up each subscriber’s UPI or card mandate. Verifying your Razorpay account can take time, so connect now and AutoPay is ready when you go live.</div>'+
+        (S.rzp
+          ?'<div class="chk"><div class="cr"><span class="dot g"></span><span class="k">Razorpay</span><span>Connected. AutoPay turns on once Razorpay finishes verifying your account.</span><span></span></div></div>'
+          :'<div class="rzcall inline"><span class="rzic">!</span><div style="flex:1"><b>AutoPay stays off until Razorpay is connected</b>Have your Razorpay login ready. It takes about 2 minutes.</div><button type="button" class="btn pri" data-rzp="w">Connect Razorpay</button></div>');
     } else if(cur&&cur.id==='plan'){
-      var t=tier(), autoBlock=S.pay.auto&&t.noAuto;
-      canNext=!autoBlock&&!t.talk;
+      var t=tier(), autoBlock=S.pay.auto&&t.noAuto, fit=fitTier();
+      canNext=!autoBlock;
       body=kick+'<h2>Pick your StackBack plan</h2>'+
         '<div class="why"><b>Why we ask</b>Billed monthly in USD on your Shopify invoice. Rupee prices are approximate. 0% transaction fees on every plan.</div>'+
-        '<div class="plist">'+TIERS.map(function(x){
+        '<div class="plist">'+TIERS.filter(function(x){return !x.talk;}).map(function(x){
           var dis=S.pay.auto&&x.noAuto;
           return '<button type="button" class="plr'+(S.tier===x.k?' on':'')+(x.feat?' feat':'')+'" data-tier="'+x.k+'"><span class="rd"></span>'+
-            '<span class="pn"><b>'+x.n+'</b>'+(x.tag?' <span class="ptag'+(x.feat?' g':'')+'">'+x.tag+'</span>':'')+'<span class="pc">'+x.cap+'</span><span class="pd">'+x.d+'</span>'+(dis?'<span class="pw">No AutoPay on this plan</span>':'')+'</span>'+
-            '<span class="pp">'+(x.talk?'<b>$'+x.p+'</b><small>/month</small><span>Talk to us</span>':'<b>$'+x.p+'</b><small>/month</small><span>≈ ₹'+x.inr+'</span>')+'</span></button>';
+            '<span class="pn"><b>'+x.n+'</b>'+(x.tag?' <span class="ptag'+(x.feat?' g':'')+'">'+x.tag+'</span>':'')+(x.k===fit?' <span class="ptag b">Fits your answers</span>':'')+'<span class="pc">'+x.cap+'</span><span class="pd">'+x.d+'</span>'+(dis?'<span class="pw">No AutoPay on this plan</span>':'')+'</span>'+
+            '<span class="pp"><b>$'+x.p+'</b><small>/month</small><span>≈ ₹'+x.inr+'</span></span></button>';
         }).join('')+'</div>'+
+        '<p class="help" style="margin-top:10px">Need custom widgets, purchase options or integrations? <b>Scale</b>, from $649/month. <button type="button" class="lnk" data-gt="call">Talk to us</button></p>'+
         (autoBlock?'<div class="nudge crit"><span class="dot r"></span><span><b>Starter doesn’t include AutoPay.</b> You picked AutoPay as a way to pay. Pick Plus or above, or go back and remove AutoPay.</span></div>':'')+
-        (t.talk?'<div class="nudge info"><span class="dot b"></span><span>Scale is set up with our team. <button type="button" class="lnk">Talk to us</button></span></div>':'')+
         '<div class="trial"><span class="dot g"></span><span><b>2 days free to set up.</b> Billing starts on 6 Dec 2026 at 10:12 AM. Cancel before then and you pay nothing.'+(S.tier==='IGNITION'?' Ignition runs $99/month for months 1 to 3.':'')+'</span></div>';
     } else {
       var tt=tier();
       body='<div class="done-hero"><div class="kick">All set</div><h2>Your setup guide is ready</h2>'+
-        '<p class="help" style="font-size:13px">'+(S.sell==='migrate'?6:5)+' short steps get '+esc(SHOP)+' selling. '+(S.pilot?'No billing during the pilot.':'Your free setup window ends 6 Dec, then '+tt.n+' billing starts.')+'</p></div>'+
+        '<p class="help" style="font-size:13px">'+(S.migrate?6:5)+' short steps get '+esc(SHOP)+' selling. '+(S.pilot?'No billing during the pilot.':'Your free setup window ends 6 Dec, then '+tt.n+' billing starts.')+'</p></div>'+
         '<div class="chk" style="margin-top:16px">'+
-          '<div class="cr"><span class="dot n"></span><span class="k">Selling</span><span>'+({subs:'Subscriptions',bundles:'Bundles',both:'Subscriptions and bundles',migrate:'Moving from '+S.migrateFrom}[S.sell])+'</span><span></span></div>'+
+          '<div class="cr"><span class="dot n"></span><span class="k">Selling</span><span>'+({subs:'Subscriptions',bundles:'Bundles',both:'Subscriptions and bundles'}[S.sell])+(S.migrate?', moving from '+S.migrateFrom:'')+'</span><span></span></div>'+
           '<div class="cr"><span class="dot n"></span><span class="k">Customers pay</span><span>'+payLabel()+'</span><span></span></div>'+
           '<div class="cr"><span class="dot n"></span><span class="k">Checkout</span><span>'+(needsCheckout()?(S.checkout==='shopify'?'Shopify checkout':S.thirdParty):'Not needed for AutoPay only')+'</span><span></span></div>'+
+          (S.pay.auto?'<div class="cr"><span class="dot '+(S.rzp?'g':'r')+'"></span><span class="k">Razorpay</span><span>'+(S.rzp?'Connected, verifying':'Not connected. It’s first in your setup guide.')+'</span><span></span></div>':'')+
           (S.pilot?'<div class="cr"><span class="dot n"></span><span class="k">Billing</span><span>Pilot, not billed</span><span></span></div>':'<div class="cr"><span class="dot n"></span><span class="k">Plan</span><span>'+tt.n+', $'+tt.p+'/month from 6 Dec'+(tt.k==='IGNITION'?' for 3 months':'')+'</span><span></span></div>')+
         '</div>';
     }
-    var isEnd=!cur, isPlan=cur&&cur.id==='plan';
+    var isEnd=!cur, isPlan=cur&&cur.id==='plan', isRzp=cur&&cur.id==='rzp';
     $('root').innerHTML='<div class="wz'+(isPlan?' wide':'')+'"><div class="wzcard">'+
       '<div class="wzside"><p class="hello">Welcome, '+esc(SHOP)+'</p><p class="sub">A few questions, then your setup guide.</p><div class="wsteps">'+wzSteps(L)+'</div><div class="foot">Answers can be changed later in Settings.</div></div>'+
       '<div class="wzmain">'+body+
         '<div class="wzfoot">'+(S.wz>0&&!isEnd?'<button type="button" class="btn" id="wBack">Back</button>':'')+'<span class="sp"></span>'+
           (isEnd?'<button type="button" class="btn pri" id="wGo">Go to setup guide</button>'
-            :(isPlan?'<button type="button" class="btn pri" id="wNext"'+(canNext?'':' disabled')+'>Start 2-day free setup</button>'
-              :'<button type="button" class="btn pri" id="wNext"'+(canNext||cur.id==='pay'?'':' disabled')+'>Continue</button>'))+
+            :isPlan?'<button type="button" class="btn pri" id="wNext"'+(canNext?'':' disabled')+'>Start 2-day free setup</button>'
+            :isRzp?'<button type="button" class="btn'+(S.rzp?' pri':' pla')+'" id="wNext">'+(S.rzp?'Continue':'Do this later')+'</button>'
+            :'<button type="button" class="btn pri" id="wNext"'+(canNext||cur.id==='store'?'':' disabled')+'>Continue</button>')+
         '</div>'+
       '</div></div></div>'+
       (S.approve?approveModal():'');
@@ -527,17 +562,20 @@
     document.querySelectorAll('[data-g]').forEach(function(b){ b.onclick=function(){ S[b.dataset.g]=b.dataset.v; renderWizard(); }; });
     document.querySelectorAll('[data-pay]').forEach(function(b){ b.onclick=function(){ S.pay[b.dataset.pay]=!S.pay[b.dataset.pay]; renderWizard(); }; });
     document.querySelectorAll('[data-tier]').forEach(function(b){ b.onclick=function(){ S.tier=b.dataset.tier; renderWizard(); }; });
+    document.querySelectorAll('[data-rzp="w"]').forEach(function(b){ b.onclick=function(){ S.rzp=true; renderWizard(); toast('Razorpay connected. Verification started.'); }; });
+    if($('migT')) $('migT').onclick=function(){ S.migrate=!S.migrate; renderWizard(); };
     if($('mig')) $('mig').onchange=function(e){ S.migrateFrom=e.target.value; };
     if($('tp')) $('tp').onchange=function(e){ S.thirdParty=e.target.value; };
     if($('wBack')) $('wBack').onclick=function(){ S.wz--; renderWizard(); };
     if($('wNext')) $('wNext').onclick=function(){
-      if(cur.id==='pay'&&!canNext){ S.payErr=true; renderWizard(); return; }
+      if(cur.id==='store'&&!canNext){ S.payErr=true; if(!S.sell) toast('Pick what you will sell'); renderWizard(); return; }
       if(isPlan){ S.approve=true; renderWizard(); return; }
       S.wz++; renderWizard();
     };
-    if($('wGo')) $('wGo').onclick=function(){ S.view='setup'; S.open=1; if(S.sell==='migrate') S.imp='none'; render(); };
+    if($('wGo')) $('wGo').onclick=function(){ S.view='setup'; S.open=S.pay.auto&&!S.rzp?4:1; render(); };
     if($('apC')) $('apC').onclick=function(){ S.approve=false; renderWizard(); };
     if($('apA')) $('apA').onclick=function(){ S.approve=false; S.wz++; renderWizard(); };
+    bindHelp();
   }
   function payLabel(){ var a=[]; if(S.pay.pre) a.push('Prepaid'); if(S.pay.auto) a.push('AutoPay'); if(S.pay.payg) a.push('Pay as you go'); return a.join(', '); }
   function approveModal(){
@@ -556,7 +594,7 @@
       {n:4,t:'Set up orders and payments',tm:'About 2 min'},
       {n:5,t:'See it live',tm:'About 2 min'}
     ];
-    if(S.sell==='migrate') L.push({n:6,t:'Import your subscribers from '+S.migrateFrom,tm:'With our team'});
+    if(S.migrate) L.push({n:6,t:'Import your subscribers from '+S.migrateFrom,tm:'With our team'});
     return L;
   }
   function doneCount(){ return steps().filter(function(s){ return S.done[s.n]; }).length; }
@@ -579,7 +617,7 @@
       } else {
         h='<p>'+(S.sell==='bundles'?'Plan Maker reads your paid orders, finds products bought together and suggests bundles. You review them as drafts.':'Plan Maker reads your paid orders, finds what customers buy again and how often, and suggests plans and bundles for '+payLabel().toLowerCase()+'. You review them as drafts before anything goes live.')+'</p>'+
           '<div class="acts"><a class="btn pri" href="PlanMaker_Polaris_v1.html">Build plans from my orders</a><a class="btn" href="../PurchaseOptions_Listing_v13.html">Start from a preset</a><a class="btn pla" href="PlanSetup_Polaris_v3.html">Create from scratch</a></div>'+
-          (S.sell==='migrate'?'<p class="help" style="margin-top:10px">Moving from '+esc(S.migrateFrom)+'? Recreate your current plans first so imported subscribers land on them in step 6.</p>':'');
+          (S.migrate?'<p class="help" style="margin-top:10px">Moving from '+esc(S.migrateFrom)+'? Recreate your current plans first so imported subscribers land on them in step 6.</p>':'');
       }
     } else if(n===2){
       var noPlan=!S.done[1], adapt=S.checkout==='third'&&needsCheckout();
@@ -592,15 +630,15 @@
         '</div>'+
         (S.theme==='vintage'?'<div class="nudge crit"><span class="dot r"></span><span><b>Your live theme can’t hold app blocks.</b> Vintage themes need the widget added by our team. <button type="button" class="lnk">Talk to us</button></span></div>':'')+
         (noPlan&&!S.done[2]?'<div class="nudge attn"><span class="dot a"></span><span>No live plan yet, so the widget has nothing to show. Finish step 1 first, or add the block now and it appears once a plan is live.</span></div>':'')+
-        '<div class="acts"><button type="button" class="btn pri" data-ext="theme">Open theme editor</button><button type="button" class="btn" data-check="2">Check again</button><a class="btn pla" href="Widgets_Polaris_v1.html#tab=lib">Choose widget template</a></div>';
+        '<div class="acts"><button type="button" class="btn pri" data-ext="theme">Add widget to my theme</button><button type="button" class="btn" data-check="2">Check again</button><a class="btn pla" href="Widgets_Polaris_v1.html#tab=lib">Choose widget template</a></div>';
     } else if(n===3){
       h='<p>Customers use the portal to skip, reschedule, edit or cancel. Put the link in your store menu so they can find it.</p>'+
         '<div class="url"><code>'+PORTAL+'</code><button type="button" class="btn sm" data-copy="1">Copy</button></div>'+
         '<div class="chk">'+
           '<div class="cr"><span class="dot '+(S.done[3]?'g':'a')+'"></span><span class="k">Link in a menu</span><span>'+(S.done[3]?'Found in Main menu as “My subscriptions”':'Not in any menu yet')+'</span><span class="fa">Checked 2 min ago</span></div>'+
-          '<div class="cr"><span class="dot g"></span><span class="k">Logo and colours</span><span><span class="sw" style="background:#3b2a1a"></span> <span class="sw" style="background:#e8c27a"></span> Picked from your store</span><span><a class="lnk" href="Branding_Polaris_v2.html">Edit</a></span></div>'+
         '</div>'+
-        '<div class="acts"><button type="button" class="btn pri" data-ext="menu">Open navigation</button><button type="button" class="btn" data-check="3">Check again</button></div>';
+        '<div class="acts"><button type="button" class="btn pri" id="addMenu">Add to Main menu for me</button><button type="button" class="btn" data-ext="menu">Open navigation</button><button type="button" class="btn pla" data-check="3">Check again</button></div>'+
+        '<p class="help" style="margin-top:8px">Adds \u201cMy subscriptions\u201d at the end of your Main menu. You can move or rename it in Shopify.</p>';
     } else if(n===4){
       var rows='';
       if(S.pay.pre) rows+='<div class="cr"><span class="dot n"></span><span class="k">Prepaid</span><span>Each delivery’s order is created ahead of its date.</span><span></span></div>';
@@ -613,10 +651,11 @@
         '<div class="acts"><button type="button" class="btn pri" id="saveOps">Save</button><a class="btn pla" href="Settings_Polaris_v2.html">More in Settings</a></div>';
     } else if(n===5){
       var blocked=!S.done[1]||!S.done[2];
-      h='<p>Open a product in a live plan to see the widget, then place a test order. We spot your first subscription order and tick this off.</p>'+
+      h='<p>Place a test order with the code below. It takes 100% off, works once and expires in 24 hours. We spot the order and tick this off.</p>'+
+        (!blocked?'<div class="url"><code>SBTEST-7Q4K</code><button type="button" class="btn sm" data-copy="code">Copy</button></div>':'')+
         (blocked?'<div class="nudge attn"><span class="dot a"></span><span>Finish <b>'+(!S.done[1]?'step 1':'step 2')+'</b> first. Nothing shows on your store until a plan is live and the widget is on your theme.</span></div>':'')+
         '<div class="chk"><div class="cr"><span class="dot '+(S.done[5]?'g':'n')+'"></span><span class="k">First subscription order</span><span>'+(S.done[5]?'#1001, Coffee Monthly':'Waiting')+'</span><span></span></div></div>'+
-        '<div class="acts"><button type="button" class="btn pri" data-ext="store"'+(blocked?' disabled':'')+'>Open a product page</button><button type="button" class="btn" data-check="5"'+(blocked?' disabled':'')+'>Check again</button></div>';
+        '<div class="acts"><button type="button" class="btn pri" data-ext="store"'+(blocked?' disabled':'')+'>Place a test order</button><button type="button" class="btn" data-check="5"'+(blocked?' disabled':'')+'>Check again</button></div>';
     } else if(n===6){
       var st={none:['n','Not booked'],booked:['a','Booked for 5 Dec, 11:00 AM. Send your '+esc(S.migrateFrom)+' export before then.'],done:['g','214 active subscribers imported, next dates kept']}[S.imp];
       h='<p>Our team moves your active subscribers from '+esc(S.migrateFrom)+' with their next delivery dates, so nobody is charged twice or skipped.</p>'+
@@ -646,8 +685,10 @@
         '</div>';
       }).join('')+'</div>'+
       '<details class="more"><summary><span class="chev">&#8250;</span>Do more with StackBack <span class="fa" style="font-weight:500">Optional</span></summary>'+
-        (S.sell!=='migrate'?'<div class="mrow"><div class="t"><b>Import subscribers from another app</b>Our team moves active subscribers and their next dates.</div><button type="button" class="btn sm">Book import</button></div>':'')+
+        (!S.migrate?'<div class="mrow"><div class="t"><b>Import subscribers from another app</b>Our team moves active subscribers and their next dates.</div><button type="button" class="btn sm">Book import</button></div>':'')+
         '<div class="mrow"><div class="t"><b>WhatsApp updates</b>Order, payment and delivery messages, sent from the StackBack WhatsApp number. Charged per message sent.</div><a class="btn sm" href="Settings_Polaris_v2.html">Set up</a></div>'+
+        '<div class="mrow"><div class="t"><b>Customer emails</b>Check the order, payment and delivery emails are on and read right for your store.</div><a class="btn sm" href="Settings_Polaris_v2.html">Review</a></div>'+
+        '<div class="mrow"><div class="t"><b>Save offers before cancel</b>Offer a skip, swap or discount when a customer goes to cancel.</div><a class="btn sm" href="Settings_Polaris_v2.html">Set up</a></div>'+
       '</details></div>';
   }
 
@@ -666,8 +707,9 @@
     document.querySelectorAll('[data-open]').forEach(function(e){ e.onclick=function(){ var n=+e.dataset.open; S.open=S.open===n?0:n; renderSetup(); }; });
     document.querySelectorAll('[data-mark]').forEach(function(e){ e.onclick=function(){ var n=+e.dataset.mark; S.done[n]=true; if(n===1) S.drafts=0; nextOpen(); renderSetup(); toast('Step '+n+' done'); }; });
     document.querySelectorAll('[data-check]').forEach(function(e){ e.onclick=function(){ var n=+e.dataset.check; S.done[n]=true; nextOpen(); renderSetup(); toast(n===5?'First subscription order found':'Found it. Step '+n+' done'); }; });
-    document.querySelectorAll('[data-ext]').forEach(function(e){ e.onclick=function(){ toast({theme:'Opens the theme editor on the product template, StackBack block ready to add',menu:'Opens Shopify Navigation, Main menu',store:'Opens a product in a live plan on '+DOMAIN,checkout:'Opens the checkout editor'}[e.dataset.ext]); }; });
-    document.querySelectorAll('[data-copy]').forEach(function(e){ e.onclick=function(){ toast('Portal link copied'); }; });
+    document.querySelectorAll('[data-ext]').forEach(function(e){ e.onclick=function(){ toast({theme:'Opens the theme editor with the StackBack block already added to the product template. Click Save there to finish.',menu:'Opens Shopify Navigation, Main menu',store:'Opens a product in a live plan on '+DOMAIN+' with the test code applied',checkout:'Opens the checkout editor'}[e.dataset.ext]); }; });
+    document.querySelectorAll('[data-copy]').forEach(function(e){ e.onclick=function(){ toast(e.dataset.copy==='code'?'Test code copied':'Portal link copied'); }; });
+    if($('addMenu')) $('addMenu').onclick=function(){ S.done[3]=true; nextOpen(); renderSetup(); toast('Added \u201cMy subscriptions\u201d to your Main menu. Step 3 done'); };
     if($('gMenu')) $('gMenu').onclick=function(ev){ ev.stopPropagation(); S.menu=!S.menu; renderSetup(); };
     if($('gHide')) $('gHide').onclick=function(){ S.guide='min'; S.menu=false; renderSetup(); };
     if($('gShow')) $('gShow').onclick=function(){ S.guide='full'; renderSetup(); };
@@ -742,17 +784,17 @@
   }
   function kpis(){
     var R=RANGE[S.range];
-    var cashByModel=prepaidOnly()?R.pre[0]:R.cash;
+    var rows=cashRows(), cv=rows.reduce(function(a,r){return a+r[3];},0), cc=rows.reduce(function(a,r){return a+r[1];},0), mrr=[];
+    if(S.pay.pre) mrr.push(['Prepaid',114000]); if(S.pay.auto) mrr.push(['AutoPay',208000]); if(S.pay.payg) mrr.push(['Pay as you go',81600]);
     return '<div class="kgrid four">'+
       '<div class="kcard"><div class="kt">Active subscriptions<span class="sp"></span><span class="tip" data-t="Subscriptions not cancelled or paused, as of today.">i</span></div>'+
         '<div class="kmain"><span class="v">412</span><span class="d up">+'+R.newS+' new</span></div>'+spark([371,374,378,377,383,388,392,391,398,402,405,412])+
         '<div class="kl">489 in total, 31 paused</div></div>'+
-      '<div class="kcard"><div class="kt">Upcoming deliveries<span class="sp"></span><span class="tip" data-t="Orders StackBack will create in Shopify in the next 7 days. Today counts orders due today in Asia/Kolkata.">i</span></div>'+
-        '<div class="kmain"><span class="v">96</span><span class="kl">next 7 days</span></div>'+
-        '<div class="krows"><div class="kr"><span class="l">Today</span><span class="n">14</span></div><div class="kr"><span class="dot r"></span><span class="l">Failed to reach Shopify</span><span class="n">3</span></div></div>'+
-        '<div class="kfoot"><a class="lnk" href="Orders_Polaris_v5.html">View orders</a></div></div>'+
-      '<div class="kcard"><div class="kt">Cash collected<span class="sp"></span><span class="tip" data-t="Money customers paid for subscriptions and bundles in the period: prepaid checkouts, AutoPay debits and pay-as-you-go payments. Refunds taken off.">i</span></div>'+
-        '<div class="kmain"><span class="v">'+inr(cashByModel)+'</span><span class="d up">'+R.cashD+'</span></div><div class="kl">last '+S.range+' days</div></div>'+
+      '<div class="kcard"><div class="kt">Recurring revenue<span class="sp"></span><span class="tip" data-t="Monthly value of active subscriptions. AutoPay and pay as you go count each month\u2019s due payments; prepaid counts its value spread over its months.">i</span></div>'+
+        '<div class="kmain"><span class="v">'+inr(mrr.reduce(function(a,m){return a+m[1];},0))+'</span><span class="d up">+6%</span></div>'+spark([352,358,361,366,371,375,379,384,390,395,399,404])+
+        '<div class="krows">'+mrr.map(function(m){ return '<div class="kr"><span class="l">'+m[0]+'</span><span class="n">'+inr(m[1])+'</span></div>'; }).join('')+'</div></div>'+
+      '<div class="kcard"><div class="kt">Contract value sold<span class="sp"></span><span class="tip" data-t="The full value of every delivery on contracts sold in the period, across all ways of paying. Fair across prepaid and AutoPay.">i</span></div>'+
+        '<div class="kmain"><span class="v">'+inr(cv)+'</span><span class="d up">'+R.cashD+'</span></div><div class="kl">'+cc+' contracts, last '+S.range+' days</div></div>'+
       '<div class="kcard"><div class="kt">Churn<span class="sp"></span><span class="tip" data-t="Cancelled plus paused for non-payment, as a share of subscriptions active at the start of the period. Paused by the customer is not churn.">i</span></div>'+
         '<div class="kmain"><span class="v">'+R.churn+'</span><span class="kl">last '+S.range+' days</span></div>'+
         '<div class="krows"><div class="kr"><span class="l">Cancelled</span><span class="n">'+R.canc+'</span></div><div class="kr"><span class="l">Paused for non-payment</span><span class="n">'+R.paused+'</span></div><div class="kr"><span class="l">Stayed after delivery 1</span><span class="n">77%</span></div></div></div>'+
@@ -763,11 +805,15 @@
     return '<div class="sbw"><div class="sbt">'+title+'</div><div class="sb">'+segs.map(function(s){ return '<i style="width:'+(s[1]/tot*100).toFixed(1)+'%;background:'+s[2]+'"></i>'; }).join('')+'</div>'+
       '<div class="sbl">'+segs.map(function(s){ return '<span><i style="background:'+s[2]+'"></i>'+s[0]+'<b>'+inr(s[1])+'</b><em>'+(s[3]!=null?s[3]+' contracts':Math.round(s[1]/tot*100)+'%')+'</em></span>'; }).join('')+'</div></div>';
   }
-  function cashCard(){
+  function cashRows(){
     var R=RANGE[S.range], f={7:0.24,30:1,90:2.78}[S.range], rows=[];
     if(S.pay.pre) rows.push(['Prepaid',Math.round(96*f),R.pre[0],R.pre[0]]);
     if(S.pay.auto) rows.push(['AutoPay',Math.round(118*f),R.pre[1],708000*f,1]);
     if(S.pay.payg) rows.push(['Pay as you go',Math.round(41*f),R.pre[2],236000*f]);
+    return rows;
+  }
+  function cashCard(){
+    var R=RANGE[S.range], f={7:0.24,30:1,90:2.78}[S.range], rows=cashRows();
     var tc=rows.reduce(function(a,r){return a+r[1];},0), tcash=rows.reduce(function(a,r){return a+r[2];},0), tval=rows.reduce(function(a,r){return a+r[3];},0);
     var mvC=[Math.round(64*f),Math.round(331*Math.sqrt(f)),Math.max(1,Math.round(9*f))];
     return '<div class="card"><div class="chd"><h2>Cash collected</h2><span class="badge">'+tc+' contracts sold</span><span class="sp"></span><span class="fa" style="font-size:12px">Last '+S.range+' days</span></div>'+
@@ -785,6 +831,7 @@
     var rows='';
     if(S.pay.auto) rows+='<div class="hr"><span class="hn">AutoPay debits</span><span class="hb"><i style="width:94%;background:#29845a"></i><i style="width:3%;background:#e51c00"></i><i style="width:3%;background:#c9c9c9"></i></span><span class="hv">94% paid</span><span class="hs">172 of 183, 6 failed, 5 retrying</span></div>';
     if(S.pay.payg) rows+='<div class="hr"><span class="hn">Pay as you go</span><span class="hb"><i style="width:84%;background:#29845a"></i><i style="width:6%;background:#e51c00"></i><i style="width:10%;background:#c9c9c9"></i></span><span class="hv">84% paid on time</span><span class="hs">87 of 103, 6 past due, 10 not yet due</span></div>';
+    rows+='<div class="hr"><span class="hn">Recovered after a failed payment</span><span class="hv" style="color:#0c5132">'+inr(38400)+'</span><span class="hs">41 payments paid after a reminder or retry, last 30 days</span></div>';
     return '<div class="card"><div class="chd"><h2>Payment health</h2><span class="sp"></span><a class="lnk" href="PaymentReminders_Polaris_v6.html">Payment Reminders</a></div><div class="cardpad" style="padding-top:4px">'+rows+'</div></div>';
   }
   function expected(){
@@ -804,9 +851,30 @@
   }
   function side(){
     return '<div class="card"><div class="chd"><h2>Activity</h2><span class="sp"></span><button type="button" class="lnk" id="actAll">View all</button></div><div class="cardpad" style="padding-top:6px">'+
-        [['g','New subscription PC-1042, Coffee Monthly, AutoPay','12 min ago'],['a','Cancellation request PC-0981, asks for a refund','48 min ago'],['r','AutoPay debit failed PC-1007, insufficient funds','2 h ago'],['g','New subscription PC-1041, Cold Brew Box, prepaid 3','3 h ago'],['n','Plan Coffee Annual edited by Priya','Yesterday'],['n','Flash sale Diwali Drop ended','2 days ago']]
+        [['g','New subscription PC-1042, Coffee Monthly, AutoPay','12 min ago'],['n','PC-1018 skipped their 9 Dec delivery','40 min ago'],['n','Payment reminders sent to 12 customers','2 h ago'],['g','New subscription PC-1041, Cold Brew Box, prepaid 3','3 h ago'],['n','Plan Coffee Annual edited by Priya','Yesterday'],['n','Flash sale Diwali Drop ended','2 days ago']]
         .map(function(a){ return '<div class="act"><span class="dot '+a[0]+'"></span><div class="t">'+a[1]+'<small>'+a[2]+'</small></div></div>'; }).join('')+
-      '</div></div>'+faqCard(FAQ_LIVE);
+      '</div></div>'+(S.liveDays<=30?faqCard(FAQ_LIVE,'For your first 30 days'):'');
+  }
+  function cancelReasons(){
+    var C=[['Too much product at home',34],['Price',22],['Moving or travelling',15],['Didn\u2019t like the product',11],['Other',18]];
+    return '<div class="card"><div class="chd"><h2>Why customers cancel</h2><span class="sp"></span><span class="fa" style="font-size:12px">Last '+S.range+' days</span></div><div class="cardpad" style="padding-top:4px">'+
+      C.map(function(c){ return '<div class="crs"><span class="l">'+c[0]+'</span><span class="b"><i style="width:'+c[1]*2.5+'%"></i></span><span class="n">'+c[1]+'%</span></div>'; }).join('')+
+      (S.saveOn?'<div class="nudge info" style="margin-top:12px"><span class="dot g"></span><span><b>Save offers are on.</b> Skip and swap are offered before cancel.</span></div>'
+        :'<div class="nudge attn" style="margin-top:12px"><span class="dot a"></span><span><b>Save offers are off.</b> Half these reasons can be met with a skip or a swap. <button type="button" class="lnk" id="saveGo">Set up save offers</button></span></div>')+
+    '</div></div>';
+  }
+  function retention(){
+    var D=[['Delivery 1',100],['Delivery 2',77],['Delivery 3',64],['Delivery 6',48]];
+    return '<div class="card"><div class="chd"><h2>Still subscribed</h2><span class="sp"></span><span class="tip" data-t="Of subscriptions started in the last 6 months, the share still active when each delivery came due.">i</span></div><div class="cardpad" style="padding-top:4px"><div class="ret">'+
+      D.map(function(d){ return '<div class="rc"><span class="v">'+d[1]+'%</span><span class="bar"><i style="height:'+d[1]+'%"></i></span><span class="d">'+d[0]+'</span></div>'; }).join('')+
+    '</div></div></div>';
+  }
+  function healthChip(){
+    var H=[['Widget on live plans',S.attn==='clear'?'g':'a',S.attn==='clear'?'On every product':'Missing on 2 products'],['Portal link in a menu','g','Main menu'],['Add to cart setup','g','Active']];
+    if(S.pay.auto) H.push(['Razorpay for AutoPay',S.rzp&&S.attn==='clear'?'g':'r',!S.rzp?'Not connected':S.attn==='clear'?'Receiving events':'No events since 2 Dec']);
+    var bad=H.filter(function(x){return x[1]!=='g';}).length;
+    return '<div class="menuwrap"><button type="button" class="hchip'+(bad?' bad':'')+'" id="hChip"><span class="dot '+(bad?H.filter(function(x){return x[1]==='r';}).length?'r':'a':'g')+'"></span>'+(bad?bad+' setup issue'+(bad>1?'s':''):'Setup healthy')+'</button>'+
+      (S.hm?'<div class="menu hmenu">'+H.map(function(x){ return '<div class="hrow"><span class="dot '+x[1]+'"></span><span class="k">'+x[0]+'</span><span class="fa">'+x[2]+'</span></div>'; }).join('')+'</div>':'')+'</div>';
   }
   function deliveries(){
     var po=prepaidOnly();
@@ -834,8 +902,8 @@
     ['How are WhatsApp messages charged?','Per message sent. They go out from the StackBack WhatsApp number.'],
     ['An order failed to reach Shopify. What now?','Open Orders, fix the reason shown and push it again.']
   ];
-  function faqCard(L){
-    return '<div class="card"><div class="chd"><h2>Common questions</h2><span class="sp"></span><button type="button" class="lnk" data-hc="1">Help center</button></div><div class="faq">'+
+  function faqCard(L,note){
+    return '<div class="card"><div class="chd"><h2>Common questions</h2>'+(note?'<span class="fa" style="font-size:12px">'+note+'</span>':'')+'<span class="sp"></span><button type="button" class="lnk" data-hc="1">Help center</button></div><div class="faq">'+
       L.map(function(q){ return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>'; }).join('')+'</div></div>';
   }
   function fab(){
@@ -849,17 +917,19 @@
     document.querySelectorAll('[data-gt]').forEach(function(e){ e.onclick=function(){ S.gtm=false; render(); toast({wa:'Opens a WhatsApp chat with the StackBack team',call:'Opens a calendar to book a call with the StackBack team',mail:'Opens an email to StackBack support'}[e.dataset.gt]); }; });
   }
   function renderLive(){
-    $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1><span class="sp"></span>'+
+    $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1>'+healthChip()+'<span class="sp"></span>'+
         '<span class="rng">'+[7,30,90].map(function(r){ return '<button type="button" data-r="'+r+'"'+(S.range===r?' class="on"':'')+'>'+r+' days</button>'; }).join('')+'</span>'+
         '<div class="menuwrap"><button type="button" class="btn pri" id="cMenu">Create plans</button>'+(S.cmenu?'<div class="menu"><a href="PlanMaker_Polaris_v1.html" style="text-decoration:none"><button type="button">From my orders (Plan Maker)</button></a><a href="PlanSetup_Polaris_v3.html" style="text-decoration:none"><button type="button">Subscription plan</button></a><a href="BundleSetup_Polaris_v2.html" style="text-decoration:none"><button type="button">Bundle</button></a></div>':'')+'</div>'+
       '</div>'+
       attention()+kpis()+
       '<div class="pcols"><div class="maincol">'+deliveries()+cashCard()+
         ((S.pay.auto||S.pay.payg)?'<div class="two">'+payHealth()+expected()+'</div>':'')+
-        topPlans()+'</div><div class="sidecol">'+side()+'</div></div>'+
+        retention()+topPlans()+'</div><div class="sidecol">'+cancelReasons()+side()+'</div></div>'+
     '</div>';
     document.querySelectorAll('[data-r]').forEach(function(b){ b.onclick=function(){ S.range=+b.dataset.r; renderLive(); }; });
     if($('attAll')) $('attAll').onclick=function(){ S.attnAll=!S.attnAll; renderLive(); };
+    if($('hChip')) $('hChip').onclick=function(ev){ ev.stopPropagation(); S.hm=!S.hm; renderLive(); };
+    if($('saveGo')) $('saveGo').onclick=function(){ S.saveOn=true; renderLive(); toast('Save offers on: skip and swap before cancel (opens Settings in the app)'); };
     if($('acOn')) $('acOn').onclick=function(){ S.autoCancel=true; render(); toast('AutoPay cancellations now happen on their own. Change it in Settings.'); };
     if($('acOff')) $('acOff').onclick=function(){ S.autoCancel=false; render(); toast('AutoPay cancellations stay in your queue'); };
     bindHelp();
@@ -873,9 +943,9 @@
     var po=prepaidOnly();
     $('demo').innerHTML='<b>Prototype</b>'+
       b('v:wizard','First run',S.view==='wizard')+b('v:setup','Setting up',S.view==='setup')+b('v:live','Live store',S.view==='live')+'<span class="sep"></span>'+
-      (S.view==='live'?b('a:issues','Issues',S.attn==='issues')+b('a:clear','All clear',S.attn==='clear')+(S.pay.auto?b('rz','Razorpay connected',S.rzp):'')+b('po','Prepaid only',po)
-        :S.view==='setup'?b('t:vintage','Vintage theme',S.theme==='vintage')+b('dr','Plan Maker drafts',!!S.drafts)+b('ck','Other checkout',S.checkout==='third')+b('mg','Migrating',S.sell==='migrate')+b('po','Prepaid only',po)
-        :'')+
+      (S.view==='live'?b('a:issues','Issues',S.attn==='issues')+b('a:clear','All clear',S.attn==='clear')+(S.pay.auto?b('rz','Razorpay connected',S.rzp):'')+b('po','Prepaid only',po)+b('ld','Live 45 days',S.liveDays>30)
+        :S.view==='setup'?b('t:vintage','Vintage theme',S.theme==='vintage')+b('dr','Plan Maker drafts',!!S.drafts)+b('ck','Other checkout',S.checkout==='third')+b('mg','Migrating',S.migrate)+b('po','Prepaid only',po)
+        :b('det','Other app found',S.detected))+
       '<span class="sep"></span>'+b('pilot','Pilot store',S.pilot);
     document.querySelectorAll('[data-d]').forEach(function(x){ x.onclick=function(){
       var d=x.dataset.d;
@@ -884,15 +954,17 @@
       else if(d==='t:vintage'){ S.theme=S.theme==='vintage'?'ok':'vintage'; S.open=2; }
       else if(d==='dr'){ S.drafts=S.drafts?0:2; S.done[1]=false; S.open=1; }
       else if(d==='ck'){ S.checkout=S.checkout==='third'?'shopify':'third'; S.open=2; }
-      else if(d==='mg'){ S.sell=S.sell==='migrate'?'both':'migrate'; S.open=S.sell==='migrate'?6:1; }
+      else if(d==='mg'){ S.migrate=!S.migrate; S.open=S.migrate?6:1; }
       else if(d==='rz'){ S.rzp=!S.rzp; }
+      else if(d==='det'){ S.detected=!S.detected; S.migrate=false; }
+      else if(d==='ld'){ S.liveDays=S.liveDays>30?12:45; }
       else if(d==='po'){ S.pay=po?{pre:true,auto:true,payg:false}:{pre:true,auto:false,payg:false}; if(S.view==='setup') S.open=4; }
       else if(d==='pilot'){ S.pilot=!S.pilot; S.wz=Math.min(S.wz,wzList().length); }
       render();
     }; });
   }
 
-  document.addEventListener('click',function(){ if(S.menu||S.cmenu||S.gtm){ S.menu=false; S.cmenu=false; S.gtm=false; render(); } });
+  document.addEventListener('click',function(){ if(S.menu||S.cmenu||S.gtm||S.hm){ S.menu=false; S.cmenu=false; S.gtm=false; S.hm=false; render(); } });
 
   function render(){
     renderNav();
