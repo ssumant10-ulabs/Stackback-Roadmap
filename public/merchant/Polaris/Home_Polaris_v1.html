@@ -255,6 +255,54 @@
   .demo button{font:inherit;font-size:12px;border:1px solid #4b5563;background:#374151;color:#e5e7eb;border-radius:7px;padding:3px 9px;cursor:pointer}
   .demo button.on{background:#e5e7eb;color:#111827;border-color:#e5e7eb}
   .demo .sep{width:1px;height:18px;background:#4b5563}
+  /* review round 1, 2026-12-04 */
+  .wz.wide{max-width:980px}
+  .wst.skip{opacity:.55}
+  .wst.skip .n{border-style:dashed}
+  .chs.three{grid-template-columns:repeat(3,1fr)}
+  .ch .bx{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid #8a8a8a;margin-top:2px;box-sizing:border-box;display:grid;place-items:center}
+  .ch.on .bx{background:#303030;border-color:#303030}
+  .ch.on .bx::after{content:'';width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .plist{display:flex;flex-direction:column;gap:8px}
+  .plr{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--p-line);border-radius:12px;background:#fff;padding:11px 14px;font:inherit;color:var(--p-ink);cursor:pointer}
+  .plr.on{border-color:#303030;box-shadow:0 0 0 1px #303030 inset;background:#fafafa}
+  .plr.feat{background:#f6fbf8}
+  .plr.feat.on{background:#eef7f2}
+  .plr .rd{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #8a8a8a;margin-top:3px;box-sizing:border-box}
+  .plr.on .rd{border:5px solid #303030}
+  .plr .pn{flex:1;min-width:0}
+  .plr .pn b{font-size:13.5px;font-weight:650}
+  .plr .pc{display:block;font-size:12.5px;font-weight:550;margin-top:2px}
+  .plr .pd{display:block;font-size:12px;color:var(--p-muted);margin-top:2px;line-height:1.4}
+  .plr .pw{display:block;font-size:12px;color:#8e1f0b;margin-top:4px;font-weight:550}
+  .ptag{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;background:#ebebeb;margin-left:4px;vertical-align:1px}
+  .ptag.g{background:var(--p-success-bg);color:#0c5132}
+  .plr .pp{flex:none;text-align:right;min-width:92px}
+  .plr .pp b{font-size:16px;font-weight:700}
+  .plr .pp small{font-size:12px;color:var(--p-muted)}
+  .plr .pp span{display:block;font-size:12px;color:var(--p-muted);margin-top:1px}
+  .plist + .nudge{margin-top:12px}
+  .kgrid.four{grid-template-columns:repeat(4,1fr)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+  .two > .card{margin-bottom:14px}
+  .sbw{margin-top:12px}
+  .sbt{font-size:12px;font-weight:650;color:var(--p-muted);margin-bottom:6px}
+  .sb{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:#f1f1f1}
+  .sb i{display:block;height:100%}
+  .sbl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:12.5px}
+  .sbl span{display:inline-flex;align-items:center;gap:6px;color:var(--p-muted)}
+  .sbl span > i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  .sbl b{color:var(--p-ink);font-weight:650}
+  .sbl em{font-style:normal;font-size:12px}
+  .hr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--p-line2)}
+  .hr:last-child{border-bottom:0}
+  .hr .hn{font-size:13px;font-weight:600}
+  .hr .hv{font-size:13px;font-weight:650;text-align:right}
+  .hr .hb{grid-column:1/-1;display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
+  .hr .hb i{display:block;height:100%}
+  .hr .hs{grid-column:1/-1;font-size:12px;color:var(--p-muted)}
+  @media (max-width:1100px){.kgrid.four{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:760px){.chs.three,.two{grid-template-columns:1fr}.kgrid.four{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -284,12 +332,18 @@
 <script>
 (function(){
   /* ===================================================================
-     Home v1 (2026-12-04). One route, three states:
-       wizard  first run only: 3 questions, then the Shopify charge approval
-       setup   setup guide card (5 steps, ticks from real state) above an
-               empty dashboard, plus the 2-day setup window banner
-       live    dashboard: Needs attention, Deliveries / Growth / Retention,
-               next 7 days, top plans, Plan Maker, activity
+     Home v1 (2026-12-04, review round 1 applied same day). One route, three states:
+       wizard  first run only: what you sell, how customers pay, checkout
+               (only when Prepaid or Pay as you go is picked, since Custom
+               Checkout Adapt does not apply to AutoPay), StackBack plan
+               (pricing sheet: Ignition, Starter, Plus, Growth, Unlimited,
+               Scale) approved as a Shopify charge after a 2-day setup window
+       setup   setup guide only: 5 steps, 6 when moving from another app
+               (import becomes step 6); no empty dashboard under it
+       live    dashboard: Needs attention, 4 KPIs from the July-locked
+               dashboard plus churn, cash collected, payment health and
+               expected revenue (hidden for prepaid-only stores), plans,
+               Plan Maker, activity with View all
      Plan Maker is its own route: PlanMaker_Polaris_v1.html
      =================================================================== */
   function $(id){ return document.getElementById(id); }
@@ -306,24 +360,33 @@
   var SHOP='Hill Kaapi Co.', DOMAIN='hillkaapi.in', PORTAL='https://hillkaapi.in/apps/stackback-portal';
   var NAV=['Plans','Subscriptions','Orders','Payment Reminders','Inventory','Customers','Widget','Portal','Landing Pages','Analytics','Settings','Billing'];
 
-  // Billing tiers as defined in app/config/billing.ts (flat, unlimited subscriptions). Essential and Advanced are set per store by our team.
+  // Pricing sheet "StackBack Pricing - Ignition 9500" (Dec 2026). Billed monthly in USD on the Shopify invoice; rupee figures approximate.
   var TIERS=[
-    {k:'STARTER',n:'Starter',p:30,d:'Default widget and customer portal.'},
-    {k:'GROWTH',n:'Growth',p:150,d:'All widgets, landing pages (no flash sale), full portal.',pop:true},
-    {k:'PRO',n:'Pro',p:250,d:'Everything in Growth, plus flash sales.'},
-    {k:'SCALE',n:'Scale',p:450,d:'Every feature unlocked.'}
+    {k:'IGNITION',n:'Ignition',p:99,inr:'9,500',cap:'Everything in Unlimited, first 3 months',d:'Set up by our team, live in 2 days. Weekly experiments with a founder, a dedicated CSM and the Playbook Library. Pick a plan from month 4.',tag:'75% off for 3 months',feat:true},
+    {k:'STARTER',n:'Starter',p:99,inr:'9,500',cap:'100 new subscriptions a month',d:'Prepaid and pay as you go. Customer portal lite. Every bundle format.',noAuto:true},
+    {k:'PLUS',n:'Plus',p:149,inr:'14,300',cap:'150 new subscriptions a month',d:'Adds AutoPay on UPI and cards, a customisable portal, multiple widgets.'},
+    {k:'GROWTH',n:'Growth',p:249,inr:'23,900',cap:'400 new subscriptions a month',d:'Adds rewards and freebies, one-click landing pages, a dedicated CSM.'},
+    {k:'UNLIMITED',n:'Unlimited',p:399,inr:'38,300',cap:'No caps on anything',d:'Adds a WhatsApp group with the founders.',tag:'Most value'},
+    {k:'SCALE',n:'Scale',p:649,inr:'62,300',cap:'Custom',d:'Custom widgets, purchase options and integrations.',talk:true}
   ];
+  function tier(){ return TIERS.filter(function(x){return x.k===S.tier;})[0]; }
 
-  var q=new URLSearchParams(location.search+'&'+location.hash.replace(/^#/,''));
+  var h=new URLSearchParams(location.search+'&'+location.hash.replace(/^#/,''));
   var S={
-    view:q.get('view')||'wizard', wz:0, pilot:q.get('pilot')==='1',
-    sell:null, migrateFrom:'Recharge', checkout:'detect', thirdParty:'GoKwik', tier:'GROWTH',
-    approve:false, open:1, guide:'full', menu:false, attn:'issues', range:30,
-    drafts:+(q.get('drafts')||0), theme:'ok',
-    done:{1:false,2:false,3:false,4:false,5:false},
-    portalBrand:true, lead:'7', leadErr:false, orderMode:'individual', batchTime:'10:00'
+    view:h.get('view')||'wizard', wz:0, pilot:h.get('pilot')==='1',
+    sell:null, migrateFrom:'Recharge', pay:{pre:false,auto:false,payg:false}, payErr:false,
+    checkout:'detect', thirdParty:'GoKwik', tier:'IGNITION', approve:false,
+    open:1, guide:'full', menu:false, cmenu:false, attn:'issues', attnAll:false, range:30,
+    drafts:+(h.get('drafts')||0), theme:'ok', rzp:false, imp:'none',
+    done:{1:false,2:false,3:false,4:false,5:false,6:false},
+    lead:'7', leadErr:false
   };
-  if(S.drafts) { S.view='setup'; S.sell=S.sell||'both'; S.checkout='shopify'; S.open=1; }
+  function setupDefaults(){ if(!S.sell){ S.sell='both'; } if(!S.pay.pre&&!S.pay.auto&&!S.pay.payg){ S.pay={pre:true,auto:true,payg:false}; } if(S.checkout==='detect') S.checkout='shopify'; }
+  if(S.drafts){ S.view='setup'; setupDefaults(); }
+  if(S.view!=='wizard') setupDefaults();
+
+  function needsCheckout(){ return S.pay.pre||S.pay.payg; }
+  function prepaidOnly(){ return S.pay.pre&&!S.pay.auto&&!S.pay.payg; }
 
   /* ---------------- nav ---------------- */
   function renderNav(){
@@ -333,112 +396,143 @@
   $('navHome').onclick=function(){ if(S.view!=='wizard'){ window.scrollTo(0,0); } };
 
   /* ---------------- wizard ---------------- */
-  var WZ=[
-    {t:'What you sell', s:'About 1 min'},
-    {t:'Your checkout', s:'About 1 min'},
-    {t:'Your plan', s:'2-day free setup'}
-  ];
-  function wzSteps(){
-    var list=S.pilot?WZ.slice(0,2):WZ;
-    return list.map(function(w,i){
+  function wzList(){
+    var L=[{id:'sell',t:'What you sell',s:'About 1 min'},{id:'pay',t:'How customers pay',s:'About 1 min'}];
+    if(needsCheckout()||!S.pay.auto) L.push({id:'checkout',t:'Your checkout',s:'About 1 min'});
+    if(!S.pilot) L.push({id:'plan',t:'Your StackBack plan',s:'2-day free setup'});
+    return L;
+  }
+  function wzSteps(L){
+    var skipped=S.pay.auto&&!needsCheckout();
+    return L.map(function(w,i){
       var cls=i<S.wz?'done':(i===S.wz?'on':'');
-      return '<div class="wst '+cls+'"><span class="n">'+(i+1)+'</span><div><b>'+w.t+'</b><span>'+w.s+'</span></div></div>';
+      return '<div class="wst '+cls+'"><span class="n">'+(i+1)+'</span><div><b>'+w.t+'</b><span>'+w.s+'</span></div></div>'+
+        (w.id==='pay'&&skipped?'<div class="wst skip"><span class="n">&ndash;</span><div><b>Your checkout</b><span>Not needed for AutoPay only</span></div></div>':'');
     }).join('');
   }
   function choice(group,val,title,sub,tag){
     var on=S[group]===val;
     return '<button type="button" class="ch'+(on?' on':'')+'" data-g="'+group+'" data-v="'+val+'"><span class="rd"></span><span><b>'+title+'</b><span>'+sub+'</span>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</span></button>';
   }
+  function multi(key,title,sub){
+    var on=S.pay[key];
+    return '<button type="button" class="ch mc'+(on?' on':'')+'" data-pay="'+key+'"><span class="bx"></span><span><b>'+title+'</b><span>'+sub+'</span></span></button>';
+  }
   function renderWizard(){
-    var body='', canNext=true, last=S.pilot?1:2;
-    if(S.wz===0){
+    var L=wzList(), cur=L[S.wz], body='', canNext=true, n=L.length;
+    var kick=cur?'<div class="kick">Step '+(S.wz+1)+' of '+n+'</div>':'';
+    if(cur&&cur.id==='sell'){
       canNext=!!S.sell;
-      body='<div class="kick">Step 1 of '+(last+1)+'</div><h2>What do you want to sell with StackBack?</h2>'+
+      body=kick+'<h2>What do you want to sell with StackBack?</h2>'+
         '<div class="why"><b>Why we ask</b>Your setup guide and first plan start from this. You can sell all of it later.</div>'+
         '<div class="chs">'+
-          choice('sell','subs','Subscriptions','Repeat deliveries of the same products, prepaid or paid per delivery.')+
+          choice('sell','subs','Subscriptions','Repeat deliveries of the same products.')+
           choice('sell','bundles','Bundles','Fixed boxes, build-your-own boxes and buy-more-save-more.')+
           choice('sell','both','Both','Subscriptions and bundles, including bundles on subscription.')+
           choice('sell','migrate','Moving from another app','Bring your current subscribers across to StackBack.')+
         '</div>'+
-        (S.sell==='migrate'?'<div class="xtra"><label for="mig">Which app are you moving from?</label><select class="sel" id="mig">'+['Recharge','Appstle','Seal','Loop','Another app'].map(function(a){return '<option'+(a===S.migrateFrom?' selected':'')+'>'+a+'</option>';}).join('')+'</select><p class="help" style="margin-top:8px">Our team imports your subscribers with you. You can set up plans meanwhile.</p></div>':'');
-    } else if(S.wz===1){
+        (S.sell==='migrate'?'<div class="xtra"><label for="mig">Which app are you moving from?</label><select class="sel" id="mig">'+['Recharge','Appstle','Seal','Loop','Another app'].map(function(a){return '<option'+(a===S.migrateFrom?' selected':'')+'>'+a+'</option>';}).join('')+'</select><p class="help" style="margin-top:8px">Importing your subscribers becomes step 6 of your setup guide.</p></div>':'');
+    } else if(cur&&cur.id==='pay'){
+      canNext=S.pay.pre||S.pay.auto||S.pay.payg;
+      body=kick+'<h2>How will customers pay?</h2>'+
+        '<div class="why"><b>Why we ask</b>Each way of paying sets up differently: prepaid and pay as you go go through your checkout, AutoPay needs Razorpay. Pick all that apply.</div>'+
+        '<div class="chs three">'+
+          multi('pre','Prepaid','Pay once for a set number of deliveries.')+
+          multi('auto','AutoPay','Charged automatically each delivery, on UPI or card mandates.')+
+          multi('payg','Pay as you go','Pays a link before each delivery.')+
+        '</div>'+
+        (S.payErr&&!canNext?'<div class="ferr" style="margin-top:10px"><span class="dot r"></span>Pick at least one way to pay.</div>':'');
+    } else if(cur&&cur.id==='checkout'){
       canNext=S.checkout!=='detect';
-      body='<div class="kick">Step 2 of '+(last+1)+'</div><h2>Which checkout does your store use?</h2>'+
-        '<div class="why"><b>Why we ask</b>This decides how plans reach checkout. Another checkout sells plans through a StackBack product with one discount code per option.</div>'+
+      body=kick+'<h2>Which checkout does your store use?</h2>'+
+        '<div class="why"><b>Why we ask</b>Prepaid and pay-as-you-go orders go through your checkout. Another checkout sells them through a StackBack product with one discount code per option.</div>'+
         '<div class="nudge info"><span class="dot b"></span><span>We found <b>GoKwik</b> on your live theme. Confirm below.</span></div>'+
         '<div class="chs">'+
           choice('checkout','shopify','Shopify checkout','Plans sell on Shopify’s own checkout.')+
           choice('checkout','third','Another checkout','GoKwik, Shiprocket, Razorpay Magic, Simpl or similar.','Found on your theme')+
         '</div>'+
-        (S.checkout==='third'?'<div class="xtra"><label for="tp">Checkout provider</label><select class="sel" id="tp">'+['GoKwik','Shiprocket Checkout','Razorpay Magic Checkout','Simpl','Another provider'].map(function(a){return '<option'+(a===S.thirdParty?' selected':'')+'>'+a+'</option>';}).join('')+'</select><p class="help" style="margin-top:8px">You can change this later in Settings.</p></div>':'')+
-        (S.checkout==='detect'?'<p class="help" style="margin-top:12px">Pick one to continue.</p>':'');
-    } else if(S.wz===2){
-      body='<div class="kick">Step 3 of 3</div><h2>Pick your StackBack plan</h2>'+
-        '<div class="why"><b>Why we ask</b>Shopify bills apps through your Shopify invoice. Every plan has unlimited subscriptions.</div>'+
-        '<div class="plans">'+TIERS.map(function(t){
-          return '<button type="button" class="pl'+(S.tier===t.k?' on':'')+'" data-tier="'+t.k+'"><span class="nm">'+t.n+(t.pop?' <span class="pop">Popular</span>':'')+'</span><span class="pr">$'+t.p+'<small>/month</small></span><span class="ds">'+t.d+'</span></button>';
+        (S.checkout==='third'?'<div class="xtra"><label for="tp">Checkout provider</label><select class="sel" id="tp">'+['GoKwik','Shiprocket Checkout','Razorpay Magic Checkout','Simpl','Another provider'].map(function(a){return '<option'+(a===S.thirdParty?' selected':'')+'>'+a+'</option>';}).join('')+'</select><p class="help" style="margin-top:8px">AutoPay is unaffected: its mandate is set up by StackBack, not your checkout.</p></div>':'');
+    } else if(cur&&cur.id==='plan'){
+      var t=tier(), autoBlock=S.pay.auto&&t.noAuto;
+      canNext=!autoBlock&&!t.talk;
+      body=kick+'<h2>Pick your StackBack plan</h2>'+
+        '<div class="why"><b>Why we ask</b>Billed monthly in USD on your Shopify invoice. Rupee prices are approximate. 0% transaction fees on every plan.</div>'+
+        '<div class="plist">'+TIERS.map(function(x){
+          var dis=S.pay.auto&&x.noAuto;
+          return '<button type="button" class="plr'+(S.tier===x.k?' on':'')+(x.feat?' feat':'')+'" data-tier="'+x.k+'"><span class="rd"></span>'+
+            '<span class="pn"><b>'+x.n+'</b>'+(x.tag?' <span class="ptag'+(x.feat?' g':'')+'">'+x.tag+'</span>':'')+'<span class="pc">'+x.cap+'</span><span class="pd">'+x.d+'</span>'+(dis?'<span class="pw">No AutoPay on this plan</span>':'')+'</span>'+
+            '<span class="pp">'+(x.talk?'<b>$'+x.p+'</b><small>/month</small><span>Talk to us</span>':'<b>$'+x.p+'</b><small>/month</small><span>≈ ₹'+x.inr+'</span>')+'</span></button>';
         }).join('')+'</div>'+
-        '<p class="help" style="margin-top:10px">Essential and Advanced plans are set up with our team. <button type="button" class="lnk">Talk to us</button></p>'+
-        '<div class="trial"><span class="dot g"></span><span><b>2 days free to set up.</b> Billing starts on 6 Dec 2026 at 10:12 AM. Cancel before then and you pay nothing.</span></div>';
+        (autoBlock?'<div class="nudge crit"><span class="dot r"></span><span><b>Starter doesn’t include AutoPay.</b> You picked AutoPay as a way to pay. Pick Plus or above, or go back and remove AutoPay.</span></div>':'')+
+        (t.talk?'<div class="nudge info"><span class="dot b"></span><span>Scale is set up with our team. <button type="button" class="lnk">Talk to us</button></span></div>':'')+
+        '<div class="trial"><span class="dot g"></span><span><b>2 days free to set up.</b> Billing starts on 6 Dec 2026 at 10:12 AM. Cancel before then and you pay nothing.'+(S.tier==='IGNITION'?' Ignition runs $99/month for months 1 to 3.':'')+'</span></div>';
     } else {
-      var t=TIERS.filter(function(x){return x.k===S.tier;})[0];
+      var tt=tier();
       body='<div class="done-hero"><div class="kick">All set</div><h2>Your setup guide is ready</h2>'+
-        '<p class="help" style="font-size:13px">5 short steps get '+esc(SHOP)+' selling. '+(S.pilot?'No billing during the pilot.':'Your free setup window ends 6 Dec, then '+t.n+' billing starts.')+'</p></div>'+
+        '<p class="help" style="font-size:13px">'+(S.sell==='migrate'?6:5)+' short steps get '+esc(SHOP)+' selling. '+(S.pilot?'No billing during the pilot.':'Your free setup window ends 6 Dec, then '+tt.n+' billing starts.')+'</p></div>'+
         '<div class="chk" style="margin-top:16px">'+
           '<div class="cr"><span class="dot n"></span><span class="k">Selling</span><span>'+({subs:'Subscriptions',bundles:'Bundles',both:'Subscriptions and bundles',migrate:'Moving from '+S.migrateFrom}[S.sell])+'</span><span></span></div>'+
-          '<div class="cr"><span class="dot n"></span><span class="k">Checkout</span><span>'+(S.checkout==='shopify'?'Shopify checkout':S.thirdParty)+'</span><span></span></div>'+
-          (S.pilot?'<div class="cr"><span class="dot n"></span><span class="k">Billing</span><span>Pilot, not billed</span><span></span></div>':'<div class="cr"><span class="dot n"></span><span class="k">Plan</span><span>'+t.n+', $'+t.p+'/month from 6 Dec</span><span></span></div>')+
+          '<div class="cr"><span class="dot n"></span><span class="k">Customers pay</span><span>'+payLabel()+'</span><span></span></div>'+
+          '<div class="cr"><span class="dot n"></span><span class="k">Checkout</span><span>'+(needsCheckout()?(S.checkout==='shopify'?'Shopify checkout':S.thirdParty):'Not needed for AutoPay only')+'</span><span></span></div>'+
+          (S.pilot?'<div class="cr"><span class="dot n"></span><span class="k">Billing</span><span>Pilot, not billed</span><span></span></div>':'<div class="cr"><span class="dot n"></span><span class="k">Plan</span><span>'+tt.n+', $'+tt.p+'/month from 6 Dec'+(tt.k==='IGNITION'?' for 3 months':'')+'</span><span></span></div>')+
         '</div>';
     }
-    var isEnd=S.wz>last;
-    $('root').innerHTML='<div class="wz"><div class="wzcard">'+
-      '<div class="wzside"><p class="hello">Welcome, '+esc(SHOP)+'</p><p class="sub">Three questions, then your setup guide.</p><div class="wsteps">'+wzSteps()+'</div><div class="foot">Answers can be changed later in Settings.</div></div>'+
+    var isEnd=!cur, isPlan=cur&&cur.id==='plan';
+    $('root').innerHTML='<div class="wz'+(isPlan?' wide':'')+'"><div class="wzcard">'+
+      '<div class="wzside"><p class="hello">Welcome, '+esc(SHOP)+'</p><p class="sub">A few questions, then your setup guide.</p><div class="wsteps">'+wzSteps(L)+'</div><div class="foot">Answers can be changed later in Settings.</div></div>'+
       '<div class="wzmain">'+body+
         '<div class="wzfoot">'+(S.wz>0&&!isEnd?'<button type="button" class="btn" id="wBack">Back</button>':'')+'<span class="sp"></span>'+
           (isEnd?'<button type="button" class="btn pri" id="wGo">Go to setup guide</button>'
-            :(S.wz===2?'<button type="button" class="btn pri" id="wNext">Start 2-day free setup</button>'
-              :'<button type="button" class="btn pri" id="wNext"'+(canNext?'':' disabled')+'>Continue</button>'))+
+            :(isPlan?'<button type="button" class="btn pri" id="wNext"'+(canNext?'':' disabled')+'>Start 2-day free setup</button>'
+              :'<button type="button" class="btn pri" id="wNext"'+(canNext||cur.id==='pay'?'':' disabled')+'>Continue</button>'))+
         '</div>'+
       '</div></div></div>'+
       (S.approve?approveModal():'');
 
-    document.querySelectorAll('.ch').forEach(function(b){ b.onclick=function(){ S[b.dataset.g]=b.dataset.v; renderWizard(); }; });
-    document.querySelectorAll('.pl').forEach(function(b){ b.onclick=function(){ S.tier=b.dataset.tier; renderWizard(); }; });
+    document.querySelectorAll('[data-g]').forEach(function(b){ b.onclick=function(){ S[b.dataset.g]=b.dataset.v; renderWizard(); }; });
+    document.querySelectorAll('[data-pay]').forEach(function(b){ b.onclick=function(){ S.pay[b.dataset.pay]=!S.pay[b.dataset.pay]; renderWizard(); }; });
+    document.querySelectorAll('[data-tier]').forEach(function(b){ b.onclick=function(){ S.tier=b.dataset.tier; renderWizard(); }; });
     if($('mig')) $('mig').onchange=function(e){ S.migrateFrom=e.target.value; };
     if($('tp')) $('tp').onchange=function(e){ S.thirdParty=e.target.value; };
     if($('wBack')) $('wBack').onclick=function(){ S.wz--; renderWizard(); };
     if($('wNext')) $('wNext').onclick=function(){
-      if(S.wz===2){ S.approve=true; renderWizard(); return; }
+      if(cur.id==='pay'&&!canNext){ S.payErr=true; renderWizard(); return; }
+      if(isPlan){ S.approve=true; renderWizard(); return; }
       S.wz++; renderWizard();
     };
-    if($('wGo')) $('wGo').onclick=function(){ S.view='setup'; S.open=1; render(); };
+    if($('wGo')) $('wGo').onclick=function(){ S.view='setup'; S.open=1; if(S.sell==='migrate') S.imp='none'; render(); };
     if($('apC')) $('apC').onclick=function(){ S.approve=false; renderWizard(); };
-    if($('apA')) $('apA').onclick=function(){ S.approve=false; S.wz=3; renderWizard(); };
+    if($('apA')) $('apA').onclick=function(){ S.approve=false; S.wz++; renderWizard(); };
   }
+  function payLabel(){ var a=[]; if(S.pay.pre) a.push('Prepaid'); if(S.pay.auto) a.push('AutoPay'); if(S.pay.payg) a.push('Pay as you go'); return a.join(', '); }
   function approveModal(){
-    var t=TIERS.filter(function(x){return x.k===S.tier;})[0];
+    var t=tier();
     return '<div class="ovl"><div class="modal" role="dialog" aria-label="Approve subscription"><div class="mh"><span class="logo" style="width:20px;height:20px;border-radius:5px;background:#303030;color:#fff;display:grid;place-items:center;font-size:11px">&#9670;</span>Approve subscription <span class="fa" style="font-weight:500;margin-left:auto;font-size:12px">Shopify</span></div>'+
-      '<div class="mb">StackBack Subscriptions &amp; More<div class="kv"><span>Plan</span><span>'+t.n+'</span><span>Price</span><span>$'+t.p+' USD every 30 days</span><span>Free trial</span><span>2 days, ends 6 Dec 2026</span><span>Billed with</span><span>Your Shopify invoice</span></div></div>'+
+      '<div class="mb">StackBack Subscriptions &amp; More<div class="kv"><span>Plan</span><span>'+t.n+'</span><span>Price</span><span>$'+t.p+' USD every 30 days'+(t.k==='IGNITION'?', months 1 to 3':'')+'</span><span>Free trial</span><span>2 days, ends 6 Dec 2026</span><span>Billed with</span><span>Your Shopify invoice</span></div></div>'+
       '<div class="mf"><button type="button" class="btn" id="apC">Cancel</button><button type="button" class="btn pri" id="apA">Approve</button></div></div></div>';
   }
 
   /* ---------------- setup guide ---------------- */
-  var STEPS=[
-    {n:1,t:'Create your first plan',tm:'About 5 min'},
-    {n:2,t:'Put the widget on your live theme',tm:'About 3 min'},
-    {n:3,t:'Set up the customer portal',tm:'About 2 min'},
-    {n:4,t:'Choose how orders and payments run',tm:'About 2 min'},
-    {n:5,t:'See it live',tm:'About 2 min'}
-  ];
-  function doneCount(){ var c=0; for(var k in S.done) if(S.done[k]) c++; return c; }
+  function steps(){
+    var L=[
+      {n:1,t:'Create your first plan',tm:'About 5 min'},
+      {n:2,t:'Put the widget on your live theme',tm:'About 3 min'},
+      {n:3,t:'Set up the customer portal',tm:'About 2 min'},
+      {n:4,t:'Set up orders and payments',tm:'About 2 min'},
+      {n:5,t:'See it live',tm:'About 2 min'}
+    ];
+    if(S.sell==='migrate') L.push({n:6,t:'Import your subscribers from '+S.migrateFrom,tm:'With our team'});
+    return L;
+  }
+  function doneCount(){ return steps().filter(function(s){ return S.done[s.n]; }).length; }
 
   var ILL={
     1:'<svg width="120" height="80" viewBox="0 0 120 80" fill="none"><rect x="8" y="10" width="104" height="60" rx="8" fill="#f7f7f7" stroke="#e3e3e3"/><rect x="18" y="48" width="12" height="14" rx="2" fill="#c9c9c9"/><rect x="34" y="38" width="12" height="24" rx="2" fill="#c9c9c9"/><rect x="50" y="30" width="12" height="32" rx="2" fill="#303030"/><rect x="66" y="42" width="12" height="20" rx="2" fill="#c9c9c9"/><path d="M84 26h20M84 34h14M84 42h18" stroke="#8a8a8a" stroke-width="3" stroke-linecap="round"/></svg>',
     2:'<svg width="120" height="80" viewBox="0 0 120 80" fill="none"><rect x="8" y="8" width="104" height="64" rx="8" fill="#f7f7f7" stroke="#e3e3e3"/><rect x="16" y="18" width="38" height="44" rx="5" fill="#e3e3e3"/><path d="M62 20h40M62 27h26" stroke="#8a8a8a" stroke-width="3" stroke-linecap="round"/><rect x="62" y="35" width="42" height="11" rx="3" fill="#fff" stroke="#303030" stroke-width="1.5"/><rect x="62" y="49" width="42" height="11" rx="3" fill="#303030"/></svg>',
     3:'<svg width="120" height="80" viewBox="0 0 120 80" fill="none"><rect x="8" y="8" width="104" height="64" rx="8" fill="#f7f7f7" stroke="#e3e3e3"/><rect x="8" y="8" width="104" height="14" rx="8" fill="#e3e3e3"/><circle cx="18" cy="15" r="3" fill="#8a8a8a"/><path d="M60 15h14M80 15h14" stroke="#8a8a8a" stroke-width="2.5" stroke-linecap="round"/><rect x="18" y="30" width="84" height="16" rx="4" fill="#fff" stroke="#e3e3e3"/><rect x="18" y="50" width="84" height="16" rx="4" fill="#fff" stroke="#e3e3e3"/><rect x="82" y="34" width="14" height="8" rx="3" fill="#303030"/></svg>',
     4:'<svg width="120" height="80" viewBox="0 0 120 80" fill="none"><rect x="8" y="8" width="104" height="64" rx="8" fill="#f7f7f7" stroke="#e3e3e3"/><path d="M20 40h80" stroke="#c9c9c9" stroke-width="2"/><circle cx="26" cy="40" r="6" fill="#303030"/><circle cx="52" cy="40" r="6" fill="#fff" stroke="#8a8a8a" stroke-width="2"/><circle cx="78" cy="40" r="6" fill="#fff" stroke="#8a8a8a" stroke-width="2"/><circle cx="100" cy="40" r="6" fill="#fff" stroke="#8a8a8a" stroke-width="2"/><path d="M20 56h30M70 56h30" stroke="#8a8a8a" stroke-width="3" stroke-linecap="round"/></svg>',
-    5:'<svg width="120" height="80" viewBox="0 0 120 80" fill="none"><rect x="30" y="6" width="60" height="68" rx="9" fill="#f7f7f7" stroke="#c9c9c9"/><rect x="38" y="14" width="44" height="24" rx="4" fill="#e3e3e3"/><rect x="38" y="44" width="44" height="9" rx="3" fill="#fff" stroke="#303030" stroke-width="1.5"/><rect x="38" y="57" width="44" height="9" rx="3" fill="#303030"/></svg>'
+    5:'<svg width="120" height="80" viewBox="0 0 120 80" fill="none"><rect x="30" y="6" width="60" height="68" rx="9" fill="#f7f7f7" stroke="#c9c9c9"/><rect x="38" y="14" width="44" height="24" rx="4" fill="#e3e3e3"/><rect x="38" y="44" width="44" height="9" rx="3" fill="#fff" stroke="#303030" stroke-width="1.5"/><rect x="38" y="57" width="44" height="9" rx="3" fill="#303030"/></svg>',
+    6:'<svg width="120" height="80" viewBox="0 0 120 80" fill="none"><rect x="8" y="14" width="40" height="52" rx="6" fill="#f7f7f7" stroke="#c9c9c9"/><rect x="72" y="14" width="40" height="52" rx="6" fill="#f7f7f7" stroke="#303030" stroke-width="1.5"/><path d="M16 26h24M16 34h18M16 42h22M80 26h24M80 34h18M80 42h22" stroke="#8a8a8a" stroke-width="3" stroke-linecap="round"/><path d="M52 40h14m-5-5 5 5-5 5" stroke="#303030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
   function stepBody(n){
@@ -448,18 +542,18 @@
         h='<div class="nudge info"><span class="dot b"></span><span><b>'+S.drafts+' draft plans from Plan Maker</b> are waiting. Publish one to finish this step. Publish checks run on each plan.</span></div>'+
           '<div class="acts"><a class="btn pri" href="../PurchaseOptions_Listing_v13.html">Review drafts</a><a class="btn" href="PlanMaker_Polaris_v1.html">Back to Plan Maker</a><button type="button" class="btn pla" data-mark="1">Simulate: plan published</button></div>';
       } else {
-        h='<p>'+(S.sell==='bundles'?'Plan Maker reads your paid orders, finds products bought together and suggests bundles. You review them as drafts.':'Plan Maker reads your paid orders, finds what customers buy again and how often, and suggests subscription plans and bundles. You review them as drafts before anything goes live.')+'</p>'+
+        h='<p>'+(S.sell==='bundles'?'Plan Maker reads your paid orders, finds products bought together and suggests bundles. You review them as drafts.':'Plan Maker reads your paid orders, finds what customers buy again and how often, and suggests plans and bundles for '+payLabel().toLowerCase()+'. You review them as drafts before anything goes live.')+'</p>'+
           '<div class="acts"><a class="btn pri" href="PlanMaker_Polaris_v1.html">Build plans from my orders</a><a class="btn" href="../PurchaseOptions_Listing_v13.html">Start from a preset</a><a class="btn pla" href="PlanSetup_Polaris_v3.html">Create from scratch</a></div>'+
-          (S.sell==='migrate'?'<p class="help" style="margin-top:10px">Moving from '+esc(S.migrateFrom)+'? Recreate your current plans first so imported subscribers land on them.</p>':'');
+          (S.sell==='migrate'?'<p class="help" style="margin-top:10px">Moving from '+esc(S.migrateFrom)+'? Recreate your current plans first so imported subscribers land on them in step 6.</p>':'');
       }
     } else if(n===2){
-      var noPlan=!S.done[1];
+      var noPlan=!S.done[1], adapt=S.checkout==='third'&&needsCheckout();
       h='<p>The widget shows on product pages of products in a live plan. We check your live theme for it.</p>'+
         '<div class="chk">'+
           '<div class="cr"><span class="dot '+(S.theme==='vintage'?'r':'g')+'"></span><span class="k">Live theme</span><span>'+(S.theme==='vintage'?'Debut 17.1 (vintage theme)':'Dawn 15.2, Online Store 2.0')+'</span><span></span></div>'+
           '<div class="cr"><span class="dot '+(S.done[2]?'g':'a')+'"></span><span class="k">Widget on product page</span><span>'+(S.done[2]?'Added to the default product template':'Not added yet')+'</span><span class="fa">Checked 2 min ago</span></div>'+
           '<div class="cr"><span class="dot g"></span><span class="k">Add to cart setup</span><span>Active</span><span></span></div>'+
-          (S.checkout==='third'?'<div class="cr"><span class="dot n"></span><span class="k">Checkout</span><span>'+esc(S.thirdParty)+': each plan sells through a StackBack product. Set it per plan under Set up to sell.</span><span></span></div>':'')+
+          (adapt?'<div class="cr"><span class="dot n"></span><span class="k">Checkout</span><span>'+esc(S.thirdParty)+': prepaid and pay-as-you-go plans sell through a StackBack product. Set it per plan under Set up to sell.</span><span></span></div>':'')+
         '</div>'+
         (S.theme==='vintage'?'<div class="nudge crit"><span class="dot r"></span><span><b>Your live theme can’t hold app blocks.</b> Vintage themes need the widget added by our team. <button type="button" class="lnk">Talk to us</button></span></div>':'')+
         (noPlan&&!S.done[2]?'<div class="nudge attn"><span class="dot a"></span><span>No live plan yet, so the widget has nothing to show. Finish step 1 first, or add the block now and it appears once a plan is live.</span></div>':'')+
@@ -473,64 +567,66 @@
         '</div>'+
         '<div class="acts"><button type="button" class="btn pri" data-ext="menu">Open navigation</button><button type="button" class="btn" data-check="3">Check again</button></div>';
     } else if(n===4){
-      h='<p>When StackBack creates each order in Shopify and how early. Defaults suit most stores.</p>'+
-        '<div class="fgrid">'+
-          '<div><label for="om">Create orders</label><select class="sel" id="om"><option value="individual"'+(S.orderMode==='individual'?' selected':'')+'>One by one, as each is due</option><option value="batch"'+(S.orderMode==='batch'?' selected':'')+'>In a daily batch</option></select>'+(S.orderMode==='batch'?'<div style="margin-top:6px"><input class="inp" id="bt" type="time" value="'+S.batchTime+'" style="width:120px"> <span class="fa">Asia/Kolkata</span></div>':'<div class="hint">Store time zone: Asia/Kolkata</div>')+'</div>'+
-          '<div><label for="ld">Days before delivery to create the order</label><input class="inp'+(S.leadErr?' err':'')+'" id="ld" value="'+esc(S.lead)+'" inputmode="numeric">'+(S.leadErr?'<div class="ferr"><span class="dot r"></span>Enter a whole number from 1 to 30.</div>':'<div class="hint">Default 7. Covers packing and courier time.</div>')+'</div>'+
-        '</div>'+
-        '<div class="chk"><div class="cr"><span class="dot n"></span><span class="k">AutoPay (UPI, card, eNACH)</span><span>Razorpay mandates for per-delivery payments</span><span><a class="lnk" href="#">Connect Razorpay</a></span></div></div>'+
+      var rows='';
+      if(S.pay.pre) rows+='<div class="cr"><span class="dot n"></span><span class="k">Prepaid</span><span>Each delivery’s order is created ahead of its date.</span><span></span></div>';
+      if(S.pay.auto) rows+='<div class="cr"><span class="dot n"></span><span class="k">AutoPay</span><span>The order is created as soon as each debit succeeds.</span><span></span></div>';
+      if(S.pay.payg) rows+='<div class="cr"><span class="dot n"></span><span class="k">Pay as you go</span><span>The order is created when the customer pays.</span><span></span></div>';
+      h='<p>StackBack creates each delivery’s order in Shopify one at a time, as it falls due.</p>'+
+        '<div class="chk">'+rows+'</div>'+
+        (S.pay.pre?'<div class="fgrid one"><div><label for="ld">Days before delivery to create prepaid orders</label><input class="inp'+(S.leadErr?' err':'')+'" id="ld" value="'+esc(S.lead)+'" inputmode="numeric" style="width:120px">'+(S.leadErr?'<div class="ferr"><span class="dot r"></span>Enter a whole number from 1 to 30.</div>':'<div class="hint">Default 7. Covers packing and courier time.</div>')+'</div></div>':'')+
+        (S.pay.auto?'<div class="chk"><div class="cr"><span class="dot '+(S.rzp?'g':'r')+'"></span><span class="k">Razorpay for AutoPay</span><span>'+(S.rzp?'Connected, receiving events':'Not connected. AutoPay checkouts can’t create mandates yet.')+'</span><span>'+(S.rzp?'':'<button type="button" class="lnk" id="rzpGo">Connect Razorpay</button>')+'</span></div></div>':'')+
         '<div class="acts"><button type="button" class="btn pri" id="saveOps">Save</button><a class="btn pla" href="Settings_Polaris_v2.html">More in Settings</a></div>';
     } else if(n===5){
       var blocked=!S.done[1]||!S.done[2];
       h='<p>Open a product in a live plan to see the widget, then place a test order. We spot your first subscription order and tick this off.</p>'+
         (blocked?'<div class="nudge attn"><span class="dot a"></span><span>Finish <b>'+(!S.done[1]?'step 1':'step 2')+'</b> first. Nothing shows on your store until a plan is live and the widget is on your theme.</span></div>':'')+
-        '<div class="chk"><div class="cr"><span class="dot '+(S.done[5]?'g':'n')+'"></span><span class="k">First subscription order</span><span>'+(S.done[5]?'#1001, Coffee Monthly, prepaid':'Waiting')+'</span><span></span></div></div>'+
+        '<div class="chk"><div class="cr"><span class="dot '+(S.done[5]?'g':'n')+'"></span><span class="k">First subscription order</span><span>'+(S.done[5]?'#1001, Coffee Monthly':'Waiting')+'</span><span></span></div></div>'+
         '<div class="acts"><button type="button" class="btn pri" data-ext="store"'+(blocked?' disabled':'')+'>Open a product page</button><button type="button" class="btn" data-check="5"'+(blocked?' disabled':'')+'>Check again</button></div>';
+    } else if(n===6){
+      var st={none:['n','Not booked'],booked:['a','Booked for 5 Dec, 11:00 AM. Send your '+esc(S.migrateFrom)+' export before then.'],done:['g','214 active subscribers imported, next dates kept']}[S.imp];
+      h='<p>Our team moves your active subscribers from '+esc(S.migrateFrom)+' with their next delivery dates, so nobody is charged twice or skipped.</p>'+
+        (!S.done[1]?'<div class="nudge attn"><span class="dot a"></span><span>Recreate your '+esc(S.migrateFrom)+' plans in step 1 first. Imported subscribers need a live plan to land on.</span></div>':'')+
+        '<div class="chk"><div class="cr"><span class="dot '+st[0]+'"></span><span class="k">Import</span><span>'+st[1]+'</span><span></span></div></div>'+
+        '<div class="acts">'+(S.imp==='none'?'<button type="button" class="btn pri" id="impBook">Book import</button>':S.imp==='booked'?'<button type="button" class="btn" id="impDone">Simulate: import finished</button>':'')+'<button type="button" class="btn pla">How the import works</button></div>';
     }
     return h;
   }
 
   function guideCard(){
-    var c=doneCount(), pct=Math.round(c/5*100);
-    if(c===5) return '<div class="card"><div class="live"><span class="bigdot"><i></i></span><div style="flex:1"><h2>'+esc(SHOP)+' is live on StackBack</h2><p class="help" style="font-size:13px">All 5 steps done. The guide moves to Settings &gt; Setup if you need it again.</p></div><button type="button" class="btn pri" id="toLive">Go to dashboard</button></div></div>';
-    if(S.guide==='min') return '<div class="card"><div class="sgmin"><b>Setup guide</b><span class="pbar"><i style="width:'+pct+'%"></i></span><span class="mu">'+c+' of 5 done</span><span style="flex:1"></span><button type="button" class="btn sm" id="gShow">Show guide</button></div></div>';
-    return '<div class="card sg"><div class="sghd"><div style="flex:1"><h2>Get StackBack live</h2><p class="help">Steps tick off on their own as we see them done on your store.</p><div class="prog"><span class="pbar"><i style="width:'+pct+'%"></i></span>'+c+' of 5 done</div></div>'+
+    var L=steps(), tot=L.length, c=doneCount(), pct=Math.round(c/tot*100);
+    if(c===tot) return '<div class="card"><div class="live"><span class="bigdot"><i></i></span><div style="flex:1"><h2>'+esc(SHOP)+' is live on StackBack</h2><p class="help" style="font-size:13px">All '+tot+' steps done. The guide moves to Settings &gt; Setup if you need it again.</p></div><button type="button" class="btn pri" id="toLive">Go to dashboard</button></div></div>';
+    if(S.guide==='min') return '<div class="card"><div class="sgmin"><b>Setup guide</b><span class="pbar"><i style="width:'+pct+'%"></i></span><span class="mu">'+c+' of '+tot+' done</span><span style="flex:1"></span><button type="button" class="btn sm" id="gShow">Show guide</button></div></div>';
+    return '<div class="card sg"><div class="sghd"><div style="flex:1"><h2>Get StackBack live</h2><p class="help">Steps tick off on their own as we see them done on your store.</p><div class="prog"><span class="pbar"><i style="width:'+pct+'%"></i></span>'+c+' of '+tot+' done</div></div>'+
       '<div class="menuwrap"><button type="button" class="btn sm" id="gMenu" aria-label="Guide options">&ctdot;</button>'+(S.menu?'<div class="menu"><button type="button" id="gHide">Hide setup guide</button></div>':'')+'</div></div>'+
-      '<div class="sgl">'+STEPS.map(function(st){
+      '<div class="sgl">'+L.map(function(st){
         var open=S.open===st.n, d=S.done[st.n];
+        var manual=!(d||st.n===1||st.n===4||st.n===5||st.n===6);
         return '<div class="sgs'+(open?' open':'')+(d?' done':'')+'"><div class="sh" data-open="'+st.n+'"><span class="num">'+st.n+'</span><span class="st">'+st.t+'</span>'+(d?'<span class="badge ok">Done</span>':'<span class="tm">'+st.tm+'</span>')+'</div>'+
-          (open?'<div class="sgb"><div class="txt">'+stepBody(st.n)+(d||st.n===1||st.n===4||st.n===5?'':'<div style="margin-top:10px"><button type="button" class="btn pla" data-mark="'+st.n+'">Mark as done</button><span class="fa" style="font-size:12px">Only if our check can’t see it.</span></div>')+'</div><div class="ill">'+ILL[st.n]+'</div></div>':'')+
+          (open?'<div class="sgb"><div class="txt">'+stepBody(st.n)+(manual?'<div style="margin-top:10px"><button type="button" class="btn pla" data-mark="'+st.n+'">Mark as done</button><span class="fa" style="font-size:12px">Only if our check can’t see it.</span></div>':'')+'</div><div class="ill">'+ILL[st.n]+'</div></div>':'')+
         '</div>';
       }).join('')+'</div>'+
-      '<details class="more"'+(S.sell==='migrate'?' open':'')+'><summary><span class="chev">&#8250;</span>Do more with StackBack <span class="fa" style="font-weight:500">Optional</span></summary>'+
-        (S.sell==='migrate'?'<div class="mrow"><div class="t"><b>Import subscribers from '+esc(S.migrateFrom)+'</b>Our team moves your active subscribers and their next dates.</div><button type="button" class="btn sm">Book import</button></div>':'')+
+      '<details class="more"><summary><span class="chev">&#8250;</span>Do more with StackBack <span class="fa" style="font-weight:500">Optional</span></summary>'+
+        (S.sell!=='migrate'?'<div class="mrow"><div class="t"><b>Import subscribers from another app</b>Our team moves active subscribers and their next dates.</div><button type="button" class="btn sm">Book import</button></div>':'')+
         '<div class="mrow"><div class="t"><b>WhatsApp updates</b>Order, payment and delivery messages on WhatsApp.</div><a class="btn sm" href="Settings_Polaris_v2.html">Set up</a></div>'+
-        '<div class="mrow"><div class="t"><b>Landing page</b>A page that sells one plan, for ads and links.</div><a class="btn sm" href="../StackBack_WIP_Prototype.html">Create</a></div>'+
         '<div class="mrow"><div class="t"><b>Checkout and thank-you blocks</b>Show subscription details at checkout and after.</div><button type="button" class="btn sm" data-ext="checkout">Add blocks</button></div>'+
       '</details></div>';
   }
 
   function windowBanner(){
     if(S.pilot) return '';
-    var t=TIERS.filter(function(x){return x.k===S.tier;})[0];
-    return '<div class="bnr info"><span class="dot b" style="margin-top:6px"></span><div class="bt"><b>Free setup window: 1 day 18 hours left.</b> '+t.n+' billing ($'+t.p+'/month) starts 6 Dec 2026, 10:12 AM.</div><button type="button" class="btn sm" id="chPlan">Change plan</button></div>';
+    var t=tier();
+    return '<div class="bnr info"><span class="dot b" style="margin-top:6px"></span><div class="bt"><b>Free setup window: 1 day 18 hours left.</b> '+t.n+' billing ($'+t.p+'/month'+(t.k==='IGNITION'?' for 3 months':'')+') starts 6 Dec 2026, 10:12 AM.</div><button type="button" class="btn sm" id="chPlan">Change plan</button></div>';
   }
 
   function renderSetup(){
-    $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1></div>'+windowBanner()+guideCard()+
-      '<div class="kgrid">'+
-        emptyK('Deliveries','Orders to place today and next 7 days')+emptyK('Growth','Active subscriptions and revenue due')+emptyK('Retention','Churn and repeat after delivery 1')+
-      '</div>'+
-      '<div class="card"><div class="cardpad" style="display:flex;gap:12px;align-items:center"><span class="dot n"></span><span class="mu" style="flex:1">Needs attention shows failed orders, payments, cancellations and setup problems once you’re selling.</span></div></div>'+
-    '</div>';
+    $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1></div>'+windowBanner()+guideCard()+'</div>';
     bindSetup();
   }
-  function emptyK(t,l){ return '<div class="kcard"><div class="kt">'+t+'</div><div class="kmain"><span class="v fa">0</span></div><div class="kl">'+l+'</div><div class="kfoot empt">Starts with your first subscriber.</div></div>'; }
 
   function bindSetup(){
     document.querySelectorAll('[data-open]').forEach(function(e){ e.onclick=function(){ var n=+e.dataset.open; S.open=S.open===n?0:n; renderSetup(); }; });
-    document.querySelectorAll('[data-mark]').forEach(function(e){ e.onclick=function(){ var n=+e.dataset.mark; S.done[n]=true; if(n===1) S.drafts=0; nextOpen(n); renderSetup(); toast('Step '+n+' done'); }; });
-    document.querySelectorAll('[data-check]').forEach(function(e){ e.onclick=function(){ var n=+e.dataset.check; S.done[n]=true; nextOpen(n); renderSetup(); toast(n===5?'First subscription order found':'Found it. Step '+n+' done'); }; });
+    document.querySelectorAll('[data-mark]').forEach(function(e){ e.onclick=function(){ var n=+e.dataset.mark; S.done[n]=true; if(n===1) S.drafts=0; nextOpen(); renderSetup(); toast('Step '+n+' done'); }; });
+    document.querySelectorAll('[data-check]').forEach(function(e){ e.onclick=function(){ var n=+e.dataset.check; S.done[n]=true; nextOpen(); renderSetup(); toast(n===5?'First subscription order found':'Found it. Step '+n+' done'); }; });
     document.querySelectorAll('[data-ext]').forEach(function(e){ e.onclick=function(){ toast({theme:'Opens the theme editor on the product template, StackBack block ready to add',menu:'Opens Shopify Navigation, Main menu',store:'Opens a product in a live plan on '+DOMAIN,checkout:'Opens the checkout editor'}[e.dataset.ext]); }; });
     document.querySelectorAll('[data-copy]').forEach(function(e){ e.onclick=function(){ toast('Portal link copied'); }; });
     if($('gMenu')) $('gMenu').onclick=function(ev){ ev.stopPropagation(); S.menu=!S.menu; renderSetup(); };
@@ -538,90 +634,117 @@
     if($('gShow')) $('gShow').onclick=function(){ S.guide='full'; renderSetup(); };
     if($('toLive')) $('toLive').onclick=function(){ S.view='live'; render(); };
     if($('chPlan')) $('chPlan').onclick=function(){ toast('Opens Billing'); };
-    if($('om')) $('om').onchange=function(e){ S.orderMode=e.target.value; renderSetup(); };
-    if($('bt')) $('bt').onchange=function(e){ S.batchTime=e.target.value; };
+    if($('rzpGo')) $('rzpGo').onclick=function(){ S.rzp=true; renderSetup(); toast('Razorpay connected (opens AutoPay settings in the app)'); };
+    if($('impBook')) $('impBook').onclick=function(){ S.imp='booked'; renderSetup(); };
+    if($('impDone')) $('impDone').onclick=function(){ S.imp='done'; S.done[6]=true; nextOpen(); renderSetup(); toast('Import finished. Step 6 done'); };
     if($('ld')) $('ld').oninput=function(e){ S.lead=e.target.value; };
     if($('saveOps')) $('saveOps').onclick=function(){
-      var v=String(S.lead).trim(), ok=/^\d+$/.test(v)&&+v>=1&&+v<=30;
-      S.leadErr=!ok; if(ok){ S.done[4]=true; nextOpen(4); toast('Saved. Step 4 done'); }
+      var ok=true;
+      if(S.pay.pre){ var v=String(S.lead).trim(); ok=/^\d+$/.test(v)&&+v>=1&&+v<=30; S.leadErr=!ok; }
+      if(ok&&S.pay.auto&&!S.rzp){ renderSetup(); toast('Saved. Connect Razorpay to finish this step'); return; }
+      if(ok){ S.done[4]=true; nextOpen(); toast('Saved. Step 4 done'); }
       renderSetup();
     };
   }
-  function nextOpen(n){ for(var i=1;i<=5;i++){ if(!S.done[i]){ S.open=i; return; } } S.open=0; }
+  function nextOpen(){ var L=steps(); for(var i=0;i<L.length;i++){ if(!S.done[L[i].n]){ S.open=L[i].n; return; } } S.open=0; }
 
   /* ---------------- live dashboard ---------------- */
-  // severity: r critical, a warning, b info. Sorted r > a > b within each group.
-  var ATT=[
-    {g:'Orders and payments',s:'r',t:'3 orders failed to reach Shopify',d:'Oldest is 2 days late. Customers are waiting.',a:'Go to Orders',h:'Orders_Polaris_v5.html'},
-    {g:'Orders and payments',s:'r',t:'2 AutoPay debits failed today',d:'Retries run tomorrow at 10 AM. Customers have been told.',a:'View debits',h:'#'},
-    {g:'Orders and payments',s:'a',t:'5 subscriptions pause in 24 hours',d:'Last payment reminder sent, still unpaid.',a:'Payment Reminders',h:'PaymentReminders_Polaris_v6.html'},
-    {g:'Cancellation queue',s:'a',t:'4 cancellation requests waiting',d:'Oldest 2 days. 1 asks for a refund.',a:'Review',h:'Subscriptions_Polaris_v1.html'},
-    {g:'Setup problems',s:'r',t:'Widget missing on 2 products in a live plan',d:'Cold Brew Cans, Filter Coffee 500g. Customers can’t subscribe to them.',a:'Go to Widget',h:'Widgets_Polaris_v1.html'},
-    {g:'Setup problems',s:'a',t:'3 products are in two live plans',d:'Shoppers see both plans’ options merged on one widget.',a:'Go to Plans',h:'../PurchaseOptions_Listing_v13.html'},
-    {g:'Setup problems',s:'a',t:'Automatic discount BULK10 stacks with Coffee Monthly',d:'Subscribers get both discounts at checkout.',a:'View plan',h:'PlanSetup_Polaris_v3.html'},
-    {g:'Plan hygiene',s:'a',t:'Flash sale “Diwali Drop” ended 2 days ago and is still live',d:'It still shows its sale price on the widget.',a:'Move to draft',h:'#'},
-    {g:'Plan hygiene',s:'b',t:'2 draft plans not published',d:'Created by Plan Maker on 28 Nov.',a:'Review drafts',h:'../PurchaseOptions_Listing_v13.html'},
-    {g:'Plan hygiene',s:'b',t:'Coffee Annual prepaid 12 costs ₹16,800',d:'Above the ₹15,000 UPI AutoPay limit, so UPI buyers are asked for a card or eNACH.',a:'View plan',h:'PlanSetup_Polaris_v3.html'}
-  ];
+  // severity: r critical, a warning, b info. Sorted r > a > b.
+  function attItems(){
+    var A=[];
+    if(S.pay.auto&&!S.rzp) A.push({g:'Setup problems',s:'r',t:'Razorpay isn’t connected',d:'You sell AutoPay, but customers can’t set up a mandate until Razorpay is connected.',a:'Connect Razorpay',h:'#'});
+    if(S.pay.auto&&S.rzp) A.push({g:'Setup problems',s:'r',t:'Razorpay isn’t set up right',d:'No webhook events since 2 Dec, so AutoPay debits aren’t being confirmed.',a:'Fix in AutoPay',h:'#'});
+    A.push({g:'Orders and payments',s:'r',t:'3 orders failed to reach Shopify',d:'Oldest is 2 days late. Customers are waiting.',a:'Go to Orders',h:'Orders_Polaris_v5.html'});
+    if(S.pay.auto) A.push({g:'Orders and payments',s:'r',t:'2 AutoPay debits failed today',d:'Retries run tomorrow at 10 AM. Customers have been told.',a:'View debits',h:'#'});
+    if(S.pay.auto||S.pay.payg) A.push({g:'Orders and payments',s:'a',t:'5 subscriptions pause in 24 hours',d:'Last payment reminder sent, still unpaid.',a:'Payment Reminders',h:'PaymentReminders_Polaris_v6.html'});
+    A.push({g:'Cancellation queue',s:'a',t:'4 cancellation requests waiting',d:'Oldest 2 days. 1 asks for a refund.',a:'Review',h:'Subscriptions_Polaris_v1.html'});
+    A.push({g:'Setup problems',s:'r',t:'Widget missing on 2 products in a live plan',d:'Cold Brew Cans, Filter Coffee 500g. Customers can’t subscribe to them.',a:'Go to Widget',h:'Widgets_Polaris_v1.html'});
+    A.push({g:'Setup problems',s:'a',t:'3 products are in two live plans',d:'Shoppers see both plans’ options merged on one widget.',a:'Go to Plans',h:'../PurchaseOptions_Listing_v13.html'});
+    A.push({g:'Setup problems',s:'a',t:'Automatic discount BULK10 stacks with Coffee Monthly',d:'Subscribers get both discounts at checkout.',a:'View plan',h:'PlanSetup_Polaris_v3.html'});
+    A.push({g:'Plan hygiene',s:'a',t:'Flash sale “Diwali Drop” ended 2 days ago and is still live',d:'It still shows its sale price on the widget.',a:'Move to draft',h:'#'});
+    A.push({g:'Plan hygiene',s:'b',t:'2 draft plans not published',d:'Created by Plan Maker on 28 Nov.',a:'Review drafts',h:'../PurchaseOptions_Listing_v13.html'});
+    if(S.pay.auto) A.push({g:'Plan hygiene',s:'b',t:'Coffee Annual AutoPay debit is ₹16,800',d:'Above the ₹15,000 UPI AutoPay limit, so UPI buyers are asked for a card or eNACH.',a:'View plan',h:'PlanSetup_Polaris_v3.html'});
+    A.push({g:'Grow sales',s:'b',t:'Coffee Monthly and 2 bundles have no landing page',d:'A landing page sells one plan from ads, WhatsApp and links.',a:'Create landing page',h:'#'});
+    return A;
+  }
   var SEVW={r:0,a:1,b:2};
-  var GROUPS=['Orders and payments','Cancellation queue','Setup problems','Plan hygiene'];
+  var GROUPS=['Orders and payments','Cancellation queue','Setup problems','Plan hygiene','Grow sales'];
 
   function attention(){
     if(S.attn==='clear') return '<div class="card att"><div class="clear"><span class="dot g"></span><div style="flex:1"><b>Nothing needs you right now.</b><div class="help">Orders, payments, cancellations and setup all checked 4 min ago.</div></div></div></div>';
-    var all=ATT.slice().sort(function(x,y){ return SEVW[x.s]-SEVW[y.s]; });
-    var show=S.attnAll?ATT:all.slice(0,5);
-    var crit=ATT.filter(function(x){return x.s==='r';}).length;
-    var body='';
+    var ATT=attItems(), all=ATT.slice().sort(function(x,y){ return SEVW[x.s]-SEVW[y.s]; });
+    var crit=ATT.filter(function(x){return x.s==='r';}).length, body;
     if(S.attnAll){
       body=GROUPS.map(function(g){
         var rows=ATT.filter(function(x){return x.g===g;}).sort(function(x,y){ return SEVW[x.s]-SEVW[y.s]; });
-        return '<div class="agh">'+g+'</div>'+rows.map(attRow).join('');
+        return rows.length?'<div class="agh">'+g+'</div>'+rows.map(attRow).join(''):'';
       }).join('');
-    } else {
-      body=show.map(attRow).join('');
-    }
+    } else body=all.slice(0,5).map(attRow).join('');
     return '<div class="card att"><div class="chd"><h2>Needs attention</h2><span class="badge crit">'+crit+' urgent</span><span class="badge">'+ATT.length+' in all</span><span class="sp"></span><span class="fa" style="font-size:12px">Checked 4 min ago</span></div>'+
       '<div class="ag">'+body+'</div>'+
       '<div class="attfoot"><button type="button" class="lnk" id="attAll">'+(S.attnAll?'Show top 5':'Show all '+ATT.length+', by area')+'</button></div></div>';
   }
-  function attRow(x){
-    return '<div class="ar"><span class="dot '+x.s+'"></span><div class="t">'+esc(x.t)+'<small>'+esc(x.d)+'</small></div><a class="btn sm" href="'+x.h+'">'+x.a+'</a></div>';
-  }
+  function attRow(x){ return '<div class="ar"><span class="dot '+x.s+'"></span><div class="t">'+esc(x.t)+'<small>'+esc(x.d)+'</small></div><a class="btn sm" href="'+x.h+'">'+x.a+'</a></div>'; }
 
+  // Metrics: the July-locked dashboard (active subscribers, total subscriptions, upcoming deliveries 7d,
+  // cash collected by movement and billing model, payment health, expected revenue) plus churn.
   var RANGE={
-    7:{active:412,activeD:'+9',newS:17,newD:'+3 vs prior 7 days',rev:386400,churn:'1.2%',canc:3,paused:2,ret1:'77%'},
-    30:{active:412,activeD:'+38',newS:64,newD:'+12 vs prior 30 days',rev:386400,churn:'4.1%',canc:11,paused:6,ret1:'77%'},
-    90:{active:412,activeD:'+121',newS:172,newD:'+40 vs prior 90 days',rev:386400,churn:'11.6%',canc:31,paused:18,ret1:'75%'}
+    7:{cash:148200,cashD:'+6%',pre:[82600,47100,18500],mv:[52400,91300,4500],churn:'1.2%',canc:3,paused:2,newS:17},
+    30:{cash:612800,cashD:'+14%',pre:[342000,196400,74400],mv:[238600,352100,22100],churn:'4.1%',canc:11,paused:6,newS:64},
+    90:{cash:1704600,cashD:'+31%',pre:[958300,534100,212200],mv:[640900,1002400,61300],churn:'11.6%',canc:31,paused:18,newS:172}
   };
-  function spark(pts,color){
-    var w=240,h=34,mx=Math.max.apply(null,pts),mn=Math.min.apply(null,pts);
-    var d=pts.map(function(p,i){ var x=i*(w/(pts.length-1)), y=h-3-((p-mn)/((mx-mn)||1))*(h-6); return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }).join(' ');
-    return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+  function spark(pts){
+    var w=240,hh=30,mx=Math.max.apply(null,pts),mn=Math.min.apply(null,pts);
+    var d=pts.map(function(p,i){ var x=i*(w/(pts.length-1)), y=hh-3-((p-mn)/((mx-mn)||1))*(hh-6); return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }).join(' ');
+    return '<svg class="spark" viewBox="0 0 '+w+' '+hh+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="#303030" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
   }
   function kpis(){
     var R=RANGE[S.range];
-    return '<div class="kgrid">'+
-      '<div class="kcard"><div class="kt">Deliveries<span class="sp"></span><span class="tip" data-t="Subscription and bundle orders StackBack creates in Shopify. Today counts orders due today in Asia/Kolkata.">i</span></div>'+
-        '<div class="kmain"><span class="v">14</span><span class="kl">to place today</span></div>'+
-        '<div class="krows"><div class="kr"><span class="l">Next 7 days</span><span class="n">96</span></div><div class="kr"><span class="dot r"></span><span class="l">Failed to reach Shopify</span><span class="n">3</span></div></div>'+
+    var cashByModel=prepaidOnly()?R.pre[0]:R.cash;
+    return '<div class="kgrid four">'+
+      '<div class="kcard"><div class="kt">Active subscriptions<span class="sp"></span><span class="tip" data-t="Subscriptions not cancelled or paused, as of today.">i</span></div>'+
+        '<div class="kmain"><span class="v">412</span><span class="d up">+'+R.newS+' new</span></div>'+spark([371,374,378,377,383,388,392,391,398,402,405,412])+
+        '<div class="kl">489 in total, 31 paused</div></div>'+
+      '<div class="kcard"><div class="kt">Upcoming deliveries<span class="sp"></span><span class="tip" data-t="Orders StackBack will create in Shopify in the next 7 days. Today counts orders due today in Asia/Kolkata.">i</span></div>'+
+        '<div class="kmain"><span class="v">96</span><span class="kl">next 7 days</span></div>'+
+        '<div class="krows"><div class="kr"><span class="l">Today</span><span class="n">14</span></div><div class="kr"><span class="dot r"></span><span class="l">Failed to reach Shopify</span><span class="n">3</span></div></div>'+
         '<div class="kfoot"><a class="lnk" href="Orders_Polaris_v5.html">View orders</a></div></div>'+
-      '<div class="kcard"><div class="kt">Growth<span class="sp"></span><span class="tip" data-t="Active: subscriptions not cancelled or paused. Revenue due: what active subscriptions will charge or deliver in the next 30 days, prepaid balances included.">i</span></div>'+
-        '<div class="kmain"><span class="v">'+R.active+'</span><span class="d up">'+R.activeD+'</span><span class="kl">active</span></div>'+
-        spark([371,374,378,377,383,388,392,391,398,402,405,412],'#303030')+
-        '<div class="krows"><div class="kr"><span class="l">New, last '+S.range+' days</span><span class="n">'+R.newS+'</span></div><div class="kr"><span class="l">Revenue due, next 30 days</span><span class="n">'+inr(R.rev)+'</span></div></div>'+
-        '<div class="kfoot"><span class="fa" style="font-size:12px">'+R.newD+'</span></div></div>'+
-      '<div class="kcard"><div class="kt">Retention<span class="sp"></span><span class="tip" data-t="Churn: cancelled plus paused for non-payment, as a share of subscriptions active at the start of the period. Paused by the customer is not churn.">i</span></div>'+
-        '<div class="kmain"><span class="v">'+R.churn+'</span><span class="kl">churn, last '+S.range+' days</span></div>'+
-        '<div class="krows"><div class="kr"><span class="l">Cancelled</span><span class="n">'+R.canc+'</span></div><div class="kr"><span class="l">Paused for non-payment</span><span class="n">'+R.paused+'</span></div><div class="kr"><span class="l">Stayed after delivery 1</span><span class="n">'+R.ret1+'</span></div></div>'+
-        '<div class="kfoot"><a class="lnk" href="#">Open Analytics</a></div></div>'+
+      '<div class="kcard"><div class="kt">Cash collected<span class="sp"></span><span class="tip" data-t="Money customers paid for subscriptions and bundles in the period: prepaid checkouts, AutoPay debits and pay-as-you-go payments. Refunds taken off.">i</span></div>'+
+        '<div class="kmain"><span class="v">'+inr(cashByModel)+'</span><span class="d up">'+R.cashD+'</span></div><div class="kl">last '+S.range+' days</div></div>'+
+      '<div class="kcard"><div class="kt">Churn<span class="sp"></span><span class="tip" data-t="Cancelled plus paused for non-payment, as a share of subscriptions active at the start of the period. Paused by the customer is not churn.">i</span></div>'+
+        '<div class="kmain"><span class="v">'+R.churn+'</span><span class="kl">last '+S.range+' days</span></div>'+
+        '<div class="krows"><div class="kr"><span class="l">Cancelled</span><span class="n">'+R.canc+'</span></div><div class="kr"><span class="l">Paused for non-payment</span><span class="n">'+R.paused+'</span></div><div class="kr"><span class="l">Stayed after delivery 1</span><span class="n">77%</span></div></div></div>'+
     '</div>';
   }
-  function week(){
-    var D=[['Fri','4 Dec',14],['Sat','5',11],['Sun','6',19],['Mon','7',8],['Tue','8',16],['Wed','9',12],['Thu','10',16]];
-    var mx=19;
-    return '<div class="card"><div class="chd"><h2>Orders to place, next 7 days</h2><span class="sp"></span><a class="lnk" href="Orders_Polaris_v5.html">Orders</a></div>'+
-      '<div class="bars">'+D.map(function(d,i){ return '<div class="b'+(i===0?' today':'')+'"><em>'+d[2]+'</em><i style="height:'+Math.round(d[2]/mx*84)+'px"></i></div>'; }).join('')+'</div>'+
-      '<div class="bdays">'+D.map(function(d,i){ return '<span>'+(i===0?'<b style="color:var(--p-ink)">Today</b>':d[0]+' '+d[1])+'</span>'; }).join('')+'</div></div>';
+  function segbar(title,segs){
+    var tot=segs.reduce(function(a,s){return a+s[1];},0);
+    return '<div class="sbw"><div class="sbt">'+title+'</div><div class="sb">'+segs.map(function(s){ return '<i style="width:'+(s[1]/tot*100).toFixed(1)+'%;background:'+s[2]+'"></i>'; }).join('')+'</div>'+
+      '<div class="sbl">'+segs.map(function(s){ return '<span><i style="background:'+s[2]+'"></i>'+s[0]+'<b>'+inr(s[1])+'</b><em>'+Math.round(s[1]/tot*100)+'%</em></span>'; }).join('')+'</div></div>';
+  }
+  function cashCard(){
+    var R=RANGE[S.range], model=[];
+    if(S.pay.pre) model.push(['Prepaid',R.pre[0],'#0f766e']);
+    if(S.pay.auto) model.push(['AutoPay',R.pre[1],'#5b2a91']);
+    if(S.pay.payg) model.push(['Pay as you go',R.pre[2],'#2563eb']);
+    return '<div class="card"><div class="chd"><h2>Cash collected</h2><span class="sp"></span><span class="fa" style="font-size:12px">Last '+S.range+' days</span></div><div class="cardpad" style="padding-top:6px">'+
+      (model.length>1?segbar('By way of paying',model):'')+
+      segbar('By customer',[['New',R.mv[0],'#16a34a'],['Repeat',R.mv[1],'#303030'],['Came back',R.mv[2],'#a16207']])+
+    '</div></div>';
+  }
+  function payHealth(){
+    if(!S.pay.auto&&!S.pay.payg) return '';
+    var rows='';
+    if(S.pay.auto) rows+='<div class="hr"><span class="hn">AutoPay debits</span><span class="hb"><i style="width:94%;background:#29845a"></i><i style="width:3%;background:#e51c00"></i><i style="width:3%;background:#c9c9c9"></i></span><span class="hv">94% paid</span><span class="hs">172 of 183, 6 failed, 5 retrying</span></div>';
+    if(S.pay.payg) rows+='<div class="hr"><span class="hn">Pay as you go</span><span class="hb"><i style="width:84%;background:#29845a"></i><i style="width:6%;background:#e51c00"></i><i style="width:10%;background:#c9c9c9"></i></span><span class="hv">84% paid on time</span><span class="hs">87 of 103, 6 past due, 10 not yet due</span></div>';
+    return '<div class="card"><div class="chd"><h2>Payment health</h2><span class="sp"></span><a class="lnk" href="PaymentReminders_Polaris_v6.html">Payment Reminders</a></div><div class="cardpad" style="padding-top:4px">'+rows+'</div></div>';
+  }
+  function expected(){
+    if(!S.pay.auto&&!S.pay.payg) return '';
+    var a=S.pay.auto?208000:0, p=S.pay.payg?81600:0;
+    return '<div class="card"><div class="chd"><h2>Expected revenue, next 30 days</h2><span class="sp"></span><span class="tip" data-t="AutoPay debits and pay-as-you-go payments falling due in the next 30 days on active subscriptions. Prepaid deliveries are already paid, so they are not counted.">i</span></div><div class="cardpad" style="padding-top:4px">'+
+      '<div class="kmain" style="margin-top:0"><span class="v">'+inr(a+p)+'</span></div>'+
+      '<div class="krows">'+(a?'<div class="kr"><span class="l">AutoPay debits due</span><span class="n">'+inr(a)+'</span></div>':'')+(p?'<div class="kr"><span class="l">Pay-as-you-go payments due</span><span class="n">'+inr(p)+'</span></div>':'')+'<div class="kr"><span class="dot a"></span><span class="l">At risk: on subscriptions with a failed payment</span><span class="n">'+inr(14200)+'</span></div></div>'+
+    '</div></div>';
   }
   function topPlans(){
     var P=[['Coffee Monthly','Subscription',188,27,'3.6%'],['Filter Coffee, prepaid 6','Subscription',104,14,'2.1%'],['Cold Brew Box','Bundle',61,11,'6.8%'],['Starter Kit, build your own','Bundle',59,12,'5.1%']];
@@ -633,50 +756,48 @@
   function side(){
     return '<div class="card"><div class="cardpad"><div class="pmk"><span class="ic"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#303030" stroke-width="1.6"><path d="M4 15V10m4 5V6m4 9v-5m4 5V4"/></svg></span><div><b style="font-size:13.5px">Plan Maker</b><p class="help">3 products picked up repeat buyers since your last run on 28 Nov.</p></div></div>'+
         '<div style="margin-top:12px;display:flex;gap:8px"><a class="btn pri sm" href="PlanMaker_Polaris_v1.html">Find new plans</a></div></div></div>'+
-      '<div class="card"><div class="chd"><h2>Store setup</h2><span class="sp"></span><span class="badge ok">Live</span></div><div class="cardpad" style="padding-top:8px">'+
-        '<div class="srow"><span class="dot g"></span><span class="t">Widget on Dawn (live theme)</span></div>'+
-        '<div class="srow"><span class="dot r"></span><span class="t">2 products in live plans have no widget</span></div>'+
-        '<div class="srow"><span class="dot g"></span><span class="t">Portal link in Main menu</span></div>'+
-        '<div class="srow"><span class="dot g"></span><span class="t">Add to cart setup active</span></div>'+
-        '<div style="margin-top:8px;display:flex;gap:10px"><button type="button" class="lnk" id="recheck">Check again</button><button type="button" class="lnk" id="reopen">Reopen setup guide</button></div>'+
-      '</div></div>'+
-      '<div class="card"><div class="chd"><h2>Recent activity</h2></div><div class="cardpad" style="padding-top:6px">'+
-        [['g','New subscription PC-1042, Coffee Monthly, AutoPay','12 min ago'],['a','Cancellation request PC-0981, asks for a refund','48 min ago'],['r','AutoPay debit failed PC-1007, insufficient funds','2 h ago'],['g','New subscription PC-1041, Cold Brew Box, prepaid 3','3 h ago'],['n','Flash sale Diwali Drop ended','2 days ago']]
+      '<div class="card"><div class="chd"><h2>Activity</h2><span class="sp"></span><button type="button" class="lnk" id="actAll">View all</button></div><div class="cardpad" style="padding-top:6px">'+
+        [['g','New subscription PC-1042, Coffee Monthly, AutoPay','12 min ago'],['a','Cancellation request PC-0981, asks for a refund','48 min ago'],['r','AutoPay debit failed PC-1007, insufficient funds','2 h ago'],['g','New subscription PC-1041, Cold Brew Box, prepaid 3','3 h ago'],['n','Plan Coffee Annual edited by Priya','Yesterday'],['n','Flash sale Diwali Drop ended','2 days ago']]
         .map(function(a){ return '<div class="act"><span class="dot '+a[0]+'"></span><div class="t">'+a[1]+'<small>'+a[2]+'</small></div></div>'; }).join('')+
       '</div></div>';
   }
   function renderLive(){
     $('root').innerHTML='<div class="pg"><div class="phead"><h1>Home</h1><span class="sp"></span>'+
-        '<span class="rng" id="rng">'+[7,30,90].map(function(r){ return '<button type="button" data-r="'+r+'"'+(S.range===r?' class="on"':'')+'>'+r+' days</button>'; }).join('')+'</span>'+
-        '<div class="menuwrap"><button type="button" class="btn pri" id="cMenu">Create</button>'+(S.cmenu?'<div class="menu"><a href="PlanMaker_Polaris_v1.html" style="text-decoration:none"><button type="button">Plans from my orders</button></a><a href="PlanSetup_Polaris_v3.html" style="text-decoration:none"><button type="button">Subscription plan</button></a><a href="BundleSetup_Polaris_v2.html" style="text-decoration:none"><button type="button">Bundle</button></a></div>':'')+'</div>'+
+        '<span class="rng">'+[7,30,90].map(function(r){ return '<button type="button" data-r="'+r+'"'+(S.range===r?' class="on"':'')+'>'+r+' days</button>'; }).join('')+'</span>'+
+        '<div class="menuwrap"><button type="button" class="btn pri" id="cMenu">Create plans</button>'+(S.cmenu?'<div class="menu"><a href="PlanMaker_Polaris_v1.html" style="text-decoration:none"><button type="button">From my orders (Plan Maker)</button></a><a href="PlanSetup_Polaris_v3.html" style="text-decoration:none"><button type="button">Subscription plan</button></a><a href="BundleSetup_Polaris_v2.html" style="text-decoration:none"><button type="button">Bundle</button></a></div>':'')+'</div>'+
       '</div>'+
       attention()+kpis()+
-      '<div class="pcols"><div class="maincol">'+week()+topPlans()+'</div><div class="sidecol">'+side()+'</div></div>'+
+      '<div class="pcols"><div class="maincol">'+cashCard()+
+        ((S.pay.auto||S.pay.payg)?'<div class="two">'+payHealth()+expected()+'</div>':'')+
+        topPlans()+'</div><div class="sidecol">'+side()+'</div></div>'+
     '</div>';
     document.querySelectorAll('[data-r]').forEach(function(b){ b.onclick=function(){ S.range=+b.dataset.r; renderLive(); }; });
     if($('attAll')) $('attAll').onclick=function(){ S.attnAll=!S.attnAll; renderLive(); };
     $('cMenu').onclick=function(ev){ ev.stopPropagation(); S.cmenu=!S.cmenu; renderLive(); };
-    $('recheck').onclick=function(){ toast('Checked your live theme, menu and cart setup'); };
-    $('reopen').onclick=function(){ S.view='setup'; S.guide='full'; S.open=2; render(); };
+    $('actAll').onclick=function(){ toast('Opens Admin alerts, the full activity log'); };
   }
 
   /* ---------------- prototype controls ---------------- */
   function renderDemo(){
     function b(id,label,on){ return '<button type="button" data-d="'+id+'"'+(on?' class="on"':'')+'>'+label+'</button>'; }
+    var po=prepaidOnly();
     $('demo').innerHTML='<b>Prototype</b>'+
       b('v:wizard','First run',S.view==='wizard')+b('v:setup','Setting up',S.view==='setup')+b('v:live','Live store',S.view==='live')+'<span class="sep"></span>'+
-      (S.view==='live'?b('a:issues','Issues',S.attn==='issues')+b('a:clear','All clear',S.attn==='clear')
-        :S.view==='setup'?b('t:ok','OS 2.0 theme',S.theme==='ok')+b('t:vintage','Vintage theme',S.theme==='vintage')+b('dr','Plan Maker drafts',!!S.drafts)+b('ck','Other checkout',S.checkout==='third')
+      (S.view==='live'?b('a:issues','Issues',S.attn==='issues')+b('a:clear','All clear',S.attn==='clear')+(S.pay.auto?b('rz','Razorpay connected',S.rzp):'')+b('po','Prepaid only',po)
+        :S.view==='setup'?b('t:vintage','Vintage theme',S.theme==='vintage')+b('dr','Plan Maker drafts',!!S.drafts)+b('ck','Other checkout',S.checkout==='third')+b('mg','Migrating',S.sell==='migrate')+b('po','Prepaid only',po)
         :'')+
       '<span class="sep"></span>'+b('pilot','Pilot store',S.pilot);
     document.querySelectorAll('[data-d]').forEach(function(x){ x.onclick=function(){
       var d=x.dataset.d;
-      if(d.indexOf('v:')===0){ S.view=d.slice(2); if(S.view==='wizard'){ S.wz=0; } if(S.view==='setup'&&!S.sell){ S.sell='both'; S.checkout='shopify'; } }
+      if(d.indexOf('v:')===0){ S.view=d.slice(2); if(S.view==='wizard'){ S.wz=0; } else setupDefaults(); }
       else if(d.indexOf('a:')===0) S.attn=d.slice(2);
-      else if(d.indexOf('t:')===0){ S.theme=d.slice(2); S.open=2; }
+      else if(d==='t:vintage'){ S.theme=S.theme==='vintage'?'ok':'vintage'; S.open=2; }
       else if(d==='dr'){ S.drafts=S.drafts?0:2; S.done[1]=false; S.open=1; }
       else if(d==='ck'){ S.checkout=S.checkout==='third'?'shopify':'third'; S.open=2; }
-      else if(d==='pilot'){ S.pilot=!S.pilot; if(S.view==='wizard'&&S.wz>1) S.wz=1; }
+      else if(d==='mg'){ S.sell=S.sell==='migrate'?'both':'migrate'; S.open=S.sell==='migrate'?6:1; }
+      else if(d==='rz'){ S.rzp=!S.rzp; }
+      else if(d==='po'){ S.pay=po?{pre:true,auto:true,payg:false}:{pre:true,auto:false,payg:false}; if(S.view==='setup') S.open=4; }
+      else if(d==='pilot'){ S.pilot=!S.pilot; S.wz=Math.min(S.wz,wzList().length); }
       render();
     }; });
   }
