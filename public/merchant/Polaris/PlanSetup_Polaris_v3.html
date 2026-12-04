@@ -369,6 +369,10 @@
   .ladrow .x{background:none;border:0;color:var(--p-muted);cursor:pointer;font-size:12px;padding:2px 4px}
   /* v3b: badge colour */
   .hide{display:none !important}
+  .rznote{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 12px;border:1px solid #f4b5a8;background:#fff6f4;border-radius:10px;font-size:12.5px}
+  .rznote .rd{width:8px;height:8px;border-radius:50%;background:#e51c00;flex:none}
+  .rznote span{flex:1}
+  .rznote b{color:#8e1f0b}
 </style>
 <!-- bare mode: when embedded in the WIP prototype shell, hide this file's own admin chrome
 so the shell is not drawn twice. Standalone viewing is unaffected. -->
@@ -1731,6 +1735,29 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     });
     setPlanState(/live/.test(location.hash) ? 'live' : 'new'); renderAdaptCodes();
     var pm=location.hash.match(/preset=([a-z]+)/); if(pm) setTimeout(function(){ applyPreset(pm[1], true); window.scrollTo(0,0); }, 0);
+    /* Razorpay not connected (Home passes #rzp=0): AutoPay chips locked, one note per option */
+    var RZOFF=/rzp=0/.test(location.hash);
+    function rzLock(){
+      if(!RZOFF) return;
+      document.querySelectorAll('.optcard').forEach(function(c){
+        var a=c.querySelector('.pay-auto'), p=c.querySelector('.pay-part');
+        if(!a||c.querySelector('.rznote')) return;
+        [a,p].forEach(function(x){ if(x) x.classList.add('locked'); });
+        var n=document.createElement('div'); n.className='rznote';
+        n.innerHTML='<i class="rd"></i><span><b>Connect Razorpay to turn on AutoPay.</b> Or continue with Prepaid only.</span><button type="button" class="pbtn primary" data-rzc="1">Connect Razorpay</button>';
+        a.parentNode.parentNode.insertBefore(n, a.parentNode.nextSibling);
+      });
+    }
+    rzLock(); setTimeout(rzLock, 50);
+    document.addEventListener('click', function(e){
+      if(e.target.closest && e.target.closest('[data-rzc]')){
+        RZOFF=false;
+        document.querySelectorAll('.rznote').forEach(function(n){ n.remove(); });
+        document.querySelectorAll('.pay-auto.locked,.pay-part.locked').forEach(function(x){ x.classList.remove('locked'); });
+        return;
+      }
+      setTimeout(rzLock, 0);
+    });
     setLevel(S.cols.length && !S.pv.size ? 'collection' : 'pv'); renderAdaptAvail(); renderRenewPlan();
   })();
 </script>
