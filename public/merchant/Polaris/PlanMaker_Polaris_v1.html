@@ -392,6 +392,7 @@
     return '<div class="card"><div class="chd"><h2>Create '+picked()+' drafts</h2></div>'+
       '<p class="help" style="padding:0 18px 10px;margin:0">Drafts don’t show on your store. Publish checks run on each one next, and you can publish every ready plan in one go.</p>'+
       (open?'<div style="padding:0 18px 10px"><div class="nudge attn" style="margin:0"><span class="dot a"></span><span><b>'+open+' suggestion'+(open===1?' has':'s have')+' an open note.</b> It carries into the draft and shows again before publish.<button type="button" class="lnk" id="backSug">Fix now</button></span></div></div>':'')+
+      (SP.auto&&!RZ?'<div style="padding:0 0 12px"><div class="rznote" style="margin-top:0"><span class="dot r"></span><div style="flex:1"><b>Razorpay isn’t connected, so AutoPay can’t sell yet</b><small>Continue with Prepaid only, or connect Razorpay to keep AutoPay in these plans.</small></div><button type="button" class="btn sm" id="rzPre">Continue with Prepaid only</button><button type="button" class="btn sm pri" id="rzGo">Connect Razorpay</button></div></div>':'')+
       rows+
       '<div class="sticky"><span class="sp"></span><button type="button" class="btn" id="backSug2">Back</button><button type="button" class="btn pri" id="create">Create '+picked()+' drafts</button></div></div>';
   }

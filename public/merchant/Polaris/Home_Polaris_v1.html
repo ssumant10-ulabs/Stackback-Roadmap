@@ -513,6 +513,7 @@
           multi('payg','Pay as you go','Pays a link before each delivery.')+
         '</div>'+
         (S.payErr&&!payOk?'<div class="ferr" style="margin-top:10px"><span class="dot r"></span>Pick at least one way to pay.</div>':'')+
+        (S.pay.auto&&!needsCheckout()?'<div class="nudge info" style="margin-top:10px"><span class="dot b"></span><span><b>AutoPay needs Razorpay connected.</b> AutoPay checks out through Razorpay, not your store checkout. Connect it in setup step 4.</span></div>':'')+
         '';
     } else if(cur&&cur.id==='checkout'){
       canNext=S.checkout!=='detect';
@@ -523,6 +524,7 @@
           choice('checkout','shopify','Shopify checkout','Plans sell on Shopify’s own checkout.')+
           choice('checkout','third','Another checkout','GoKwik, Shiprocket, Razorpay Magic, Simpl or similar.','Found on your theme')+
         '</div>'+
+        (S.pay.auto?'<div class="nudge info" style="margin-top:10px"><span class="dot b"></span><span><b>AutoPay needs Razorpay connected.</b> AutoPay checks out through Razorpay, not your store checkout. Connect it in setup step 4.</span></div>':'')+
         (S.checkout==='third'?'<div class="xtra"><label for="tp">Checkout provider</label><select class="sel" id="tp">'+['GoKwik','Shiprocket Checkout','Razorpay Magic Checkout','Simpl','Another provider'].map(function(a){return '<option'+(a===S.thirdParty?' selected':'')+'>'+a+'</option>';}).join('')+'</select><p class="help" style="margin-top:8px">AutoPay is unaffected: its mandate is set up by StackBack, not your checkout.</p></div>':'');
     } else if(cur&&cur.id==='rzp'){
       body=kick+'<h2>Connect Razorpay for AutoPay</h2>'+
@@ -657,6 +659,7 @@
       h='<p>StackBack creates each delivery’s order in Shopify one at a time, as it falls due.</p>'+
         '<div class="chk">'+rows+'</div>'+
         (S.pay.pre?'<div class="fgrid one"><div><label for="ld">Days before delivery to create prepaid orders</label><input class="inp'+(S.leadErr?' err':'')+'" id="ld" value="'+esc(S.lead)+'" inputmode="numeric" style="width:120px">'+(S.leadErr?'<div class="ferr"><span class="dot r"></span>Enter a whole number from 1 to 30.</div>':'<div class="hint">Default 7. Covers packing and courier time.</div>')+'</div></div>':'')+
+        (!S.pay.auto?'<div class="chk"><div class="cr"><span class="dot '+(S.rzp?'g':'n')+'"></span><span class="k">Razorpay for AutoPay <span class="badge">Optional</span></span><span>'+(S.rzp?'Connected. Add AutoPay to a plan when you want it.':'You sell prepaid only. Connect it any time to add AutoPay.')+'</span><span>'+(S.rzp?'':'<button type="button" class="btn sm" data-rzp="1">Connect Razorpay</button>')+'</span></div></div>':'')+
         (S.pay.auto?'<div class="chk'+(S.rzp?'':' rzrow')+'"><div class="cr"><span class="dot '+(S.rzp?'g':'r')+'"></span><span class="k">Razorpay for AutoPay</span><span>'+(S.rzp?'Connected, receiving events':'Not connected. Only prepaid can sell until it is.')+'</span><span>'+(S.rzp?'':'<button type="button" class="btn sm pri" data-rzp="1">Connect Razorpay</button>')+'</span></div></div>':'')+
         '<div class="acts"><button type="button" class="btn pri" id="saveOps">Save</button><a class="btn pla" href="Settings_Polaris_v2.html">More in Settings</a></div>';
     } else if(n===5){
