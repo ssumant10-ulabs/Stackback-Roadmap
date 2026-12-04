@@ -342,6 +342,8 @@
   .rc .bar{width:100%;max-width:56px;height:80px;display:flex;align-items:flex-end;background:#f4f4f4;border-radius:5px;overflow:hidden}
   .rc .bar i{display:block;width:100%;background:#303030;border-radius:5px 5px 0 0}
   .rc .d{font-size:11.5px;color:var(--p-muted)}
+  .alink{display:flex;gap:14px;align-items:center}
+  .alink b{font-size:13.5px}
   .fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   .fb{width:44px;height:44px;border-radius:50%;border:1px solid var(--p-line);background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.14);display:grid;place-items:center;cursor:pointer;font:inherit;font-size:17px;font-weight:700;color:var(--p-ink);position:relative;padding:0}
   .fb.dark{background:#303030;border-color:#303030;color:#fff}
@@ -388,7 +390,7 @@
 <script>
 (function(){
   /* ===================================================================
-     Home v1 (2026-12-04, review rounds 1 to 3 applied same day). One route, three states:
+     Home v1 (2026-12-04, review rounds 1 to 6 applied same day). One route, three states:
        wizard  first run only: what you sell, how customers pay, checkout
                (only when Prepaid or Pay as you go is picked, since Custom
                Checkout Adapt does not apply to AutoPay), StackBack plan
@@ -852,6 +854,14 @@
         .map(function(a){ return '<div class="act"><span class="dot '+a[0]+'"></span><div class="t">'+a[1]+'<small>'+a[2]+'</small></div></div>'; }).join('')+
       '</div></div>'+(S.liveDays<=30?faqCard(FAQ_LIVE,'For your first 30 days'):'');
   }
+  // Round 6 trim: retention, cancel reasons, payment health, expected revenue and the plans table moved to Analytics.
+  // Their builders stay here as the reference for the Analytics screen.
+  function analyticsLink(){
+    var L=['Still subscribed by delivery','Why customers cancel'];
+    if(S.pay.auto||S.pay.payg) L.push('Payment health and recovered payments','Expected revenue');
+    L.push('Plans by active, new and churn');
+    return '<div class="card"><div class="cardpad alink"><div style="flex:1"><b>More in Analytics</b><p class="help">'+L.join(', ')+'.</p></div><a class="btn" href="#" id="toAn">See analytics</a></div></div>';
+  }
   function cancelReasons(){
     var C=[['Too much product at home',34],['Price',22],['Moving or travelling',15],['Didn\u2019t like the product',11],['Other',18]];
     return '<div class="card"><div class="chd"><h2>Why customers cancel</h2><span class="sp"></span><span class="fa" style="font-size:12px">Last '+S.range+' days</span></div><div class="cardpad" style="padding-top:4px">'+
@@ -919,12 +929,11 @@
         '<div class="menuwrap"><button type="button" class="btn pri" id="cMenu">Create plans</button>'+(S.cmenu?'<div class="menu"><a href="'+pmHref()+'" style="text-decoration:none"><button type="button">From my orders (Plan Maker)</button></a><a href="PlanSetup_Polaris_v3.html" style="text-decoration:none"><button type="button">Subscription plan</button></a><a href="BundleSetup_Polaris_v2.html" style="text-decoration:none"><button type="button">Bundle</button></a></div>':'')+'</div>'+
       '</div>'+
       attention()+kpis()+
-      '<div class="pcols"><div class="maincol">'+deliveries()+cashCard()+
-        ((S.pay.auto||S.pay.payg)?'<div class="two">'+payHealth()+expected()+'</div>':'')+
-        retention()+topPlans()+'</div><div class="sidecol">'+cancelReasons()+side()+'</div></div>'+
+      '<div class="pcols"><div class="maincol">'+deliveries()+cashCard()+analyticsLink()+'</div><div class="sidecol">'+side()+'</div></div>'+
     '</div>';
     document.querySelectorAll('[data-r]').forEach(function(b){ b.onclick=function(){ S.range=+b.dataset.r; renderLive(); }; });
     if($('attAll')) $('attAll').onclick=function(){ S.attnAll=!S.attnAll; renderLive(); };
+    if($('toAn')) $('toAn').onclick=function(ev){ ev.preventDefault(); toast('Opens Analytics'); };
     if($('hChip')) $('hChip').onclick=function(ev){ ev.stopPropagation(); S.hm=!S.hm; renderLive(); };
     if($('saveGo')) $('saveGo').onclick=function(){ S.saveOn=true; renderLive(); toast('Save offers on: skip and swap before cancel (opens Settings in the app)'); };
     if($('acOn')) $('acOn').onclick=function(){ S.autoCancel=true; render(); toast('AutoPay cancellations now happen on their own. Change it in Settings.'); };
