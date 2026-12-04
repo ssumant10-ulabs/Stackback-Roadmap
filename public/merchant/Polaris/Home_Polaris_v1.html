@@ -642,7 +642,7 @@
         '</div>'+
         (S.theme==='vintage'?'<div class="nudge crit"><span class="dot r"></span><span><b>Your live theme can’t hold app blocks.</b> Vintage themes need the widget added by our team. <button type="button" class="lnk">Talk to us</button></span></div>':'')+
         (noPlan&&!S.done[2]?'<div class="nudge attn"><span class="dot a"></span><span>No live plan yet, so the widget has nothing to show. Finish step 1 first, or add the block now and it appears once a plan is live.</span></div>':'')+
-        '<div class="acts"><button type="button" class="btn pri" data-ext="theme">Add widget to my theme</button><button type="button" class="btn" data-check="2">Check again</button><button type="button" class="btn pla" data-ext="widget">Choose widget template</button></div>';
+        '<div class="acts"><button type="button" class="btn pri" data-ext="theme">Add widget to my theme</button><button type="button" class="btn" data-check="2">Check again</button><a class="btn pla" href="Widgets_Polaris_v1.html#tab=lib" style="text-decoration:none">Choose widget template</a></div>';
     } else if(n===3){
       h='<p>Customers use the portal to skip, reschedule, edit or cancel. Put the link in your store menu so they can find it.</p>'+
         '<div class="url"><code>'+PORTAL+'</code><button type="button" class="btn sm" data-copy="1">Copy</button></div>'+
@@ -880,7 +880,7 @@
   // Their builders stay here as the reference for the Analytics screen.
   function promos(){
     return '<div class="promo">'+
-      '<div class="pt"><span class="pic"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="#303030" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M3 8h14M8 8v9"/></svg></span><div style="flex:1"><b>Try a new widget template</b><p class="help">Subscription and bundle widgets. Preview one on your product page before it goes live.</p></div><button type="button" class="btn" data-ext="widget">Browse templates</button></div>'+
+      '<div class="pt"><span class="pic"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="#303030" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M3 8h14M8 8v9"/></svg></span><div style="flex:1"><b>Try a new widget template</b><p class="help">Subscription and bundle widgets. Preview one on your product page before it goes live.</p></div><a class="btn" href="Widgets_Polaris_v1.html#tab=lib" style="text-decoration:none">Browse templates</a></div>'+
       '<div class="pt"><span class="pic"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="#303030" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M6 7h8M6 10h5M6 13h6"/></svg></span><div style="flex:1"><b>Launch a landing page</b><p class="help">One page for a subscription or a bundle, ready for ads and WhatsApp links.</p></div><div class="pbtns"><button type="button" class="btn" data-lp="sub">Subscription</button><button type="button" class="btn" data-lp="bun">Bundle</button></div></div>'+
     '</div>';
   }
@@ -965,7 +965,6 @@
     document.querySelectorAll('[data-read]').forEach(function(b){ b.onclick=function(){ S.rzpRead=true; renderLive(); toast('Marked as read. The health chip keeps it until Razorpay is connected.'); }; });
     document.querySelectorAll('#root [data-rzp]').forEach(function(b){ b.onclick=function(){ S.rzp=true; renderLive(); toast('Razorpay connected (opens AutoPay settings in the app)'); }; });
     document.querySelectorAll('[data-lp]').forEach(function(b){ b.onclick=function(){ toast(b.dataset.lp==='sub'?'Opens Landing Pages, subscription templates':'Opens Landing Pages, bundle templates'); }; });
-    document.querySelectorAll('#root [data-ext="widget"]').forEach(function(b){ b.onclick=function(){ toast('Opens the locked widget template route. Linked once it moves to the live branch.'); }; });
     if($('hChip')) $('hChip').onclick=function(ev){ ev.stopPropagation(); S.hm=!S.hm; renderLive(); };
     if($('saveGo')) $('saveGo').onclick=function(){ S.saveOn=true; renderLive(); toast('Save offers on: skip and swap before cancel (opens Settings in the app)'); };
     if($('acOn')) $('acOn').onclick=function(){ S.autoCancel=true; render(); toast('AutoPay cancellations now happen on their own. Change it in Settings.'); };

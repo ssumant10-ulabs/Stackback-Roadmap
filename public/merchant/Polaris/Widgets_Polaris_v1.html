@@ -402,6 +402,10 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   .wempty{padding:24px 16px;color:var(--p-muted);text-align:center}
   /* library */
   .wlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:0 16px 16px}
+  .wcard{cursor:pointer;transition:box-shadow .15s}
+  .wtrow{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+  .wtrow .mkD{flex:none;padding:3px 10px;font-size:12px}
+  .wcard:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}
   .wcard{border:1px solid var(--p-line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
   .wthumb{display:block;width:100%;border:0;border-bottom:1px solid var(--p-line);background:#f6f6f7;padding:14px 14px 0;cursor:zoom-in;font:inherit}
   .wbody{padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
@@ -694,7 +698,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   var libBuilt=false;
   function cardBody(t){
     var used=PRODS.filter(function(p){ return p.plans.length && (p.w||DEF)===t.k; }).length;
-    return '<div class="t">'+esc(t.n)+(t.k===DEF?' <span class="badge2 sub">Store default</span>':'')+'</div>'
+    return '<div class="t wtrow"><span>'+esc(t.n)+(t.k===DEF?' <span class="badge2 sub">Store default</span>':'')+'</span>'+(!t.b&&t.k!==DEF?'<button class="pbtn mkD" data-k="'+t.k+'">Make store default</button>':'')+'</div>'
       +'<div class="m"><b>Best for</b> '+esc(t.best)+'</div><div class="m"><b>Shows</b> '+esc(t.show)+'</div>'
       +'<div class="wfoot"><span class="m">'+(t.b?'Used on bundles':'Used on '+used+' product'+(used===1?'':'s'))+'</span><span class="wacts"><button class="lnk pvT" data-k="'+t.k+'">Preview</button><button class="lnk edT" data-k="'+t.k+'">Edit design &#8599;</button></span></div>';
   }
@@ -733,7 +737,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         +'<div class="pkhead">'+(LIST===BTPL?'<span class="m">Bundle widgets are assigned in Create bundle.</span>':'<label>Previewing on <select class="wsel" id="pkP">'+inPlan.map(function(x){ return '<option value="'+x.id+'">'+esc(x.t)+'</option>'; }).join('')+'</select></label>')
           +'<span class="seg sm" id="pkDev"><button data-w="400" class="on">Mobile</button><button data-w="620">Desktop</button></span></div>'
         +'<div class="pkshow" id="pkShow"></div><div class="m pkwhat" id="pkWhat"></div></div></div>'
-      +'<div class="mfoot"><span class="pkleft"><button class="pbtn" id="pkTok">Edit tokens</button><button class="pbtn" id="pkWs">Edit wording</button><span class="wwarn" id="pkWarn"></span></span>'
+      +'<div class="mfoot"><span class="pkleft"><button class="pbtn" id="pkTok">Edit tokens</button><span class="wwarn" id="pkWarn"></span></span>'
       +'<span class="macts">'+(colAll?'<label class="rulechk"><input type="checkbox" id="pkRule" /> Also for products added to '+esc(colQ)+' later</label>':'')+'<button class="pbtn" data-close="1">Cancel</button><button class="pbtn primary" id="pkGo"></button></span></div></div>';
     document.body.appendChild(back);
     var pS=back.querySelector('#pkP'); if(pS) pS.value=pv.id;
@@ -747,8 +751,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       back.querySelector('#pkWhat').innerHTML='<b>Shows</b> '+esc(t.show);
       back.querySelector('#pkWarn').textContent = LIST===BTPL ? '' : warnWith(p, cur);
       back.querySelector('#pkTok').textContent = dT ? 'Discard token changes' : 'Edit tokens';
-      back.querySelector('#pkWs').textContent = dW ? 'Discard wording changes' : 'Edit wording';
-      back.querySelector('#pkTok').classList.toggle('hide', !!dW); back.querySelector('#pkWs').classList.toggle('hide', !!dT);
+      back.querySelector('#pkTok').classList.toggle('hide', !!dW);
       back.querySelector('#pkTokP').classList.toggle('hide', !dT); back.querySelector('#pkWsP').classList.toggle('hide', !dW);
       if(dT){ go.textContent='Save tokens'; go.disabled=false; return; }
       if(dW){ go.textContent='Save wording'; go.disabled=false; return; }
@@ -800,13 +803,16 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     if(e.target.id==='thGo'){ toast('Opens the theme editor on the product.alt template, with the StackBack block ready to add.'); return; }
     if(e.target.id==='thRe'){ THEME['product.alt']=true; render(); toast('Checked your theme: the widget block is on every product template now.'); return; }
     var rr=e.target.closest('.rrm'); if(rr){ delete RULES[rr.dataset.c]; render(); return; }
-    var t=e.target.closest('.wpick, #bulkGo, .pvT, .edT'); if(!t) return;
+    var md=e.target.closest('.mkD'); if(md){ DEF=md.dataset.k; render(); toast('Store default is now '+tpl(DEF).n+'.'); return; }
+    var t=e.target.closest('.wpick, #bulkGo, .pvT, .edT, .wcard'); if(!t) return;
+    if(t.classList.contains('wcard')){ openPicker({k:t.dataset.k}); return; }
     if(t.classList.contains('wpick')) openPicker({pid:t.dataset.id});
     else if(t.id==='bulkGo') openPicker({ids:Array.from(sel)});
     else if(t.classList.contains('pvT')) openPicker({k:t.dataset.k});
     else toast('Opens the widget template editor for '+tpl(t.dataset.k).n+'.');
   });
   render();
+  if(/tab=lib/.test(location.search+location.hash)){ var lb=document.querySelector('#tabSeg [data-tab="lib"]'); if(lb) lb.click(); }
 })();
 </script>
 </body>
