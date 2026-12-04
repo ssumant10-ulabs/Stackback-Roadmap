@@ -795,7 +795,6 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     var row=e.target.closest('.wrow'); if(row && e.target.classList.contains('rc')){ e.target.checked?sel.add(row.dataset.id):sel.delete(row.dataset.id); render(); }
   });
   $('tabSeg').addEventListener('click', function(e){ var b=e.target.closest('[data-tab]'); if(!b) return; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); }); $('tabProd').classList.toggle('hide', b.dataset.tab!=='prod'); $('tabLib').classList.toggle('hide', b.dataset.tab!=='lib'); renderLib(); });
-  if(/tab=lib/.test(location.search+location.hash)){ var lb=document.querySelector('#tabSeg [data-tab="lib"]'); if(lb) lb.click(); }
   document.addEventListener('click', function(e){
     if(!e.target.closest) return;
     if(e.target.id==='thGo'){ toast('Opens the theme editor on the product.alt template, with the StackBack block ready to add.'); return; }

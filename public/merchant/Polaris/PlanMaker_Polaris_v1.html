@@ -199,7 +199,7 @@
 <script>
 (function(){
   /* ===================================================================
-     Plan Maker v1 (2026-12-04, round 3: purchase options per plan, select all, bulk options; round 4: projected revenue, Publish all). Route /app/plan-maker.
+     Plan Maker v1 (2026-12-04, round 3: purchase options per plan, select all, bulk options; round 4: projected revenue, Publish all; round 5: options limited to onboarding ways of paying, automatic discount conflicts). Route /app/plan-maker.
      Read orders (Shopify bulk operation, plan_suggestor_dataset)
        -> What we found -> Suggested plans -> Create drafts.
      Thin data: offer a longer lookback, then catalogue presets.
@@ -213,6 +213,9 @@
   function inr(n){ var s=String(Math.round(n)); var l=s.slice(-3), r=s.slice(0,-3); if(r) r=r.replace(/\B(?=(\d{2})+(?!\d))/g,','); return '₹'+(r?r+','+l:l); }
   function toast(m){ document.querySelectorAll('.toast').forEach(function(x){x.remove();}); var t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(function(){ t.remove(); },3200); }
 
+  // Purchase options come from the ways of paying picked in onboarding (Home passes #pay=pre,auto,payg).
+  var PQ=((location.search+location.hash).match(/pay=([a-z,]+)/)||[])[1]||'pre,auto';
+  var SP={pre:/pre/.test(PQ),auto:/auto/.test(PQ),payg:/payg/.test(PQ)};
   var S={ step:'read', months:3, data:'normal', checkout:'shopify', pct:0, tab:'subs', timer:null, thinTried:false };
 
   var STEPS=[['read','Read orders'],['found','What we found'],['suggest','Suggested plans'],['review','Create drafts']];
@@ -229,7 +232,8 @@
   var SUBS=[
     {id:'s1',on:true,name:'Coffee Monthly',prods:['House Blend 250g','Monsoon Malabar 250g','Estate Dark 250g'],
       why:'<b>38%</b> of buyers came back, typically every <b>27 days</b>.',freq:'Every 4 weeks',freqs:['Every 3 weeks','Every 4 weeks','Every 5 weeks'],
-      pay:{pre:true,auto:true,payg:false},d:{auto:10,payg:10,pre:[12,14,15]},conf:'High',proj:112000},
+      pay:{pre:true,auto:true,payg:false},d:{auto:10,payg:10,pre:[12,14,15]},conf:'High',proj:112000,
+      nudge3:{s:'a',t:'<b>Automatic discount BULK10 also applies to House Blend and Monsoon Malabar.</b> Subscribers would get both discounts at checkout.',a:'Don\u2019t combine with BULK10'}},
     {id:'s2',on:true,name:'Filter Coffee 500g',prods:['Filter Coffee 500g'],
       why:'<b>44%</b> of buyers came back, typically every <b>41 days</b>.',freq:'Every 6 weeks',freqs:['Every 5 weeks','Every 6 weeks','Every 8 weeks'],
       pay:{pre:true,auto:true,payg:false},d:{auto:8,payg:8,pre:[10,12,null]},conf:'High',proj:74000,
@@ -249,6 +253,8 @@
     {id:'b2',on:true,name:'Pick any 3 coffees',type:'Buy more save more',prods:['Any 250g coffee (9 products)'],
       why:'<b>23%</b> of coffee orders had 3 or more bags.',price:'3 bags 10% off, 5 bags 15% off',sub:'Each level is at least 2% better than the single-bag plan',proj:52000}
   ];
+  function applyStorePay(){ SUBS.forEach(function(x){ x.pay={pre:SP.pre,auto:SP.auto,payg:SP.payg}; }); }
+  applyStorePay();
   function picked(){ return SUBS.filter(function(x){return x.on;}).length+BUNS.filter(function(x){return x.on;}).length; }
 
   /* ---------- screens ---------- */
@@ -316,7 +322,9 @@
         '</tbody></table></div>'+
       '<div class="foot"><button type="button" class="btn" id="reread">Read again</button><span class="sp"></span><button type="button" class="btn pri" id="toSuggest">See suggested plans</button></div>';
   }
-  var PO=[['pre','Prepaid'],['auto','AutoPay'],['payg','Pay as you go']];
+  var PO_ALL=[['pre','Prepaid'],['auto','AutoPay'],['payg','Pay as you go']];
+  function POs(){ return PO_ALL.filter(function(o){ return SP[o[0]]; }); }
+  function spLabel(){ return POs().map(function(o){return o[1];}).join(', '); }
   function hasOpt(x){ return x.pay.pre||x.pay.auto||x.pay.payg; }
   function noOpts(){ return SUBS.some(function(x){ return x.on&&!hasOpt(x); }); }
   function optNames(x){ var a=[]; if(x.pay.pre) a.push('Prepaid '+x.d.pre.map(function(v,i){return v===null?null:[4,8,12][i];}).filter(Boolean).join(' / ')); if(x.pay.auto) a.push('AutoPay'); if(x.pay.payg) a.push('Pay as you go'); return a; }
@@ -328,16 +336,16 @@
     if(!cells.length) return '<span class="noopt">Pick at least one purchase option</span>';
     return '<span class="ladder">'+cells.map(function(c){ return '<span'+(c[2]?' class="hot"':'')+'><small>'+c[0]+'</small><b>'+c[1]+'%</b></span>'; }).join('')+'</span>';
   }
-  function poChips(x){ return '<span class="pos">'+PO.map(function(o){ return '<button type="button" class="po'+(x.pay[o[0]]?' on':'')+'" data-po="'+x.id+':'+o[0]+'"><i></i>'+o[1]+'</button>'; }).join('')+'</span>'; }
+  function poChips(x){ return '<span class="pos">'+POs().map(function(o){ return '<button type="button" class="po'+(x.pay[o[0]]?' on':'')+'" data-po="'+x.id+':'+o[0]+'"><i></i>'+o[1]+'</button>'; }).join('')+'</span>'; }
   function bulkBar(){
     var sel=SUBS.filter(function(x){return x.on;}), all=sel.length===SUBS.length, none=!sel.length;
     return '<div class="bulk"><label><button type="button" class="cb'+(all?' on':none?'':' mix')+'" id="selAll" aria-label="Select all"></button>'+(all?'Clear all':'Select all '+SUBS.length)+'</label><span class="sp"></span>'+
-      (none?'<span class="mu">Select plans to set their purchase options together</span>':'<span class="mu">Purchase options for '+sel.length+' selected</span><span class="pos">'+PO.map(function(o){ var n=sel.filter(function(x){return x.pay[o[0]];}).length; return '<button type="button" class="po'+(n===sel.length?' on':n?' mix':'')+'" data-bulk="'+o[0]+'"><i></i>'+o[1]+'</button>'; }).join('')+'</span>')+
+      (none?'<span class="mu">Select plans to set their purchase options together</span>':'<span class="mu">Purchase options for '+sel.length+' selected</span><span class="pos">'+POs().map(function(o){ var n=sel.filter(function(x){return x.pay[o[0]];}).length; return '<button type="button" class="po'+(n===sel.length?' on':n?' mix':'')+'" data-bulk="'+o[0]+'"><i></i>'+o[1]+'</button>'; }).join('')+'</span>')+
     '</div>';
   }
   function nudgeHtml(n,id,k){ return n?'<div class="nudge '+(n.s==='b'?'info':'attn')+'"><span class="dot '+n.s+'"></span><span>'+n.t+'<button type="button" class="lnk" data-fix="'+id+':'+k+'">'+n.a+'</button></span></div>':''; }
   function projHtml(x,basis){ return '<div class="proj"><span>'+basis+'</span><b>about '+inr(x.proj)+' a month</b></div>'; }
-  function hasNote(x){ return x.id.charAt(0)==='s'&&((x.nudge&&(x.id==='s2'||x.pay.pre))||(x.nudge2&&x.pay.payg)); }
+  function hasNote(x){ return x.id.charAt(0)==='s'&&((x.nudge&&(x.id==='s2'||x.pay.pre))||(x.nudge2&&x.pay.payg)||!!x.nudge3); }
   function subRec(x){
     return '<div class="rec'+(x.on?'':' off')+'"><button type="button" class="cb'+(x.on?' on':'')+'" data-tog="'+x.id+'" aria-label="Include '+esc(x.name)+'"></button><div class="rb">'+
       '<div class="rt"><b>'+esc(x.name)+'</b><span class="badge">Subscription</span><span class="badge '+(x.conf==='High'?'ok':x.conf==='Medium'?'info':'attn')+'">'+x.conf+' confidence</span></div>'+
@@ -348,7 +356,7 @@
         '<span class="k">Purchase options</span><span>'+poChips(x)+'</span>'+
         '<span class="k">Discount per option</span><span>'+ladder(x)+(S.checkout==='third'?' <span class="fa" style="font-size:12px">One discount code per option, made with the plan</span>':'')+'</span>'+
       '</div>'+
-      (x.id==='s2'||x.pay.pre?nudgeHtml(x.nudge,x.id,1):'')+(x.pay.payg?nudgeHtml(x.nudge2,x.id,2):'')+
+      (x.id==='s2'||x.pay.pre?nudgeHtml(x.nudge,x.id,1):'')+(x.pay.payg?nudgeHtml(x.nudge2,x.id,2):'')+nudgeHtml(x.nudge3,x.id,3)+
     '</div></div>';
   }
   function bunRec(x){
@@ -360,7 +368,7 @@
     '</div></div>';
   }
   function suggestScreen(){
-    var list=S.tab==='subs'?'<p class="help" style="padding:10px 18px 0;margin:0">Purchase options start from what you sell (Prepaid and AutoPay). Change them per plan, or for every selected plan at once.</p>'+bulkBar()+SUBS.map(subRec).join(''):BUNS.map(bunRec).join('');
+    var list=S.tab==='subs'?'<p class="help" style="padding:10px 18px 0;margin:0">Purchase options are the ways of paying you picked in onboarding: '+spLabel()+'. All are on by default. Turn one off per plan, or for every selected plan at once.</p>'+bulkBar()+SUBS.map(subRec).join(''):BUNS.map(bunRec).join('');
     var ns=SUBS.filter(function(x){return x.on;}).length, nb=BUNS.filter(function(x){return x.on;}).length;
     return '<div class="card">'+
       '<div class="tabs"><button type="button" data-tab="subs"'+(S.tab==='subs'?' class="on"':'')+'>Subscriptions ('+SUBS.length+')</button><button type="button" data-tab="buns"'+(S.tab==='buns'?' class="on"':'')+'>Bundles ('+BUNS.length+')</button></div>'+
@@ -369,7 +377,7 @@
     '</div>';
   }
   function reviewScreen(){
-    var open=SUBS.filter(function(x){return x.on&&((x.nudge&&(x.id==='s2'||x.pay.pre))||(x.nudge2&&x.pay.payg));}).length;
+    var open=SUBS.filter(function(x){return x.on&&hasNote(x);}).length;
     var rows=SUBS.filter(function(x){return x.on;}).map(function(x){
       return '<div class="sum"><span class="dot n" style="margin-top:6px"></span><div class="t"><b>'+esc(x.name)+'</b>'+x.prods.length+' product'+(x.prods.length===1?'':'s')+', '+x.freq.toLowerCase()+', '+optNames(x).join(', ')+'</div><span class="badge">Subscription</span></div>';
     }).concat(BUNS.filter(function(x){return x.on;}).map(function(x){
@@ -428,7 +436,8 @@
     document.querySelectorAll('[data-freq]').forEach(function(s){ s.onchange=function(){ SUBS.forEach(function(x){ if(x.id===s.dataset.freq) x.freq=s.value; }); }; });
     document.querySelectorAll('[data-fix]').forEach(function(b){ b.onclick=function(){
       var p=b.dataset.fix.split(':'), x=SUBS.filter(function(s){return s.id===p[0];})[0];
-      if(p[0]==='s2'){ x.on=false; x.nudge=null; toast('Filter Coffee 500g skipped'); }
+      if(p[1]==='3'){ x.nudge3=null; toast('Coffee Monthly won\u2019t combine with BULK10'); }
+      else if(p[0]==='s2'){ x.on=false; x.nudge=null; toast('Filter Coffee 500g skipped'); }
       else if(p[1]==='1'){ x.d.pre[2]=15; x.hot=null; x.nudge=null; toast('Prepaid 12 set to 15%'); }
       else { x.d.payg=10; x.d.auto=Math.max(x.d.auto,10); x.d.pre[0]=Math.max(x.d.pre[0],11); x.d.pre[1]=Math.max(x.d.pre[1],13); x.nudge2=null; toast('Pay as you go set to 10%, ladder kept rising'); }
       render();
@@ -442,9 +451,10 @@
   }
   function demo(){
     function b(id,l,on){ return '<button type="button" data-d="'+id+'"'+(on?' class="on"':'')+'>'+l+'</button>'; }
-    $('demo').innerHTML='<b>Prototype</b>'+b('normal','Good data',S.data==='normal')+b('thin','Thin data',S.data==='thin')+b('error','Read fails',S.data==='error')+'<span class="sep"></span>'+b('ck','Other checkout',S.checkout==='third')+'<span class="sep"></span>'+b('reset','Start over',false);
+    $('demo').innerHTML='<b>Prototype</b>'+b('normal','Good data',S.data==='normal')+b('thin','Thin data',S.data==='thin')+b('error','Read fails',S.data==='error')+'<span class="sep"></span>'+b('ck','Other checkout',S.checkout==='third')+b('pg','Store sells pay as you go',SP.payg)+'<span class="sep"></span>'+b('reset','Start over',false);
     document.querySelectorAll('[data-d]').forEach(function(x){ x.onclick=function(){
       var d=x.dataset.d;
+      if(d==='pg'){ SP.payg=!SP.payg; applyStorePay(); render(); return; }
       if(d==='ck'){ S.checkout=S.checkout==='third'?'shopify':'third'; render(); return; }
       if(d==='reset'){ location.reload(); return; }
       S.data=d; S.months=3; S.thinTried=false; S.step='read'; render();
