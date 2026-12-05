@@ -461,8 +461,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   .dlb label{display:block;font-size:12.5px;margin:0 0 10px}.dlb label .wsel{display:block;width:100%;margin-top:4px}.dlb .help{margin:0}
   .pkrow[disabled]{cursor:not-allowed;opacity:.55}.pkrow[disabled]:hover{background:none}
   .pkrow.fol{border-bottom:1px solid var(--p-line2);border-radius:8px 8px 0 0;margin-bottom:4px}
-  .pedit{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;background:none;padding:4px 6px;margin:-4px -6px;border-radius:8px;cursor:pointer;font:inherit;max-width:100%;text-align:left}
-  .pedit:hover{background:#f6f6f7}.pedit .pcv{font-size:12px;font-weight:600;color:var(--p-link)}
+  .pchips .pedit{max-width:260px}.pedit .dr{font-size:11px;color:#616161;background:#f1f1f1;border-radius:6px;padding:1px 6px}
   .pchk{display:flex!important;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--p-line2);margin:0!important;cursor:pointer}.pchk span{display:flex;flex-direction:column;gap:2px}.pchk small{color:var(--p-muted);font-size:12px}
   .pchips .mp{font-size:11.5px;color:var(--p-muted)}
   .libh{display:flex;gap:10px;align-items:baseline;padding:6px 16px 10px;border-top:1px solid var(--p-line2);margin-top:4px;padding-top:14px}
@@ -722,7 +721,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       var off=!p.plans.length, k=p.w||DEF, w=off?'':warnWith(p,k), po=planOrder(p), noBlock=!off && !THEME[p.tpl];
       h+='<div class="wrow" data-id="'+p.id+'"><input type="checkbox" class="rc" '+(sel.has(p.id)?'checked':'')+(off?' disabled':'')+' aria-label="Select '+esc(p.t)+'" />'
         +'<div class="wprod"><s-thumbnail size="small"></s-thumbnail><div style="min-width:0"><div class="t">'+esc(p.t)+'</div><div class="m">'+p.v+' variant'+(p.v>1?'s':'')+' &middot; '+esc(p.col)+'</div></div></div>'
-        +'<div class="pchips"><button class="pedit" data-id="'+p.id+'" aria-label="Change plans for '+esc(p.t)+'">'+po.map(function(id){ return '<span class="pchip">'+esc(PLANS[id].n)+(PLANS[id].draft?'<span class="dr">Draft</span>':'')+'</span>'; }).join('')+'<span class="pcv">Change</span></button>'+(p.plans.length?''+(po.length>1?'<span class="m mp">Both show in one widget, '+esc(PLANS[po[0]].n)+' first</span>':''):'<span class="help" style="margin:0">None</span>')+'</div>'
+        +'<div class="pchips"><button class="wpick pedit" data-id="'+p.id+'" aria-label="Change plans for '+esc(p.t)+'"><span class="wn">'+(po.length>1?'All plans ('+po.length+')':po.length?esc(PLANS[po[0]].n):'Pick a plan')+'</span>'+(po.some(function(id){ return PLANS[id].draft; })?'<span class="dr">Draft</span>':'')+'<span class="cv">&#9662;</span></button>'+(po.length>1?'<span class="m mp">'+esc(PLANS[po[0]].n)+' shows first</span>':'')+'</div>'
         +'<div>'+(off ? '<span class="help" style="margin:0">Add it to a plan first</span>'
           : '<button class="wpick" data-id="'+p.id+'"><span class="wn">'+esc(tpl(k).n)+'</span>'+(p.w?'':'<span class="badge2 sub">Default</span>')+'<span class="cv">&#8250;</span></button>'
             +(noBlock?'<div class="wwarn">Not showing: the '+esc(p.tpl)+' template has no widget block.</div>':'')+(w?'<div class="wwarn">'+esc(w)+'</div>':''))+'</div>'

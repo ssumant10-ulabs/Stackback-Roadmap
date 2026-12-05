@@ -115,6 +115,14 @@
   .fab:hover{transform:translateY(-1px)}.fab.lt{background:#fff;color:#303030}.fab.dk{background:#303030;color:#fff}
   .fmenu{background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;min-width:170px}
   .fmenu.hide{display:none}.fmenu button{appearance:none;border:0;background:none;font:inherit;font-size:13px;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;color:#303030}.fmenu button:hover{background:#f1f1f1}
+  .kst{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:6px 6px 4px}.kst.mo{border-top:1px solid #ebebeb;margin:0 10px;padding:10px 0 4px}
+  .ki{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:8px}
+  .ki .kl{font-size:12px;color:#616161;text-decoration:underline dotted #c9c9c9;text-underline-offset:3px}
+  .ki .kr{display:flex;align-items:center;gap:8px}.ki .kr b{font-size:16px;font-weight:650;color:#303030}.ki .kr b.rk{color:#8e1f0b}
+  .ki .kr em{font-style:normal;font-size:12px;color:#616161}.ki .ks{font-size:12px;color:#8a8a8a}
+  .kmore{appearance:none;border:0;border-top:1px solid #ebebeb;background:none;width:100%;font:inherit;font-size:12.5px;color:#616161;padding:9px 16px;text-align:left;cursor:pointer}.kmore:hover{background:#f7f7f7;color:#303030}
+  .kemp{border-top:1px solid #ebebeb;padding:9px 16px;font-size:12.5px;color:#8a8a8a}
+  .emp{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:18px 8px 6px}
   .kps{display:grid;grid-template-columns:repeat(4,1fr);padding:4px 0 14px}
   .kp{display:flex;flex-direction:column;gap:3px;padding:6px 16px;border-left:1px solid #ebebeb}.kp:first-child{border-left:0}
   .kl{font-size:12px;color:#616161}.kv{font-size:22px;font-weight:650;color:#303030;letter-spacing:-.01em}.kv.rk{color:#8e1f0b}
@@ -130,7 +138,7 @@
   .ttag{display:inline-block;font-size:11px;font-weight:600;background:#cdfee1;color:#0c5132;border-radius:6px;padding:0 6px;margin-left:4px}
   .tier .tw{color:#8e1f0b}.tier .tp em{display:block;font-style:normal;font-weight:400;font-size:11.5px;color:#8a8a8a}
   .lnk{appearance:none;border:0;background:none;padding:0;font:inherit;color:#005bd3;cursor:pointer;text-decoration:underline}
-  @media (max-width:760px){.kps,.mny{grid-template-columns:1fr 1fr}.o5g{grid-template-columns:1fr}.o5c{padding-top:0}.lpt th:nth-child(3),.lpt td:nth-child(3){display:none}}
+  @media (max-width:760px){.kst,.kps,.mny{grid-template-columns:1fr 1fr}.o5g{grid-template-columns:1fr}.o5c{padding-top:0}.lpt th:nth-child(3),.lpt td:nth-child(3){display:none}}
   .demo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#1a1a1a;color:#fff;border-radius:12px;padding:6px 8px;display:flex;gap:6px;align-items:center;font-size:12px;z-index:90;box-shadow:0 6px 18px rgba(0,0,0,.25)}
   .demo b{padding:0 6px}
   .demo button{appearance:none;border:0;background:#333;color:#ddd;font:inherit;border-radius:8px;padding:5px 9px;cursor:pointer}
@@ -177,6 +185,7 @@
     <div class="appbar"><span class="logo">&#9670;</span><span class="name">StackBack Subscriptions &amp; More</span><span class="more">&ctdot;</span></div>
     <s-page heading="Home" inline-size="base">
       <s-button slot="primary-action" variant="primary" commandfor="createMenu" command="--show">Create plans</s-button>
+      <s-button slot="secondary-actions" id="pmBtn">Plan Maker</s-button>
       <s-button slot="secondary-actions" id="sgBtn">Setup guide</s-button>
       <s-menu id="createMenu" accessibilityLabel="Create plans">
         <s-button id="mkPM">From my orders (Plan Maker)</s-button>
@@ -215,7 +224,7 @@
     sell:'both', pay:{pre:false,auto:false,payg:false}, checkout:'shopify', edit1:true, err1:'',
     done:{0:false,1:false,2:false,3:false,4:false,5:false,6:false}, cur:1, plans:0, themeTried:false, tier:null, tierDraft:null, tierErr:false, editTier:false, ap:true, apDraft:true,
     lead:7, leadDraft:'7', leadErr:'', leadSaved:false, rzp:h.get('rzp')==='1',
-    guide:'show', review:false, nudge:true, bill:true, liveBanner:true, attn:'issues', range:'30', metric:'subs', promoW:true, promoL:true
+    guide:'show', review:false, nudge:true, skipped:{}, more:false, bill:true, liveBanner:true, attn:'issues', range:'30', metric:'subs', promoW:true, promoL:true
   };
   var hp=h.get('pay');
   function setStore(){ if(!S.sell) S.sell='both'; if(!S.pay.pre&&!S.pay.auto&&!S.pay.payg) S.pay={pre:true,auto:true,payg:false}; S.edit1=false; S.done[1]=true; }
@@ -249,6 +258,7 @@
   var ORDER=[1,2,3,4,5,0,6];
   function stepOf(id){ return STEPS.filter(function(x){ return x.n===id; })[0]; }
   function pos(id){ return ORDER.indexOf(id); }
+  function dashOn(){ return hasData()||ORDER.every(function(id){ return id===6||S.done[id]||S.skipped[id]; }); }
   function nDone(){ var c=0; for(var i=0;i<=6;i++) if(S.done[i]) c++; return c; }
   function isLive(){ return nDone()===7; }
   function hasData(){ return S.data||isLive(); }
@@ -356,26 +366,24 @@
   function metrics(){
     var f=RANGE[S.range].f;
     return [
-      {k:'subs',l:'Active subscriptions',v:'412',d:'+'+Math.round(64*f)+' new',sub:'268 prepaid, 144 AutoPay',s:[300,318,330,326,344,356,362,371,384,392,401,412]},
-      {k:'mrr',l:'Recurring revenue',v:inr(403600),d:'+6%',sub:'per month, from AutoPay and pay as you go',s:[340,348,352,360,366,371,378,383,389,394,398,404]},
-      {k:'cv',l:'Contract value sold',v:inr(1286000*f),d:'+14%',sub:'prepaid plus 12 months of recurring',s:[60,72,68,84,90,88,101,110,104,118,126,131]},
-      {k:'churn',l:'Churn',v:'4.1%',d:'-0.6 pts',sub:'17 cancelled, 9 paused',s:[5.2,5.0,5.1,4.9,4.8,4.7,4.6,4.6,4.4,4.3,4.2,4.1],down:1}
+      {k:'subs',l:'Active subscriptions',v:'412',d:'+'+Math.round(64*f),s:[300,318,330,326,344,356,362,371,384,392,401,412]},
+      {k:'mrr',l:'Recurring revenue',v:inr(403600),d:'+6%',s:[340,348,352,360,366,371,378,383,389,394,398,404]},
+      {k:'cv',l:'Contract value sold',v:inr(1286000*f),d:'+14%',s:[60,72,68,84,90,88,101,110,104,118,126,131]},
+      {k:'churn',l:'Churn',v:'4.1%',d:'-0.6 pts',s:[5.2,5.0,5.1,4.9,4.8,4.7,4.6,4.6,4.4,4.3,4.2,4.1],down:1}
     ];
   }
-  function stats(){
-    var M=metrics();
-    return '<s-section padding="none"><div class="sthd"><div class="rngw"><s-select label="Date range" id="rng"><s-option value="7"'+(S.range==='7'?' selected':'')+'>Last 7 days</s-option><s-option value="30"'+(S.range==='30'?' selected':'')+'>Last 30 days</s-option><s-option value="90"'+(S.range==='90'?' selected':'')+'>Last 90 days</s-option></s-select></div><span class="grow"></span><s-button id="toAn">View analytics</s-button></div>'+
-      '<div class="kps">'+M.map(function(m){
-        return '<div class="kp"><span class="kl">'+m.l+'</span><span class="kv">'+m.v+'</span><span class="kd'+(m.down?' dn':'')+'">'+m.d+'</span><span class="ks">'+m.sub+'</span></div>';
-      }).join('')+'</div></s-section>';
+  function spk(a){
+    var mn=Math.min.apply(0,a), mx=Math.max.apply(0,a), r=mx-mn||1;
+    return '<svg class="spk" viewBox="0 0 44 16" width="44" height="16" aria-hidden="true"><polyline points="'+a.map(function(v,i){ return (i/(a.length-1)*44).toFixed(1)+','+(14-(v-mn)/r*12).toFixed(1); }).join(' ')+'" fill="none" stroke="#8a8a8a" stroke-width="1.4"/></svg>';
   }
-  function money(){
-    var f=RANGE[S.range].f, M=[['Prepaid, paid upfront',298000,'#303030'],['AutoPay debits',161200,'#616161'],['Pay as you go links',53200,'#b5b5b5']], tot=0;
-    M.forEach(function(m){ tot+=m[1]; });
-    return '<s-section><div class="dhd"><s-heading>Money</s-heading><s-text color="subdued">'+RANGE[S.range].d+'</s-text><span class="grow"></span><s-button href="PaymentReminders_Polaris_v6.html">Payment reminders</s-button></div>'+
-      '<div class="mny"><div><span class="kl">Collected</span><span class="kv">'+inr(tot*f)+'</span></div><div><span class="kl">Due next 7 days</span><span class="kv">'+inr(118600)+'</span></div><div><span class="kl">At risk</span><span class="kv rk">'+inr(14350)+'</span><span class="ks">9 failed debits, 4 unpaid links</span></div></div>'+
-      '<div class="sbar">'+M.map(function(m){ return '<i style="width:'+(m[1]/tot*100).toFixed(1)+'%;background:'+m[2]+'"></i>'; }).join('')+'</div>'+
-      '<div class="leg">'+M.map(function(m){ return '<span><i style="background:'+m[2]+'"></i>'+m[0]+' <b>'+inr(m[1]*f)+'</b> <em>'+Math.round(m[1]/tot*100)+'%</em></span>'; }).join('')+'</div></s-section>';
+  function stats(){
+    var d=hasData(), M=metrics(), f=RANGE[S.range].f;
+    var MO=[['Collected',inr(512400*f),'Prepaid 58%, AutoPay 31%, pay as you go 10%'],['Due next 7 days',inr(118600),'AutoPay debits and pay links'],['At risk',inr(14350),'9 failed debits, 4 unpaid links',1],['GMV',inr(684000*f),'All StackBack orders, before refunds']];
+    return '<s-section padding="none"><div class="sthd"><div class="rngw"><s-select label="Date range" id="rng"><s-option value="7"'+(S.range==='7'?' selected':'')+'>Last 7 days</s-option><s-option value="30"'+(S.range==='30'?' selected':'')+'>Last 30 days</s-option><s-option value="90"'+(S.range==='90'?' selected':'')+'>Last 90 days</s-option></s-select></div><span class="grow"></span><s-button id="toAn">View analytics</s-button></div>'+
+      '<div class="kst">'+M.map(function(m){ return '<div class="ki"><span class="kl">'+m.l+'</span><span class="kr"><b>'+(d?m.v:'0')+'</b>'+(d?spk(m.s)+'<em class="'+(m.down?'dn':'up')+'">'+m.d+'</em>':'')+'</span></div>'; }).join('')+'</div>'+
+      (d&&S.more?'<div class="kst mo">'+MO.map(function(m){ return '<div class="ki"><span class="kl">'+m[0]+'</span><span class="kr"><b'+(m[3]?' class="rk"':'')+'>'+m[1]+'</b></span><span class="ks">'+m[2]+'</span></div>'; }).join('')+'</div>':'')+
+      (d?'<button type="button" class="kmore" id="kMore" aria-expanded="'+S.more+'">'+(S.more?'View less':'View more: collected, due, at risk, GMV')+'</button>':'<div class="kemp">Numbers show once your first subscription sells.</div>')+
+    '</s-section>';
   }
   var LPLANS=[['Plant Milk Weekly','Subscription',['Pay as you go','AutoPay'],4,186],['Cold Brew Monthly','Subscription',['Prepaid'],1,122],['Fresh Juice Subscription','Subscription',['Prepaid','AutoPay','Partial prepaid'],3,68],['Juice Starter Box','Bundle',['Prepaid'],5,36]];
   function nudge(){
@@ -383,8 +391,9 @@
     return '<s-banner tone="info" heading="Check your '+LPLANS.length+' live plans on your store" dismissible id="nudgeB">Open each product page once and confirm the options and prices before you promote them.<s-button slot="secondary-actions" id="toPlans">Review plans</s-button></s-banner>';
   }
   function livePlans(){
+    if(!hasData()&&!S.plans) return '<s-section id="lpSec"><div class="dhd"><s-heading>Live plans</s-heading></div><div class="emp"><s-text type="strong">No live plans yet</s-text><s-text color="subdued">Plan Maker reads your paid orders and suggests plans to publish.</s-text><div class="acts" style="justify-content:center"><s-button variant="primary" id="pmEmpty">Build plans from my orders</s-button><s-button href="PlanSetup_Polaris_v3.html">Create a plan</s-button></div></div></s-section>';
     return '<s-section padding="none" id="lpSec"><div class="dhd" style="padding:14px 16px 4px"><s-heading>Live plans</s-heading><span class="grow"></span><s-button href="../PurchaseOptions_Listing_v13.html">Manage plans</s-button></div>'+
-      '<table class="lpt"><thead><tr><th>Plan</th><th>Payments</th><th class="n">Products</th><th class="n">Subscribers</th><th></th></tr></thead><tbody>'+LPLANS.map(function(r){ return '<tr><td><b>'+r[0]+'</b><small>'+r[1]+'</small></td><td>'+r[2].map(function(x){ return '<span class="pchip">'+x+'</span>'; }).join('')+'</td><td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n"><s-button variant="tertiary" data-vs="'+esc(r[0])+'">View on store</s-button></td></tr>'; }).join('')+'</tbody></table></s-section>';
+      '<table class="lpt"><thead><tr><th>Plan</th><th>Payments</th><th class="n">Products</th><th class="n">Subscribers</th><th></th></tr></thead><tbody>'+LPLANS.map(function(r){ return '<tr><td><b>'+r[0]+'</b><small>'+r[1]+'</small></td><td>'+r[2].map(function(x){ return '<span class="pchip">'+x+'</span>'; }).join('')+'</td><td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n"><s-button href="PlanSetup_Polaris_v3.html">Edit offer</s-button></td></tr>'; }).join('')+'</tbody></table></s-section>';
   }
   function attention(){
     if(!hasData()||S.attn==='clear') return '';
@@ -394,6 +403,7 @@
   function deliveries(){
     var D=[['Thu',14],['Fri',18],['Sat',9],['Sun',6],['Mon',16],['Tue',19],['Wed',14]], mx=19;
     var P=[['Cold Brew Coffee, 250 ml',120,34],['Almond Milk, 1 L',84,22],['Oat Milk, 1 L',62,18],['Organic Cold-Pressed Juice',46,12]];
+    if(!hasData()) return '<s-section><div class="dhd"><s-heading>Deliveries, next 7 days</s-heading></div><s-text color="subdued">Upcoming deliveries and what to pack show here once subscriptions start.</s-text></s-section>';
     return '<s-section><div class="dhd"><s-heading>Deliveries, next 7 days</s-heading><span class="grow"></span><s-button href="Inventory_Polaris_v4.html">View inventory</s-button></div>'+
       '<div class="dv"><span class="big">96</span><s-text color="subdued">orders, 312 units to pack</s-text></div>'+
       '<div class="dgrid">'+D.map(function(d,i){ return '<span class="dday'+(i<2?' pk':'')+'"><b>'+d[1]+'</b><i style="height:'+Math.round(d[1]/mx*36+4)+'px"></i><em>'+d[0]+'</em></span>'; }).join('')+'</div>'+
@@ -401,10 +411,11 @@
     '</s-section>';
   }
   function promos(){
-    var a=[];
-    if(S.promoW) a.push('<s-section><div class="pr"><div class="grow"><s-heading>Find the widget that converts best</s-heading><s-paragraph>Subscription and bundle widgets. Preview one on your product page before it goes live.</s-paragraph><div class="acts"><s-button href="Widgets_Polaris_v1.html#tab=lib">Browse widgets</s-button></div></div><s-button variant="tertiary" icon="x" accessibilityLabel="Dismiss" data-x="W"></s-button></div></s-section>');
-    if(S.promoL) a.push('<s-section><div class="pr"><div class="grow"><s-heading>Landing pages for your ad campaigns</s-heading><s-paragraph>Send Meta, Google and WhatsApp traffic to one page per subscription or bundle, built to turn clicks into subscribers.</s-paragraph><div class="acts"><s-button data-lp="sub">Subscription page</s-button><s-button data-lp="bun">Bundle page</s-button></div></div><s-button variant="tertiary" icon="x" accessibilityLabel="Dismiss" data-x="L"></s-button></div></s-section>');
-    return a.length?'<div class="prg'+(a.length>1?' two':'')+'">'+a.join('')+'</div>':'';
+    var d=hasData();
+    return '<div class="prg two">'+
+      '<s-section><div class="pr"><div class="grow"><s-heading>Widgets</s-heading><s-paragraph>'+(d?'Purchase Options is your store default, on 7 products. Try a layout that converts better.':'Pick how subscribe options look on your product pages.')+'</s-paragraph><div class="acts"><s-button href="Widgets_Polaris_v1.html">Manage widgets</s-button><s-button variant="tertiary" href="Widgets_Polaris_v1.html#tab=lib">Browse library</s-button></div></div></div></s-section>'+
+      '<s-section><div class="pr"><div class="grow"><s-heading>Landing pages for your ads</s-heading><s-paragraph>'+(d?'3 pages live. Send Meta, Google and WhatsApp traffic to one page per subscription or bundle.':'One page per subscription or bundle for Meta, Google and WhatsApp traffic.')+'</s-paragraph><div class="acts"><s-button href="LandingPages_Polaris_v1.html">Manage pages</s-button><s-button variant="tertiary" href="LandingPages_Polaris_v1.html#tab=lib">Subscription page</s-button><s-button variant="tertiary" href="LandingPages_Polaris_v1.html#seg=bundles&tab=lib">Bundle page</s-button></div></div></div></s-section>'+
+    '</div>';
   }
   var FAQ_SETUP=[
     ['When does billing start?','2 days after you approve a plan. Change plan any time in Billing.'],
@@ -422,15 +433,15 @@
     ['How are WhatsApp messages charged?','Per message, sent from the StackBack WhatsApp number.']
   ];
   function help(){
-    var FAQ=hasData()?FAQ_LIVE:FAQ_SETUP;
-    return '<s-section><s-heading>'+(hasData()?'Common questions':'Questions while you set up')+'</s-heading>'+
+    var FAQ=dashOn()?FAQ_LIVE:FAQ_SETUP;
+    return '<s-section><s-heading>'+(dashOn()?'Common questions':'Questions while you set up')+'</s-heading>'+
       '<div class="faq">'+FAQ.map(function(q,i){ return '<button type="button" class="fq" data-q="'+i+'" aria-expanded="false"><span>'+q[0]+'</span><s-icon type="chevron-down"></s-icon></button><div class="fa hide" id="fa'+i+'"><s-text color="subdued">'+q[1]+'</s-text></div>'; }).join('')+'</div></s-section>';
   }
 
   function render(){
     check5();
     var tt=tierOf(S.tier), pre=(S.bill&&S.done[0]&&!isLive()&&tt?'<s-banner tone="info" heading="Free setup window: 1 day 18 hours left" dismissible id="billB">'+tt.n+' billing ($'+tt.p+'/month'+(tt.k==='IGNITION'?' for 3 months':'')+') starts 6 Dec 2026, 10:12 AM.<s-button slot="secondary-actions" id="toBill">Change plan</s-button></s-banner>':'');
-    $('root').innerHTML='<div class="stackv">'+pre+(hasData()?attention()+setup()+nudge()+stats()+money()+livePlans()+deliveries()+promos():setup())+help()+'</div>';
+    $('root').innerHTML='<div class="stackv">'+pre+(dashOn()?attention()+setup()+nudge()+stats()+promos()+deliveries()+livePlans():setup())+help()+'</div>';
     // Polaris form components take their state as properties, not attributes, after a re-render
     document.querySelectorAll('s-choice-list[name="sell"] s-choice').forEach(function(c){ c.selected=c.getAttribute('value')===S.sell; });
     document.querySelectorAll('s-choice-list[name="pay"] s-choice').forEach(function(c){ c.selected=!!S.pay[c.getAttribute('value')]; });
@@ -444,14 +455,15 @@
   function bind(){
     var q=function(id,fn){ var e=$(id); if(e) e.addEventListener('click',fn); };
     document.querySelectorAll('[data-go]').forEach(function(b){ b.onclick=function(){ go(+b.dataset.go); }; });
-    q('pv',function(){ go(ORDER[pos(S.cur)-1]); }); q('nx',function(){ go(ORDER[pos(S.cur)+1]); });
+    q('pv',function(){ go(ORDER[pos(S.cur)-1]); }); q('nx',function(){ if(!S.done[S.cur]) S.skipped[S.cur]=true; go(ORDER[pos(S.cur)+1]); });
     q('hideG',function(){ if(isLive()){ S.review=false; render(); return; } S.guide='hidden'; render(); toast('Setup guide hidden.',function(){ S.guide='show'; render(); }); });
     q('showG',function(){ S.guide='show'; render(); });
     var lb=$('liveB'); if(lb) lb.addEventListener('dismiss',function(){ S.liveBanner=false; });
     var bb=$('billB'); if(bb) bb.addEventListener('dismiss',function(){ S.bill=false; });
     var nb=$('nudgeB'); if(nb) nb.addEventListener('dismiss',function(){ S.nudge=false; });
     q('toPlans',function(){ var x=$('lpSec'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); });
-    document.querySelectorAll('[data-vs]').forEach(function(b){ b.onclick=function(){ toast('Opens a product in '+b.dataset.vs+' on your store'); }; });
+    q('pmEmpty',function(){ location.href=pmHref(); });
+    q('kMore',function(){ S.more=!S.more; render(); });
     document.querySelectorAll('.pane [data-gt]').forEach(function(b){ b.onclick=function(){ toast('Opens a 20 minute call booking'); }; });
     q('toBill',function(){ S.editTier=true; S.tierDraft=S.tier; go(0); });
     // step 0: plan
@@ -492,10 +504,10 @@
     q('toAn',function(){ toast('Opens Analytics'); });
     q('toNt',function(){ toast('Opens Notifications (/app/notifications)'); });
     document.querySelectorAll('[data-x]').forEach(function(b){ b.onclick=function(){ var k='promo'+b.dataset.x; S[k]=false; render(); toast('Card dismissed.',function(){ S[k]=true; render(); }); }; });
-    document.querySelectorAll('[data-lp]').forEach(function(b){ b.onclick=function(){ location.href='LandingPages_Polaris_v1.html#'+(b.dataset.lp==='bun'?'seg=bundles&':'')+'tab=lib'; }; });
     document.querySelectorAll('[data-q]').forEach(function(b){ b.onclick=function(){ var a=$('fa'+b.dataset.q), open=a.classList.contains('hide'); a.classList.toggle('hide',!open); b.setAttribute('aria-expanded',open); b.classList.toggle('open',open); }; });
   }
   $('mkPM').addEventListener('click',function(){ location.href=pmHref(); });
+  $('pmBtn').addEventListener('click',function(){ location.href=pmHref(); });
   $('hc').addEventListener('click',function(){ toast('Opens the Help center'); });
   $('gtBtn').addEventListener('click',function(e){ e.stopPropagation(); var m=$('fmenu'), o=m.classList.toggle('hide'); this.setAttribute('aria-expanded',!o); });
   document.addEventListener('click',function(e){ if(!e.target.closest('#fhelp')) $('fmenu').classList.add('hide'); });

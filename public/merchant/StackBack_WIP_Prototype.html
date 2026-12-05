@@ -181,11 +181,12 @@ var S = function(label,path,note,kind){ return {label:label,path:path,note:note|
 var MODULES = [
  { id:'home', label:'Home', icon:'home', slot:false, status:'wip',
    sub:'Onboarding for a new store, a working dashboard after that. No nav slot: the app-name row above is the Home link.',
-   next:'Review Home v1 (one screen, Polaris web components). Plan Maker v1 is approved.',
+   next:'Home v1 approved 2026-12-05 as the app home: onboarding stepper, then the dashboard. Plan Maker opens from its header.',
    screens:[
+     S('Home: onboarding and dashboard','/merchant/Polaris/Home_Polaris_v1.html','v1, approved 2026-12-05. One screen: 7-step setup (store, first plan, widget, portal, orders and payments, billing, go live), then the dashboard once live or every step is done or skipped.'),
      S('Plan Maker','/merchant/Polaris/PlanMaker_Polaris_v1.html','v1, approved 2026-12-04. Reads paid orders, suggests subscriptions and bundles with purchase options from onboarding, creates drafts, publishes.')
    ],
-   todo:['Home v1 (single screen, top stepper) pending review: /merchant/Polaris/Home_Polaris_v1.html','Home v2 (maxima) parked: /merchant/Polaris/Home_Polaris_v2.html, use only when called for','Dev confirms for Home are open in the tracker'] },
+   todo:['Home v2 (maxima) parked: /merchant/Polaris/Home_Polaris_v2.html, use only when called for','Dev confirms for Home are open in the tracker'] },
 
  { id:'plans', label:'Plans', icon:'plans', slot:true, status:'wip',
    sub:'Everything you sell through StackBack. One plan can generate many subscriptions.',
