@@ -1156,6 +1156,7 @@ document.addEventListener('focusin',function(e){ var t=e.target.closest('.tip');
 document.addEventListener('focusout',function(e){ var t=e.target.closest('.tip'); if(t) t.classList.remove('open'); });
 
 renderGlobal(); renderBranding(); renderWidgetList(); renderWidget(); renderPortal(); renderSurface('storefront'); renderSurface('portal'); show('branding');
+(function(){ var m=location.hash.match(/scr=(\w+)/); if(!m) return; if(m[1]==='portal') renderPortal(); show(m[1]); var t=location.hash.match(/tab=(\w+)/); if(t){ var b=document.querySelector('[data-tab="'+t[1]+'"]'); if(b) b.click(); } })();
 </script>
 </body>
 </html>

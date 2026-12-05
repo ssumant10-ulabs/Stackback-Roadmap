@@ -27,7 +27,7 @@
   .navApp{display:flex;align-items:center;gap:9px;height:32px;padding:0 8px;border-radius:8px;font-weight:600;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04);margin-top:2px}
   .navApp .logo{width:20px;height:20px;border-radius:5px;background:var(--p-primary);display:grid;place-items:center;color:#fff;font-size:11px;flex:none}
   .navApp .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#8a8a8a}
-  .navSub{display:flex;align-items:center;height:30px;padding:0 8px 0 34px;border-radius:8px;color:var(--p-muted);font-size:13px;cursor:pointer}
+  .navSub{display:flex;align-items:center;height:30px;padding:0 8px 0 34px;border-radius:8px;color:var(--p-muted);font-size:13px;cursor:pointer;text-decoration:none}
   .navSub:hover{background:#dedede;color:var(--p-ink)}
   .navSub.sel{color:var(--p-ink);font-weight:500}
   .navGap{flex:1}
@@ -369,6 +369,7 @@
   .ladrow .x{background:none;border:0;color:var(--p-muted);cursor:pointer;font-size:12px;padding:2px 4px}
   /* v3b: badge colour */
   .hide{display:none !important}
+  a.navApp{text-decoration:none;color:inherit}
 </style>
 <!-- bare mode: when embedded in the WIP prototype shell, hide this file's own admin chrome
 so the shell is not drawn twice. Standalone viewing is unaffected. -->
@@ -490,15 +491,20 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16h12M6 16V9m4 7V5m4 11v-4"/></svg>Analytics</div>
     <div class="navSec">Sales channels<span class="chev">&#8250;</span></div>
     <div class="navSec">Apps<span class="chev">&#8250;</span></div>
-    <div class="navApp"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></div>
-    <div class="navSub">Manage Purchase Options</div>
-    <div class="navSub">Purchase Contracts</div>
-    <div class="navSub">One-Time Orders</div>
-    <div class="navSub">Orders</div>
-    <div class="navSub">Payment Reminders</div>
+    <a class="navApp" href="Home_Polaris_v1.html"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></a>
+    <a class="navSub" href="../PurchaseOptions_Listing_v13.html">Plans</a>
+    <a class="navSub" href="Subscriptions_Polaris_v1.html">Subscriptions</a>
+    <a class="navSub" href="Orders_Polaris_v5.html">Orders</a>
+    <a class="navSub" href="PaymentReminders_Polaris_v6.html">Payment reminders</a>
+    <a class="navSub" href="AutoPay_Polaris_v1.html">AutoPay</a>
+    <a class="navSub" href="Inventory_Polaris_v4.html">Inventory</a>
     <div class="navSub">Customers</div>
-    <div class="navSub sel">Widgets</div>
-    <div class="navSub">View more</div>
+    <a class="navSub sel" href="Widgets_Polaris_v1.html" aria-current="page">Widget</a>
+    <a class="navSub" href="Branding_Polaris_v2.html#scr=portal">Portal</a>
+    <a class="navSub" href="LandingPages_Polaris_v1.html">Landing pages</a>
+    <div class="navSub">Analytics</div>
+    <div class="navSub">Settings</div>
+    <div class="navSub">Billing</div>
     <div class="navGap"></div>
     <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v2m0 10v2m7-7h-2M5 10H3m12.5-5-1.5 1.5M6 14l-1.5 1.5m11 0L14 14M6 6 4.5 4.5"/></svg>Settings</div>
   </aside>

@@ -120,7 +120,9 @@
   .ki .kl{font-size:12px;color:#616161;text-decoration:underline dotted #c9c9c9;text-underline-offset:3px}
   .ki .kr{display:flex;align-items:center;gap:8px}.ki .kr b{font-size:16px;font-weight:650;color:#303030}.ki .kr b.rk{color:#8e1f0b}
   .ki .kr em{font-style:normal;font-size:12px;color:#616161}.ki .ks{font-size:12px;color:#8a8a8a}
-  .kmore{appearance:none;border:0;border-top:1px solid #ebebeb;background:none;width:100%;font:inherit;font-size:12.5px;color:#616161;padding:9px 16px;text-align:left;cursor:pointer}.kmore:hover{background:#f7f7f7;color:#303030}
+  .kmore{appearance:none;border:0;border-top:1px solid #ebebeb;background:none;width:100%;font:inherit;font-size:13px;font-weight:550;color:#303030;padding:8px 16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:0 0 12px 12px}.kmore:hover{background:#f7f7f7}.kmore svg{transition:transform .15s}.kmore.on svg{transform:rotate(180deg)}
+  .tks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.tk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#4a4a4a}.tk i{width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+  .o5t{display:flex;align-items:center;gap:8px;margin-bottom:2px}
   .kemp{border-top:1px solid #ebebeb;padding:9px 16px;font-size:12.5px;color:#8a8a8a}
   .emp{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:18px 8px 6px}
   .kps{display:grid;grid-template-columns:repeat(4,1fr);padding:4px 0 14px}
@@ -145,6 +147,7 @@
   .demo button.on{background:#fff;color:#1a1a1a}
   .demo .sep{width:1px;height:18px;background:#555}
   @media (max-width:760px){.mrow{grid-template-columns:1fr 1fr}.si{width:auto}.si .l{display:none}.si.on .l{display:block;position:absolute;margin-top:32px;white-space:nowrap}.si{position:relative}.stp{padding-bottom:30px}.stp .ln{min-width:6px}.srow{grid-template-columns:10px 1fr;}.srow .v,.srow .a{grid-column:2}}
+  a.navApp{text-decoration:none;color:inherit}
 </style>
 <script>if(/bare/.test(location.search+location.hash))document.documentElement.classList.add("bare");</script>
 <style>html.bare .navL,html.bare .appbar{display:none!important}html.bare .admin{min-height:0}html.bare,html.bare body{background:#f1f1f1}</style>
@@ -163,16 +166,16 @@
     <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16h12M6 16V9m4 7V5m4 11v-4"/></svg>Analytics</div>
     <div class="navSec">Sales channels<span class="chev">&#8250;</span></div>
     <div class="navSec">Apps<span class="chev">&#8250;</span></div>
-    <div class="navApp" style="cursor:pointer"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></div>
-    <!-- Twelve flat items, ordered by data lineage, per the locked IA. Subscriptions is item 2. -->
+    <a class="navApp" href="Home_Polaris_v1.html"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></a>
     <a class="navSub" href="../PurchaseOptions_Listing_v13.html">Plans</a>
-    <div class="navSub">Subscriptions</div>
+    <a class="navSub" href="Subscriptions_Polaris_v1.html">Subscriptions</a>
     <a class="navSub" href="Orders_Polaris_v5.html">Orders</a>
     <a class="navSub" href="PaymentReminders_Polaris_v6.html">Payment reminders</a>
+    <a class="navSub" href="AutoPay_Polaris_v1.html">AutoPay</a>
     <a class="navSub" href="Inventory_Polaris_v4.html">Inventory</a>
     <div class="navSub">Customers</div>
     <a class="navSub" href="Widgets_Polaris_v1.html">Widget</a>
-    <div class="navSub">Portal</div>
+    <a class="navSub" href="Branding_Polaris_v2.html#scr=portal">Portal</a>
     <a class="navSub" href="LandingPages_Polaris_v1.html">Landing pages</a>
     <div class="navSub">Analytics</div>
     <div class="navSub">Settings</div>
@@ -251,13 +254,14 @@
     {n:1,k:'Your store',t:'Tell us what you sell and how customers pay'},
     {n:2,k:'First plan',t:'Create your first plan'},
     {n:3,k:'Widget',t:'Put the widget on your live theme'},
-    {n:4,k:'Portal',t:'Add the customer portal to your menu'},
+    {n:4,k:'Portal',t:'Set up the customer portal'},
     {n:5,k:'Orders and payments',t:'Set up orders and payments'},
     {n:6,k:'Go live',t:'See it live on your store'}
   ];
   var ORDER=[1,2,3,4,5,0,6];
   function stepOf(id){ return STEPS.filter(function(x){ return x.n===id; })[0]; }
   function pos(id){ return ORDER.indexOf(id); }
+  var PTOK=[['Primary','#414217'],['Secondary','#F7941D'],['Accent','#FF4D8D'],['Text','#1A1A1A'],['Background','#FFF8E3'],['Cards','#FFFFFF']];
   function dashOn(){ return hasData()||ORDER.every(function(id){ return id===6||S.done[id]||S.skipped[id]; }); }
   function nDone(){ var c=0; for(var i=0;i<=6;i++) if(S.done[i]) c++; return c; }
   function isLive(){ return nDone()===7; }
@@ -319,8 +323,9 @@
         '<div class="acts"><s-button variant="primary" id="th">Add widget to my theme</s-button><s-button id="chk3">Check again</s-button><s-button variant="tertiary" href="Widgets_Polaris_v1.html#tab=lib">Choose widget template</s-button></div>';
     }
     if(n===4){
-      if(S.done[4]) return '<s-text>A <b>Manage subscriptions</b> link is in your Main menu.</s-text><div class="acts"><s-button tone="critical" id="rm4">Remove from menu</s-button></div>';
-      return '<s-paragraph>Subscribers pause, skip, swap and cancel from the portal. We add a Manage subscriptions link to your Main menu.</s-paragraph><div class="acts"><s-button variant="primary" id="add4">Add to Main menu for me</s-button><s-button variant="tertiary" id="nav4">Open navigation</s-button></div>';
+      var ptk='<div class="o5"><div class="o5t"><s-text type="strong">Portal colors</s-text><s-badge tone="success">Set from your theme</s-badge></div><div class="tks">'+PTOK.map(function(t){ return '<span class="tk"><i style="background:'+t[1]+'"></i>'+t[0]+'</span>'; }).join('')+'</div><s-text color="subdued">Read from Dawn on install. Landing pages use the same colors.</s-text><div class="acts"><s-button href="Branding_Polaris_v2.html#scr=portal&tab=ptset">Edit colors</s-button></div></div>';
+      if(S.done[4]) return '<div class="o5"><s-text>A <b>Manage subscriptions</b> link is in your Main menu.</s-text><div class="acts"><s-button tone="critical" id="rm4">Remove from menu</s-button></div></div>'+ptk;
+      return '<div class="o5"><s-paragraph>Subscribers pause, skip, swap and cancel from the portal. We add a Manage subscriptions link to your Main menu.</s-paragraph><div class="acts"><s-button variant="primary" id="add4">Add to Main menu for me</s-button><s-button variant="tertiary" id="nav4">Open navigation</s-button></div></div>'+ptk;
     }
     if(n===5){
       var rz;
@@ -382,7 +387,7 @@
     return '<s-section padding="none"><div class="sthd"><div class="rngw"><s-select label="Date range" id="rng"><s-option value="7"'+(S.range==='7'?' selected':'')+'>Last 7 days</s-option><s-option value="30"'+(S.range==='30'?' selected':'')+'>Last 30 days</s-option><s-option value="90"'+(S.range==='90'?' selected':'')+'>Last 90 days</s-option></s-select></div><span class="grow"></span><s-button id="toAn">View analytics</s-button></div>'+
       '<div class="kst">'+M.map(function(m){ return '<div class="ki"><span class="kl">'+m.l+'</span><span class="kr"><b>'+(d?m.v:'0')+'</b>'+(d?spk(m.s)+'<em class="'+(m.down?'dn':'up')+'">'+m.d+'</em>':'')+'</span></div>'; }).join('')+'</div>'+
       (d&&S.more?'<div class="kst mo">'+MO.map(function(m){ return '<div class="ki"><span class="kl">'+m[0]+'</span><span class="kr"><b'+(m[3]?' class="rk"':'')+'>'+m[1]+'</b></span><span class="ks">'+m[2]+'</span></div>'; }).join('')+'</div>':'')+
-      (d?'<button type="button" class="kmore" id="kMore" aria-expanded="'+S.more+'">'+(S.more?'View less':'View more: collected, due, at risk, GMV')+'</button>':'<div class="kemp">Numbers show once your first subscription sells.</div>')+
+      (d?'<button type="button" class="kmore'+(S.more?' on':'')+'" id="kMore" aria-expanded="'+S.more+'">'+(S.more?'View less':'View more')+'<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'<div class="kemp">Numbers show once your first subscription sells.</div>')+
     '</s-section>';
   }
   var LPLANS=[['Plant Milk Weekly','Subscription',['Pay as you go','AutoPay'],4,186],['Cold Brew Monthly','Subscription',['Prepaid'],1,122],['Fresh Juice Subscription','Subscription',['Prepaid','AutoPay','Partial prepaid'],3,68],['Juice Starter Box','Bundle',['Prepaid'],5,36]];

@@ -201,7 +201,9 @@ var MODULES = [
  { id:'subs', label:'Subscriptions', icon:'subs', slot:true, status:'ship',
    sub:'The agreements customers hold. Each carries a contract code and generates orders over time.',
    next:'Rename the module and retire the two order aliases. No new screen work.',
-   screens:[],
+   screens:[
+     S('Subscriptions','/merchant/Polaris/Subscriptions_Polaris_v1.html','v1. The subscription list and contract detail, in Polaris web components.')
+   ],
    todo:['Shipped and in use, but never redesigned','Two alias routes still redirect here and block the rename','The two contract-detail routes are named for orders, which is the exact confusion the naming rule exists to prevent'] },
 
  { id:'orders', label:'Orders', icon:'orders', slot:true, status:'wip',
@@ -250,8 +252,10 @@ var MODULES = [
 
  { id:'land', label:'Landing Pages', icon:'land', slot:true, status:'ship',
    sub:'Standalone pages per product, bundle or flash sale.',
-   next:'Retire the alias route. No design work outstanding.',
-   screens:[],
+   next:'Retire the alias route. List redesign in review.',
+   screens:[
+     S('Landing pages','/merchant/Polaris/LandingPages_Polaris_v1.html','v1 2026-12-05. Subscription pages and Bundle pages; search, template and status filters, pagination; bulk publish and unpublish; plan dropdown and Edit per page; Edit colors opens portal colours.')
+   ],
    todo:['The most complete module here. Five shipped routes, one alias to remove, nothing designed-but-unbuilt.'] },
 
  { id:'chart', label:'Analytics', icon:'chart', slot:true, status:'open',

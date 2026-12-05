@@ -27,7 +27,7 @@
   .navApp{display:flex;align-items:center;gap:9px;height:32px;padding:0 8px;border-radius:8px;font-weight:600;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04);margin-top:2px}
   .navApp .logo{width:20px;height:20px;border-radius:5px;background:var(--p-primary);display:grid;place-items:center;color:#fff;font-size:11px;flex:none}
   .navApp .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#8a8a8a}
-  .navSub{display:flex;align-items:center;height:30px;padding:0 8px 0 34px;border-radius:8px;color:var(--p-muted);font-size:13px;cursor:pointer}
+  .navSub{display:flex;align-items:center;height:30px;padding:0 8px 0 34px;border-radius:8px;color:var(--p-muted);font-size:13px;cursor:pointer;text-decoration:none}
   .navSub:hover{background:#dedede;color:var(--p-ink)}
   .navSub.sel{color:var(--p-ink);font-weight:500}
   .navGap{flex:1}
@@ -64,6 +64,7 @@
   .toast button{background:none;border:0;color:#bbb;cursor:pointer;font-size:13px}
   .toast .undo{color:#fff!important;font-weight:600;text-decoration:underline}
   .hide{display:none !important}
+  a.navApp{text-decoration:none;color:inherit}
 </style>
 <!-- bare mode: when embedded in the WIP prototype shell, hide this file's own admin chrome
 so the shell is not drawn twice. Standalone viewing is unaffected. -->
@@ -79,14 +80,18 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   .wfilt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 16px 12px}
   .wfilt .fq{flex:1 1 240px;min-width:200px}
   .wfilt .fs{flex:0 0 172px}
-  .wrow{display:grid;grid-template-columns:24px minmax(190px,1.4fr) 140px minmax(170px,1.1fr) 112px 104px 40px;gap:12px;align-items:center;min-height:48px;padding:10px 16px;border-bottom:1px solid var(--p-line2);font-size:13px}
+  .wrow{display:grid;grid-template-columns:24px minmax(190px,1.4fr) 140px minmax(170px,1.1fr) 112px 64px 40px;gap:12px;align-items:center;min-height:48px;padding:10px 16px;border-bottom:1px solid var(--p-line2);font-size:13px}
   .wrow:last-child{border-bottom:0}
   .wrow.on{background:#f7f7f7}
   .wrow.hd{font-size:12px;font-weight:600;color:var(--p-muted);background:#f7f7f7;padding:7px 16px;min-height:0}
   .wrow.bulk{padding:5px 16px}
   .wrow.bulk .bk{grid-column:2 / -1;display:flex;align-items:center;gap:8px}
   .wrow.bulk .bk b{color:var(--p-ink);margin-right:4px}
-  .wupd{color:var(--p-muted);white-space:nowrap}
+  .wpick{display:flex;align-items:center;gap:8px;max-width:100%;box-sizing:border-box;border:1px solid #d4d4d4;border-radius:8px;background:#fff;padding:5px 10px;font:inherit;font-size:12.5px;color:var(--p-ink);cursor:pointer;text-align:left}
+  .wpick:hover{border-color:#8a8a8a;background:#fafafa}.wpick .wn{font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpick .cv{color:var(--p-faint);font-size:12px}
+  .wpick .dr{font-size:11px;color:#00527c;font-weight:600}
+  .edh{font-size:13px;font-weight:600;margin-bottom:6px}.edp{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}.edp em{font-style:normal;font-size:11px;color:#00527c;font-weight:600}
+  .edn{font-size:12px;color:var(--p-muted);margin-top:4px}.edl{display:flex;gap:8px;flex-wrap:wrap}
   .pgb{display:flex;gap:6px}
   .wprod{min-width:0}
   .wprod .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -233,16 +238,20 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16h12M6 16V9m4 7V5m4 11v-4"/></svg>Analytics</div>
     <div class="navSec">Sales channels<span class="chev">&#8250;</span></div>
     <div class="navSec">Apps<span class="chev">&#8250;</span></div>
-    <div class="navApp"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></div>
-    <div class="navSub">Manage Purchase Options</div>
-    <div class="navSub">Purchase Contracts</div>
-    <div class="navSub">One-Time Orders</div>
-    <div class="navSub">Orders</div>
-    <div class="navSub">Payment Reminders</div>
+    <a class="navApp" href="Home_Polaris_v1.html"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></a>
+    <a class="navSub" href="../PurchaseOptions_Listing_v13.html">Plans</a>
+    <a class="navSub" href="Subscriptions_Polaris_v1.html">Subscriptions</a>
+    <a class="navSub" href="Orders_Polaris_v5.html">Orders</a>
+    <a class="navSub" href="PaymentReminders_Polaris_v6.html">Payment reminders</a>
+    <a class="navSub" href="AutoPay_Polaris_v1.html">AutoPay</a>
+    <a class="navSub" href="Inventory_Polaris_v4.html">Inventory</a>
     <div class="navSub">Customers</div>
-    <div class="navSub">Widgets</div>
-    <div class="navSub sel">Landing pages</div>
-    <div class="navSub">View more</div>
+    <a class="navSub" href="Widgets_Polaris_v1.html">Widget</a>
+    <a class="navSub" href="Branding_Polaris_v2.html#scr=portal">Portal</a>
+    <a class="navSub sel" href="LandingPages_Polaris_v1.html" aria-current="page">Landing pages</a>
+    <div class="navSub">Analytics</div>
+    <div class="navSub">Settings</div>
+    <div class="navSub">Billing</div>
     <div class="navGap"></div>
     <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v2m0 10v2m7-7h-2M5 10H3m12.5-5-1.5 1.5M6 14l-1.5 1.5m11 0L14 14M6 6 4.5 4.5"/></svg>Settings</div>
   </aside>
@@ -252,6 +261,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
 
     <s-page heading="Landing pages" inline-size="large">
       <s-button slot="primary-action" variant="primary" id="newBtn">Create landing page</s-button>
+      <s-button slot="secondary-actions" href="Branding_Polaris_v2.html#scr=portal&tab=ptset">Edit colors</s-button>
       <div class="wgwrap">
         <div><span class="seg" id="segBar"><button data-seg="sub" class="on">Subscription pages<span class="sc" id="cSub"></span></button><button data-seg="bun">Bundle pages<span class="sc" id="cBun"></span></button></span></div>
         <div class="card">
@@ -280,6 +290,18 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   <s-button slot="secondary-actions" commandfor="pubModal" command="--hide">Cancel</s-button>
   <s-button slot="primary-action" variant="primary" id="pubGo" commandfor="pubModal" command="--hide">Publish</s-button>
 </s-modal>
+<s-modal id="edModal" heading="Edit page">
+  <s-stack gap="base">
+    <s-text-field label="Page name" id="edName"></s-text-field>
+    <div id="edPlans"></div>
+    <s-text id="edErr" tone="critical"></s-text>
+    <div class="edl"><s-button id="edDesign">Edit design</s-button><s-button variant="tertiary" href="Branding_Polaris_v2.html#scr=portal&tab=ptset">Edit colors</s-button></div>
+  </s-stack>
+  <s-button slot="secondary-actions" commandfor="edModal" command="--hide">Cancel</s-button>
+  <s-button slot="primary-action" variant="primary" id="edGo">Save</s-button>
+</s-modal>
+<s-button class="hide" id="edHide" commandfor="edModal" command="--hide"></s-button>
+<s-button class="hide" id="edOpen" commandfor="edModal" command="--show"></s-button>
 <s-modal id="utmModal" heading="Copy link with UTM">
   <s-stack gap="base">
     <s-text-field label="utm_source" id="utmSrc" placeholder="facebook"></s-text-field>
@@ -485,12 +507,14 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   window.addEventListener('resize', function(){ refit(); });
 
   // ---------- Your pages ----------
+  function plansOf(p){ var pr=prod(p.pid); return (p.pl||pr.plans).slice().sort(function(a,b){ return (PLANS[a].draft?1:0)-(PLANS[b].draft?1:0); }); }
   function sellsHtml(p){
     var t=tpl(p.k);
     if(t.sells==='product'){
       var pr=prod(p.pid), po=pr.plans.slice().sort(function(a,b){ return (PLANS[a].draft?1:0)-(PLANS[b].draft?1:0); });
+      po=plansOf(p);
       return '<span class="ptx" title="'+esc(pr.t)+'">'+esc(pr.t)+'</span>'
-        +po.map(function(id){ return '<span class="pchip" title="'+esc(PLANS[id].n)+'">'+esc(PLANS[id].n)+(PLANS[id].draft?'<span class="dr">Draft</span>':'')+'</span>'; }).join('')
+        +'<button class="wpick" data-pl="'+p.id+'" aria-label="Change plans on '+esc(p.n)+'"><span class="wn">'+(po.length>1?'All plans ('+po.length+')':esc(PLANS[po[0]].n))+'</span>'+(po.some(function(id){ return PLANS[id].draft; })?'<span class="dr">Draft</span>':'')+'<span class="cv">&#9662;</span></button>'
         +(allDraft(pr)?'<span class="wwarn">Plan is a draft: page shows nothing until it goes live.</span>':'');
     }
     if(t.sells==='none') return '<span class="pchip">Products and bundles</span><span class="mp">Every one with a landing page</span>';
@@ -529,7 +553,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       +'<div>'+esc(tpl(p.k).n)+'</div>'
       +'<div class="pchips">'+sellsHtml(p)+'</div>'
       +'<div class="stt"><span class="statusdot" style="background:'+s.c+'"></span>'+s.l+'</div>'
-      +'<div class="wupd" title="'+esc(new Date(p.up).toLocaleString('en-US'))+'">'+rel(p.up)+'</div>'
+      +'<div><s-button data-act="edp" data-id="'+p.id+'">Edit</s-button></div>'
       +'<div>'+menuHtml(p)+'</div></div>';
   }
   // ---------- filters, sort, pagination, selection ----------
@@ -552,7 +576,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     $('wfilt').innerHTML='<div class="fq"><s-search-field id="fQ" label="Search pages" labelAccessibilityVisibility="exclusive" placeholder="Search by page or '+(SEG==='sub'?'product':'bundle')+' name"></s-search-field></div>'
       +'<div class="fs"><s-select id="fFam" label="Template" labelAccessibilityVisibility="exclusive"><s-option value="all">All templates</s-option>'+FAMS[SEG].map(function(f){ return '<s-option value="'+f[0]+'">'+f[1]+'</s-option>'; }).join('')+'</s-select></div>'
       +'<div class="fs"><s-select id="fSt" label="Status" labelAccessibilityVisibility="exclusive"><s-option value="all">All statuses</s-option><s-option value="pub">Published</s-option><s-option value="off">Unpublished</s-option></s-select></div>'
-      +'<div class="fs"><s-select id="fSort" label="Sort by" labelAccessibilityVisibility="exclusive"><s-option value="new">Last updated</s-option><s-option value="old">Oldest updated</s-option><s-option value="name">Page name A-Z</s-option></s-select></div>'
+      +'<div class="fs"><s-select id="fSort" label="Sort by" labelAccessibilityVisibility="exclusive"><s-option value="new">Newest first</s-option><s-option value="old">Oldest first</s-option><s-option value="name">Page name A-Z</s-option></s-select></div>'
       +'<s-button variant="tertiary" id="fClr">Clear all</s-button>';
     [['fQ','q'],['fFam','fam'],['fSt','st'],['fSort','sort']].forEach(function(a){
       var el=$(a[0]);
@@ -565,7 +589,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   function headHtml(){
     var cb='<span><s-checkbox id="selAll" accessibilityLabel="Select all pages shown"></s-checkbox></span>';
     if(SEL.length) return '<div class="wrow hd bulk">'+cb+'<span class="bk"><b>'+SEL.length+' selected</b><s-button data-bulk="pub">Publish</s-button><s-button data-bulk="off">Unpublish</s-button><s-button data-bulk="del" tone="critical">Delete</s-button></span></div>';
-    return '<div class="wrow hd">'+cb+'<span>Page</span><span>Template</span><span>Sells</span><span>Status</span><span>Last updated</span><span></span></div>';
+    return '<div class="wrow hd">'+cb+'<span>Page</span><span>Template</span><span>Sells</span><span>Status</span><span></span><span></span></div>';
   }
   function render(){
     if(barSeg!==SEG) buildBar();
@@ -794,6 +818,28 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     render();
     toast(on ? p.n+' is published.'+(moved.length?' '+moved.join(', ')+' is now unpublished.':'') : p.n+' is unpublished.', function(){ restore(snap); });
   });
+  var edId=null;
+  function openEdit(p){
+    edId=p.id; var t=tpl(p.k);
+    $('edModal').setAttribute('heading','Edit '+p.n);
+    $('edName').value=p.n; $('edErr').textContent='';
+    if(t.sells==='product'){
+      var pr=prod(p.pid), cur=plansOf(p);
+      $('edPlans').innerHTML='<div class="edh">Plans on this page</div>'+pr.plans.map(function(id){ return '<label class="edp"><input type="checkbox" class="edc" value="'+id+'"'+(cur.indexOf(id)>-1?' checked':'')+' /> <span>'+esc(PLANS[id].n)+(PLANS[id].draft?' <em>Draft</em>':'')+'</span></label>'; }).join('')+'<div class="edn">'+esc(pr.t)+' is in '+pr.plans.length+' plan'+(pr.plans.length>1?'s':'')+'. Change plans in Plans.</div>';
+    } else $('edPlans').innerHTML='';
+    ovl('edModal', true);
+  }
+  $('edDesign').addEventListener('click', function(){ var p=page(edId); if(p) toast('Opens the page customizer for '+p.n+'.'); });
+  $('edGo').addEventListener('click', function(){
+    var p=page(edId); if(!p) return;
+    var nm=String($('edName').value||'').trim(); if(!nm){ $('edErr').textContent='Enter a page name.'; return; }
+    var cs=[].slice.call(document.querySelectorAll('.edc')), pl=cs.filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
+    if(cs.length && !pl.length){ $('edErr').textContent='Pick at least one plan.'; return; }
+    var snap={n:p.n, pl:p.pl};
+    p.n=nm; if(cs.length) p.pl=pl.length===prod(p.pid).plans.length?null:pl;
+    ovl('edModal', false); render();
+    toast(nm+' saved.', function(){ p.n=snap.n; p.pl=snap.pl; render(); });
+  });
   function askDelete(p){
     pending=p.id; bulk=null;
     $('delModal').setAttribute('heading', 'Delete '+p.n+'?');
@@ -887,6 +933,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   $('newBtn').addEventListener('click', function(){ openPicker({}); });
   document.addEventListener('click', function(e){
     if(!e.target.closest) return;
+    var pl=e.target.closest('[data-pl]'); if(pl){ openEdit(page(pl.dataset.pl)); return; }
     var a=e.target.closest('[data-act]');
     if(a){
       var p=page(a.dataset.id); if(!p) return;
@@ -895,6 +942,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       else if(act==='cp') copyLink(p);
       else if(act==='utm') askUtm(p);
       else if(act==='ed') toast('Opens the page customizer for '+p.n+'.');
+      else if(act==='edp') openEdit(p);
       else if(act==='pub') askPublish(p);
       else if(act==='del') askDelete(p);
       return;
