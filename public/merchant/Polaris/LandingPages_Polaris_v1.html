@@ -47,8 +47,6 @@
   .calc{border:1px solid var(--p-line);background:#f7f7f7;border-radius:9px;padding:11px 13px;font-size:12.5px;color:var(--p-muted)}
   .lnk{background:none;border:0;color:var(--p-link);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:3px;text-align:left}
   .statusdot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
-  .badge2{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:1px 8px;font-size:11.5px;font-weight:600}
-  .badge2.sub{background:#ededed;color:#5c5c5c}
   .mback{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px}
   .modal{background:#fff;border-radius:14px;width:640px;max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:84vh}
   .mhdr{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--p-line2)}
@@ -74,12 +72,15 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
 <style>
   .wgwrap{display:flex;flex-direction:column;gap:16px}
   .wtop{display:flex;align-items:center;gap:16px;justify-content:space-between}
+  .wgwrap .card{margin-bottom:0}
+  .seg .sc{margin-left:6px;font-weight:500;opacity:.7}
+  .sh b{font-size:14px}
   .wtbl{border-top:1px solid var(--p-line)}
+  .wgrp{display:flex;gap:8px;align-items:baseline;padding:8px 16px;background:#fafafa;border-bottom:1px solid var(--p-line2);font-size:12px}
+  .wgrp b{font-weight:600}
   .wrow{display:grid;grid-template-columns:minmax(200px,1.4fr) 150px minmax(170px,1.1fr) 120px 40px;gap:14px;align-items:center;min-height:48px;padding:10px 16px;border-bottom:1px solid var(--p-line2);font-size:13px}
   .wrow:last-child{border-bottom:0}
   .wrow.hd{font-size:12px;font-weight:600;color:var(--p-muted);background:#f7f7f7;padding:7px 16px;min-height:0}
-  .wrow .num{text-align:right;font-variant-numeric:tabular-nums}
-  .wrow .num small{display:block;font-size:11px;color:var(--p-muted)}
   .wprod{min-width:0}
   .wprod .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wprod .m{font-size:12px;color:var(--p-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Menlo,monospace}
@@ -90,7 +91,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   .pchips .mp{font-size:11.5px;color:var(--p-muted)}
   .wwarn{font-size:11.5px;color:var(--p-attn);line-height:1.4}
   .stt{display:flex;align-items:center;gap:7px;white-space:nowrap}
-  .wempty{padding:24px 16px;color:var(--p-muted);text-align:center}
+  .wempty{padding:28px 16px;color:var(--p-muted);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+  .wempty b{color:var(--p-ink);font-size:14px}
+  .pchips .ptx{font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wpager{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--p-line2);font-size:12px;color:var(--p-muted)}
   /* library */
   .wlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:0 16px 16px}
@@ -244,13 +247,15 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     <s-page heading="Landing pages" inline-size="large">
       <s-button slot="primary-action" variant="primary" id="newBtn">Create landing page</s-button>
       <div class="wgwrap">
+        <div><span class="seg" id="segBar"><button data-seg="sub" class="on">Subscription pages<span class="sc" id="cSub"></span></button><button data-seg="bun">Bundle pages<span class="sc" id="cBun"></span></button></span></div>
         <div class="card">
-          <div class="cardpad wtop"><span class="seg" id="tabSeg"><button data-tab="pages" class="on">Your pages</button><button data-tab="lib">Templates</button></span><span class="help" id="topNote" style="margin:0"></span></div>
-          <div id="tabPages">
-            <div class="wtbl" id="wtbl"></div>
-            <div class="wpager" id="wpager"></div>
-          </div>
-          <div id="tabLib" class="hide"><div id="libWrap"></div></div>
+          <div class="cardpad wtop sh"><b>Your pages</b><span class="help" id="topNote"></span></div>
+          <div class="wtbl" id="wtbl"></div>
+          <div class="wpager" id="wpager"></div>
+        </div>
+        <div class="card" id="libCard">
+          <div class="cardpad wtop sh"><b>Templates</b><span class="help" id="libNote"></span></div>
+          <div id="libWrap"></div>
         </div>
       </div>
     </s-page>
@@ -311,7 +316,12 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     {k:'flash-sale',n:'Flash Sale',g:'bun',sells:'flash',best:'Time-boxed sales across days',show:'Day tabs, countdown, each window’s bundle, locked upcoming days'},
     {k:'gift-listing',n:'Gift Listing · Diwali',g:'list',sells:'none',fest:1,best:'A Diwali gift shop page',show:'Every product and bundle with a Diwali page, by category, gift notes, FAQ'}
   ];
-  var GRP={sub:'Single product subscription',bun:'Bundle',list:'Listing'};
+  // route split: Subscription pages = sub; Bundle pages = bun, plus list as a Storewide group (it lists both)
+  var GRP={sub:'Single product subscription',bun:'Bundle',list:'Storewide'};
+  var GNOTE={bun:'Fixed, Build your own box and flash sale bundles',list:'Lists every subscription and bundle page'};
+  var SEGS={sub:['sub'],bun:['bun','list']};
+  var SEGN={sub:'subscription',bun:'bundle'};
+  var SEG='sub';
   var SELLS={product:'One product in a plan',bundle:'One Fixed or Build your own box bundle',flash:'Flash-sale bundles, one per window',none:'Every product and bundle with a landing page'};
   var PLANS={
     mk:{n:'Plant Milk Weekly'},
@@ -334,12 +344,12 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     {c:1004,n:'Festive Flash Hamper',ty:'Fixed',flash:1}
   ];
   var PAGES=[
-    {id:1,n:'Cold Brew Monthly',k:'og-subscription',pid:'p15',h:'cold-brew-coffee',st:'pub',v:1240,c:38},
-    {id:2,n:'Almond Milk subscription',k:'subscription-v2-normal',pid:'p16',h:'almond-milk',st:'pub',v:860,c:21},
-    {id:3,n:'Diwali juice box',k:'surprise-box',pid:'p1',h:'organic-cold-pressed-juice',st:'off',v:0,c:0},
-    {id:4,n:'Juice Starter Box',k:'bundle-builder',b:[1001],h:'juice-starter-box',st:'off',v:410,c:9},
-    {id:5,n:'Weekend flash sale',k:'flash-sale',b:[1003],h:'weekend-flash-sale',st:'pub',v:2310,c:64},
-    {id:6,n:'Diwali gifts',k:'gift-listing',h:'diwali-gifts',st:'off',v:0,c:0}
+    {id:1,n:'Cold Brew Monthly',k:'og-subscription',pid:'p15',h:'cold-brew-coffee',st:'pub'},
+    {id:2,n:'Almond Milk subscription',k:'subscription-v2-normal',pid:'p16',h:'almond-milk',st:'pub'},
+    {id:3,n:'Diwali juice box',k:'surprise-box',pid:'p1',h:'organic-cold-pressed-juice',st:'off'},
+    {id:4,n:'Juice Starter Box',k:'bundle-builder',b:[1001],h:'juice-starter-box',st:'off'},
+    {id:5,n:'Weekend flash sale',k:'flash-sale',b:[1003],h:'weekend-flash-sale',st:'pub'},
+    {id:6,n:'Diwali gifts',k:'gift-listing',h:'diwali-gifts',st:'off'}
   ];
   var ST={pub:{l:'Published',c:'#29845a'},off:{l:'Unpublished',c:'#a8a8a8'}};
   var SHOP='freshsip.myshopify.com', NEXT=7;
@@ -361,7 +371,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   function allDraft(p){ return p.plans.length && p.plans.every(function(id){ return PLANS[id].draft; }); }
   function url(p){ return 'https://'+SHOP+'/apps/stackback-portal/lp/'+p.k+'/'+p.h; }
   function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80); }
-  function fmt(n){ return Number(n).toLocaleString('en-IN'); }
+  function segOf(k){ return tpl(k).g==='sub' ? 'sub' : 'bun'; }
+  function segTpls(sg){ return TPL.filter(function(t){ return SEGS[sg].indexOf(t.g)>-1; }); }
+  function segPages(sg){ return PAGES.filter(function(p){ return segOf(p.k)===sg; }); }
   function uniqHandle(base){ var h=base, i=2; while(PAGES.some(function(p){ return p.h===h; })) h=base+'-'+(i++); return h; }
   function b64u(o){ var bytes=new TextEncoder().encode(JSON.stringify(o)), bin=''; bytes.forEach(function(b){ bin+=String.fromCharCode(b); }); return btoa(bin).split('+').join('-').split('/').join('_').split('=').join(''); }
   function copy(text, msg){
@@ -435,19 +447,21 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     });
   }
   var thumbFits=[];
-  window.addEventListener('resize', function(){ thumbFits.forEach(function(f){ f(); }); });
+  window.addEventListener('resize', function(){ refit(); });
 
   // ---------- Your pages ----------
   function sellsHtml(p){
     var t=tpl(p.k);
     if(t.sells==='product'){
       var pr=prod(p.pid), po=pr.plans.slice().sort(function(a,b){ return (PLANS[a].draft?1:0)-(PLANS[b].draft?1:0); });
-      return po.map(function(id){ return '<span class="pchip" title="'+esc(PLANS[id].n)+'">'+esc(PLANS[id].n)+(PLANS[id].draft?'<span class="dr">Draft</span>':'')+'</span>'; }).join('')
-        +'<span class="mp">'+esc(pr.t)+'</span>'+(allDraft(pr)?'<span class="wwarn">Plan is a draft: page shows nothing until it goes live.</span>':'');
+      return '<span class="ptx" title="'+esc(pr.t)+'">'+esc(pr.t)+'</span>'
+        +po.map(function(id){ return '<span class="pchip" title="'+esc(PLANS[id].n)+'">'+esc(PLANS[id].n)+(PLANS[id].draft?'<span class="dr">Draft</span>':'')+'</span>'; }).join('')
+        +(allDraft(pr)?'<span class="wwarn">Plan is a draft: page shows nothing until it goes live.</span>':'');
     }
-    if(t.sells==='none') return '<span class="mp">Every product and bundle with a landing page</span>';
+    if(t.sells==='none') return '<span class="pchip">Products and bundles</span><span class="mp">Every one with a landing page</span>';
+    var n=p.b.length;
     return p.b.map(function(c){ var b=bun(c); return '<span class="pchip bn" title="'+esc(b.n)+'">'+esc(b.n)+'</span>'; }).join('')
-      +'<span class="mp">'+(t.sells==='flash' ? p.b.length+' window'+(p.b.length>1?'s':'') : esc(bun(p.b[0]).ty))+'</span>';
+      +'<span class="mp">'+(t.sells==='flash' ? 'Flash sale, '+n+' window'+(n>1?'s':'') : esc(bun(p.b[0]).ty))+'</span>';
   }
   function menuHtml(p){
     var m='mn'+p.id;
@@ -461,27 +475,39 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       +'<s-button data-act="del" data-id="'+p.id+'" tone="critical">Delete</s-button>'
       +'</s-menu>';
   }
+  function rowHtml(p){
+    var s=ST[p.st];
+    return '<div class="wrow" data-id="'+p.id+'">'
+      +'<div class="wprod"><div class="t">'+esc(p.n)+'</div><div class="m" title="'+esc(url(p))+'">/lp/'+esc(p.k)+'/'+esc(p.h)+'</div></div>'
+      +'<div>'+esc(tpl(p.k).n)+'</div>'
+      +'<div class="pchips">'+sellsHtml(p)+'</div>'
+      +'<div class="stt"><span class="statusdot" style="background:'+s.c+'"></span>'+s.l+'</div>'
+      +'<div>'+menuHtml(p)+'</div></div>';
+  }
   function render(){
-    var h='<div class="wrow hd"><span>Page</span><span>Template</span><span>Sells</span><span>Status</span><span></span></div>';
-    PAGES.forEach(function(p){
-      var s=ST[p.st];
-      h+='<div class="wrow" data-id="'+p.id+'">'
-        +'<div class="wprod"><div class="t">'+esc(p.n)+'</div><div class="m" title="'+esc(url(p))+'">/lp/'+esc(p.k)+'/'+esc(p.h)+'</div></div>'
-        +'<div>'+esc(tpl(p.k).n)+'</div>'
-        +'<div class="pchips">'+sellsHtml(p)+'</div>'
-        +'<div class="stt"><span class="statusdot" style="background:'+s.c+'"></span>'+s.l+'</div>'
-        +'<div>'+menuHtml(p)+'</div></div>';
-    });
-    if(!PAGES.length) h+='<div class="wempty">No landing pages yet. <button class="lnk" id="goLib">Browse templates</button></div>';
+    var ps=segPages(SEG), h='';
+    $('cSub').textContent=segPages('sub').length; $('cBun').textContent=segPages('bun').length;
+    document.querySelectorAll('#segBar button').forEach(function(x){ x.classList.toggle('on', x.dataset.seg===SEG); });
+    if(ps.length){
+      h='<div class="wrow hd"><span>Page</span><span>Template</span><span>Sells</span><span>Status</span><span></span></div>';
+      SEGS[SEG].forEach(function(g, i){
+        var gp=ps.filter(function(p){ return tpl(p.k).g===g; });
+        if(gp.length && i>0) h+='<div class="wgrp"><b>'+GRP[g]+'</b><span class="help">'+GNOTE[g]+'</span></div>';
+        gp.forEach(function(p){ h+=rowHtml(p); });
+      });
+    } else h='<div class="wempty"><b>No '+SEGN[SEG]+' pages yet</b><span>'+(SEG==='sub'?'Sell one product in a plan on its own page.':'Sell a bundle or a flash sale on its own page.')+'</span><s-button variant="primary" id="emptyGo">Create '+SEGN[SEG]+' page</s-button></div>';
     $('wtbl').innerHTML=h;
-    $('wpager').innerHTML = PAGES.length ? '<span>'+PAGES.length+' page'+(PAGES.length>1?'s':'')+'</span>' : '';
-    var live=PAGES.filter(function(p){ return p.st==='pub'; }).length;
-    $('topNote').textContent = live+' published. Pages live at /apps/stackback-portal/lp/ on your store.';
+    $('wpager').innerHTML = ps.length ? '<span>'+ps.length+' page'+(ps.length>1?'s':'')+'</span>' : '';
+    $('wpager').classList.toggle('hide', !ps.length);
+    var live=ps.filter(function(p){ return p.st==='pub'; }).length;
+    $('topNote').textContent = ps.length ? live+' published. Live at /apps/stackback-portal/lp/ on your store.'+(SEG==='sub'?' One live page per product.':'') : '';
+    $('libNote').textContent = SEG==='sub' ? 'Gift Listing lists both, so it sits in Bundle pages.' : '';
     renderLib();
   }
+  function setSeg(sg){ SEG=sg; render(); }
 
-  // ---------- Templates ----------
-  var libBuilt=false;
+  // ---------- Templates (rebuilt per segment; thumbnails need a visible width) ----------
+  var libSeg=null;
   function cardBody(t){
     var used=PAGES.filter(function(p){ return p.k===t.k; }).length;
     return '<div class="t">'+esc(t.n)+'</div>'
@@ -489,11 +515,12 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       +'<div class="wfoot"><span class="m">Used on '+used+' page'+(used===1?'':'s')+'</span><span class="wacts"><button class="lnk pvT" data-k="'+t.k+'">Preview</button><button class="lnk useT" data-k="'+t.k+'">Use template</button></span></div>';
   }
   function renderLib(){
-    if(!libBuilt && !$('tabLib').classList.contains('hide')){
-      libBuilt=true; thumbFits=[];
-      var w=$('libWrap'); w.innerHTML='';
-      Object.keys(GRP).forEach(function(g){
-        var hd=document.createElement('div'); hd.className='libh'; hd.innerHTML='<b>'+GRP[g]+'</b>'; w.appendChild(hd);
+    var w=$('libWrap');
+    if(libSeg!==SEG){
+      libSeg=SEG; thumbFits=[]; w.innerHTML='';
+      var gs=SEGS[SEG];
+      gs.forEach(function(g){
+        if(gs.length>1){ var hd=document.createElement('div'); hd.className='libh'; hd.innerHTML='<b>'+GRP[g]+'</b><span class="help">'+GNOTE[g]+'</span>'; w.appendChild(hd); }
         var grid=document.createElement('div'); grid.className='wlib'; w.appendChild(grid);
         TPL.filter(function(t){ return t.g===g; }).forEach(function(t){
           var c=document.createElement('div'); c.className='wcard'; c.dataset.k=t.k;
@@ -505,21 +532,16 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         });
       });
     }
-    [].slice.call(document.querySelectorAll('#tabLib .wcard')).forEach(function(c){ c.querySelector('.wbody').innerHTML=cardBody(tpl(c.dataset.k)); });
-  }
-  function showTab(tab){
-    document.querySelectorAll('#tabSeg button').forEach(function(x){ x.classList.toggle('on', x.dataset.tab===tab); });
-    $('tabPages').classList.toggle('hide', tab!=='pages'); $('tabLib').classList.toggle('hide', tab!=='lib');
-    renderLib();
+    [].slice.call(w.querySelectorAll('.wcard')).forEach(function(c){ c.querySelector('.wbody').innerHTML=cardBody(tpl(c.dataset.k)); });
   }
 
   // ---------- picker: template list next to a big preview, then a short create form ----------
-  // o.k = template, o.page = preview an existing page, o.from = duplicate this page to another product or bundle
+  // o.k = template (the list shows that template's segment only), o.page = preview an existing page
   function openPicker(o){
-    var pg=o.page ? page(o.page) : null, cur=pg ? pg.k : (o.k || TPL[0].k), view='desk';
+    var pg=o.page ? page(o.page) : null, cur=pg ? pg.k : (o.k || segTpls(SEG)[0].k), view='desk', sg=segOf(cur);
     var back=document.createElement('div'); back.className='mback';
     var list='';
-    if(!pg) Object.keys(GRP).forEach(function(g){ list+='<div class="pkgrp">'+GRP[g]+'</div>'+TPL.filter(function(t){ return t.g===g; }).map(function(t){ return '<button class="pkrow" data-k="'+t.k+'"><span class="rd"></span><span class="tx"><b>'+esc(t.n)+'</b><small>'+esc(t.best)+'</small></span></button>'; }).join(''); });
+    if(!pg) SEGS[sg].forEach(function(g){ list+='<div class="pkgrp">'+GRP[g]+'</div>'+TPL.filter(function(t){ return t.g===g; }).map(function(t){ return '<button class="pkrow" data-k="'+t.k+'"><span class="rd"></span><span class="tx"><b>'+esc(t.n)+'</b><small>'+esc(t.best)+'</small></span></button>'; }).join(''); });
     back.innerHTML='<div class="modal wpk" role="dialog" aria-modal="true"><div class="mhdr"><h3 id="pkTitle"></h3><button class="mclose" data-close="1" aria-label="Close">&#10005;</button></div>'
       +'<div class="pkbody'+(pg?' solo':'')+'" id="pkBody">'+(pg?'':'<div class="pklist">'+list+'</div>')
         +'<div class="pkstage"><div class="pkhead"><span class="pkwhat" id="pkWhat"></span><span class="seg sm" id="pkDev"><button data-v="desk" class="on">Desktop</button><button data-v="mob">Mobile</button></span></div><div class="lp-host" id="pkShow"></div></div></div>'
@@ -534,7 +556,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     function draw(){
       var t=tpl(cur);
       back.querySelectorAll('.pkrow').forEach(function(r){ r.classList.toggle('on', r.dataset.k===cur); });
-      back.querySelector('#pkTitle').textContent = pg ? 'Preview: '+pg.n : (o.from ? 'Duplicate '+page(o.from).n : 'Choose a template');
+      back.querySelector('#pkTitle').textContent = pg ? 'Preview: '+pg.n : 'Choose a '+SEGN[sg]+' template';
       back.querySelector('#pkWhat').innerHTML='<b>Shows</b> '+esc(t.show);
       if(pg){
         back.querySelector('#pkLeft').innerHTML='<span class="statusdot" style="background:'+ST[pg.st].c+'"></span>'+ST[pg.st].l+'<code title="'+esc(url(pg))+'">/lp/'+esc(pg.k)+'/'+esc(pg.h)+'</code>';
@@ -552,13 +574,13 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       var dv=e.target.closest('#pkDev button'); if(dv){ view=dv.dataset.v; back.querySelectorAll('#pkDev button').forEach(function(b){ b.classList.toggle('on', b===dv); }); drawStage(); return; }
       if(e.target.id==='pkCopy'){ copyLink(pg); return; }
       if(e.target.id==='pkEdit'){ toast('Opens the page customizer for '+pg.n+'.'); return; }
-      if(e.target.id==='pkUse'){ createForm(back, cur, o.from); return; }
+      if(e.target.id==='pkUse'){ createForm(back, cur); return; }
     });
-    if(o.form) createForm(back, cur, o.from);
+    if(o.form) createForm(back, cur);
   }
 
-  function createForm(back, k, fromId){
-    var t=tpl(k), from=fromId ? page(fromId) : null, body=back.querySelector('#pkBody');
+  function createForm(back, k){
+    var t=tpl(k), body=back.querySelector('#pkBody');
     var sells='';
     if(t.sells==='product'){
       var ps=inPlan();
@@ -573,19 +595,18 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     } else sells='<div class="calc">Lists every product and bundle that has a Diwali landing page.</div>';
     var fixedH = t.sells==='product';
     body.className='cform';
-    body.innerHTML='<div class="cfl"><div class="cfhd"><b>'+esc(t.n)+'</b><span class="help">'+esc(GRP[t.g])+(from?'. Design copied from '+esc(from.n)+'.':'')+'</span></div>'+sells
+    body.innerHTML='<div class="cfl"><div class="cfhd"><b>'+esc(t.n)+'</b><span class="help">'+esc(GRP[t.g])+'</span></div>'+sells
       +'<s-banner tone="warning" id="cfDraft" class="hide">Plan is a draft: page shows nothing until it goes live.</s-banner>'
       +'<s-text-field label="Page name" id="cfName"></s-text-field>'
       +'<s-text-field label="URL handle" id="cfHandle" prefix="/lp/'+esc(k)+'/" details="'+(fixedH?'Product pages use the product handle.':'Lowercase letters, numbers and single hyphens.')+'"></s-text-field>'
       +'<span class="help">Starts unpublished. Publish it from Your pages.</span></div>'
       +'<div class="cfr"><div class="lp-host" id="cfPrev"></div></div>';
-    back.querySelector('#pkTitle').textContent = from ? 'Duplicate '+from.n : 'New '+t.n+' page';
+    back.querySelector('#pkTitle').textContent = 'New '+t.n+' page';
     back.querySelector('#pkLeft').innerHTML='';
-    back.querySelector('#pkActs').innerHTML=(from?'':'<button class="pbtn" id="cfBack">Back</button>')+'<button class="pbtn" data-close="1">Cancel</button><button class="pbtn primary" id="cfGo"'+(back.querySelector('#cfNoB')?' disabled':'')+'>Create draft</button>';
+    back.querySelector('#pkActs').innerHTML='<button class="pbtn" id="cfBack">Back</button><button class="pbtn" data-close="1">Cancel</button><button class="pbtn primary" id="cfGo"'+(back.querySelector('#cfNoB')?' disabled':'')+'>Create draft</button>';
     var sel=body.querySelector('#cfSell'), nameF=body.querySelector('#cfName'), hF=body.querySelector('#cfHandle'), dr=body.querySelector('#cfDraft');
     var touchedN=false, touchedH=false;
     if(fixedH) hF.readOnly=true;
-    if(from){ nameF.value='Copy of '+from.n; touchedN=true; }
     // the picked item, or '' when none (the s-select value can be empty or not yet set)
     function val(){ var v=sel ? sel.value : ''; v=v==null ? '' : String(v); return (t.sells==='product' ? prod(v) : bun(v)) ? v : ''; }
     function prev(){ var v=val(), c=null; if(v && t.sells==='product'){ var p=prod(v); c={title:p.t, price:p.pr}; } else if(v) c={bundle:bun(v).n, title:nameF.value||bun(v).n}; else if(t.sells==='none') c={title:nameF.value}; place(body.querySelector('#cfPrev'), k, 'mob', c); }
@@ -611,7 +632,6 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     if(sel){ sel.addEventListener('change', onSell); sel.addEventListener('input', onSell); }
     nameF.addEventListener('input', function(){ touchedN=true; err(nameF,''); if(!fixedH && !touchedH) hF.value=slug(nameF.value); prev(); });
     hF.addEventListener('input', function(){ touchedH=true; err(hF,''); });
-    if(from && !fixedH && !touchedH) hF.value=uniqHandle(slug(nameF.value));
     prev();
     back.querySelector('#pkActs').addEventListener('click', function(e){
       if(e.target.id==='cfBack'){ back.remove(); openPicker({k:k}); return; }
@@ -629,10 +649,10 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         else if(PAGES.some(function(x){ return x.h===h; })){ err(hF, 'Another landing page uses this handle.'); ok=false; }
       }
       if(!ok) return;
-      var np={id:NEXT++, n:n, k:k, h:fixedH ? prod(v).h : h, st:'off', v:0, c:0};
+      var np={id:NEXT++, n:n, k:k, h:fixedH ? prod(v).h : h, st:'off'};
       if(t.sells==='product') np.pid=v; else if(t.sells!=='none') np.b=[+v];
       PAGES.unshift(np);
-      back.remove(); showTab('pages'); render();
+      back.remove(); setSeg(segOf(k));
       toast(n+' created, unpublished.', function(){ PAGES=PAGES.filter(function(x){ return x.id!==np.id; }); render(); toast('Page removed.'); });
     });
   }
@@ -695,18 +715,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     var p=page(pending), u=utmUrl(); ovl('utmModal', false);
     copy(u, p.st==='pub' ? 'Link with UTM copied.' : 'Link with UTM copied. It shows Not found until the page is published.');
   });
-  function duplicate(p){
-    var t=tpl(p.k);
-    // product and bundle pages are one per item per template, so the copy needs another item
-    if(t.sells==='product' || t.sells==='bundle'){ openPicker({k:p.k, from:p.id, form:1}); return; }
-    var np=Object.assign({}, p, {id:NEXT++, n:'Copy of '+p.n, h:uniqHandle(p.h+'-copy'), st:'off', v:0, c:0, b:p.b?p.b.slice():undefined});
-    PAGES.splice(PAGES.indexOf(p)+1, 0, np); render();
-    toast(np.n+' created as a draft.', function(){ PAGES=PAGES.filter(function(x){ return x.id!==np.id; }); render(); toast('Copy removed.'); });
-  }
-
   // ---------- wiring ----------
-  $('tabSeg').addEventListener('click', function(e){ var b=e.target.closest('[data-tab]'); if(b) showTab(b.dataset.tab); });
-  $('newBtn').addEventListener('click', function(){ openPicker({k:TPL[0].k}); });
+  $('segBar').addEventListener('click', function(e){ var b=e.target.closest('[data-seg]'); if(b && b.dataset.seg!==SEG) setSeg(b.dataset.seg); });
+  $('newBtn').addEventListener('click', function(){ openPicker({}); });
   document.addEventListener('click', function(e){
     if(!e.target.closest) return;
     var a=e.target.closest('[data-act]');
@@ -718,19 +729,22 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       else if(act==='utm') askUtm(p);
       else if(act==='ed') toast('Opens the page customizer for '+p.n+'.');
       else if(act==='pub') askPublish(p);
-      else if(act==='dup') duplicate(p);
       else if(act==='del') askDelete(p);
       return;
     }
-    if(e.target.id==='goLib'){ showTab('lib'); return; }
+    if(e.target.closest('#emptyGo')){ openPicker({}); return; }
     var u=e.target.closest('.useT'); if(u){ openPicker({k:u.dataset.k, form:1}); return; }
-    var c=e.target.closest('.pvT, #tabLib .wcard'); if(c) openPicker({k:c.dataset.k});
+    var c=e.target.closest('.pvT, #libWrap .wcard'); if(c) openPicker({k:c.dataset.k});
   });
-  render();
+  function refit(){ thumbFits.forEach(function(f){ f(); }); }
+  window.addEventListener('load', refit);
+  if(window.customElements) customElements.whenDefined('s-page').then(function(){ setTimeout(refit, 60); });
+  // #seg=bundles opens Bundle pages; #tab=lib scrolls to Templates; #tpl=<key> opens that template in its segment
   function fromHash(){
-    var hs=location.search+location.hash, m=hs.match(/tpl=([a-z0-9-]+)/);
-    if(/tab=lib/.test(hs) || m) showTab('lib');
-    if(m && tpl(m[1])){ document.querySelectorAll('.mback').forEach(function(x){ x.remove(); }); openPicker({k:m[1]}); }
+    var hs=location.search+location.hash, m=hs.match(/tpl=([a-z0-9-]+)/), t=m && tpl(m[1]);
+    setSeg(t ? segOf(t.k) : (/seg=bundles?\b/.test(hs) ? 'bun' : 'sub'));
+    if(/tab=lib/.test(hs) || t) setTimeout(function(){ $('libCard').scrollIntoView({block:'start'}); }, 0);
+    if(t){ document.querySelectorAll('.mback').forEach(function(x){ x.remove(); }); openPicker({k:t.k}); }
   }
   fromHash();
   window.addEventListener('hashchange', fromHash);

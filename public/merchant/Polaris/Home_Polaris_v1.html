@@ -69,9 +69,8 @@
   .phd .pn{font-size:12px;color:#616161;width:100%}
   .pnav{display:flex;align-items:center;margin-top:12px}
   .ln5{max-width:340px;margin-top:12px}
-  .srow{display:grid;grid-template-columns:10px 190px 1fr auto;gap:10px;align-items:center;margin-top:14px;padding:10px 12px;border:1px solid #e3e3e3;border-radius:10px;background:#fff}
-  .srow.bad{border-color:#f4b5a8;background:#fff6f4}
-  .srow.bad .k{color:#8e1f0b}
+  .srow{display:grid;grid-template-columns:10px 120px 1fr auto;gap:10px;align-items:center;margin-top:14px;padding:10px 12px;border:1px solid #e3e3e3;border-radius:10px;background:#fff}
+  .srow.bad{border-color:#f4b5a8}
   .srow .k{font-weight:600;display:flex;gap:6px;align-items:center}
   .srow .v{color:#616161}
   .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -111,7 +110,27 @@
   .pkt{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}.pkt th{text-align:left;font-weight:550;color:#616161;font-size:12px;padding:6px 0;border-bottom:1px solid #ebebeb}.pkt td{padding:8px 0;border-bottom:1px solid #f1f1f1}.pkt .n{text-align:right;font-variant-numeric:tabular-nums}
   .tiers{display:grid;gap:8px}.tier{display:flex;gap:10px;align-items:flex-start;border:1px solid #e3e3e3;border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;font:inherit;text-align:left;width:100%}.tier.on{border-color:#303030;box-shadow:0 0 0 1px #303030}.tier .rd{width:16px;height:16px;border-radius:50%;border:1.5px solid #8a8a8a;flex:none;margin-top:2px}.tier.on .rd{border:5px solid #303030}.tier .tn{flex:1;display:flex;flex-direction:column;gap:2px}.tier .tn b{font-size:13px}.tier .tn small{font-size:12px;color:#616161}.tier .tp{text-align:right;font-size:13px;font-weight:650;white-space:nowrap}.tier .tp small{font-weight:400;color:#616161}
   .terr{color:#8e1f0b;font-size:12.5px;margin-top:6px}
-  .fhelp{position:fixed;right:20px;bottom:20px;display:flex;gap:8px;z-index:95;background:#fff;border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+  .fhelp{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:95}
+  .fab{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);transition:transform .12s}
+  .fab:hover{transform:translateY(-1px)}.fab.lt{background:#fff;color:#303030}.fab.dk{background:#303030;color:#fff}
+  .fmenu{background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;min-width:170px}
+  .fmenu.hide{display:none}.fmenu button{appearance:none;border:0;background:none;font:inherit;font-size:13px;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;color:#303030}.fmenu button:hover{background:#f1f1f1}
+  .kps{display:grid;grid-template-columns:repeat(4,1fr);padding:4px 0 14px}
+  .kp{display:flex;flex-direction:column;gap:3px;padding:6px 16px;border-left:1px solid #ebebeb}.kp:first-child{border-left:0}
+  .kl{font-size:12px;color:#616161}.kv{font-size:22px;font-weight:650;color:#303030;letter-spacing:-.01em}.kv.rk{color:#8e1f0b}
+  .kd{align-self:flex-start;font-size:11.5px;font-weight:600;color:#0c5132;background:#cdfee1;border-radius:6px;padding:1px 6px}.kd.dn{color:#0c5132}
+  .ks{font-size:12px;color:#8a8a8a}
+  .mny{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 12px}.mny>div{display:flex;flex-direction:column;gap:2px}
+  .sbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}.sbar i{display:block}
+  .leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12.5px;color:#303030}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:8px;height:8px;border-radius:2px;display:inline-block}.leg em{font-style:normal;color:#8a8a8a}
+  .lpt{width:100%;border-collapse:collapse;font-size:13px}.lpt th{text-align:left;font-weight:550;color:#616161;font-size:12px;padding:8px 16px;border-bottom:1px solid #ebebeb;background:#f7f7f7}.lpt td{padding:9px 16px;border-bottom:1px solid #f1f1f1;vertical-align:middle}.lpt tr:last-child td{border-bottom:0}.lpt td small{display:block;color:#8a8a8a;font-size:12px}.lpt .n{text-align:right}
+  .pchip{display:inline-block;background:#f1f1f1;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0}
+  .o5{border-top:1px solid #ebebeb;padding-top:12px;margin-top:12px}.o5:first-child{border-top:0;padding-top:0;margin-top:0}.o5h{font-size:12px;font-weight:600;color:#616161;margin-bottom:8px;text-transform:none}
+  .o5g{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:16px;align-items:start}.o5c{padding-top:24px}
+  .ttag{display:inline-block;font-size:11px;font-weight:600;background:#cdfee1;color:#0c5132;border-radius:6px;padding:0 6px;margin-left:4px}
+  .tier .tw{color:#8e1f0b}.tier .tp em{display:block;font-style:normal;font-weight:400;font-size:11.5px;color:#8a8a8a}
+  .lnk{appearance:none;border:0;background:none;padding:0;font:inherit;color:#005bd3;cursor:pointer;text-decoration:underline}
+  @media (max-width:760px){.kps,.mny{grid-template-columns:1fr 1fr}.o5g{grid-template-columns:1fr}.o5c{padding-top:0}.lpt th:nth-child(3),.lpt td:nth-child(3){display:none}}
   .demo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#1a1a1a;color:#fff;border-radius:12px;padding:6px 8px;display:flex;gap:6px;align-items:center;font-size:12px;z-index:90;box-shadow:0 6px 18px rgba(0,0,0,.25)}
   .demo b{padding:0 6px}
   .demo button{appearance:none;border:0;background:#333;color:#ddd;font:inherit;border-radius:8px;padding:5px 9px;cursor:pointer}
@@ -175,7 +194,7 @@
   <s-button slot="primary-action" variant="primary" tone="critical" id="rzOffGo" commandfor="rzOff" command="--hide">Disconnect</s-button>
 </s-modal>
 
-<div class="fhelp" id="fhelp"><s-button icon="question-circle" id="hc">Help center</s-button><s-button variant="primary" commandfor="gtMenu" command="--show">Get in touch</s-button><s-menu id="gtMenu" accessibilityLabel="Get in touch"><s-button data-gt="WhatsApp">WhatsApp us</s-button><s-button data-gt="call">Book a call</s-button><s-button data-gt="email">Email support</s-button></s-menu></div>
+<div class="fhelp" id="fhelp"><div class="fmenu hide" id="fmenu" role="menu"><button type="button" data-gt="WhatsApp" role="menuitem">WhatsApp us</button><button type="button" data-gt="call" role="menuitem">Book a call</button><button type="button" data-gt="email" role="menuitem">Email support</button></div><button type="button" class="fab lt" id="hc" aria-label="Help center" title="Help center"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><path d="M7.8 7.8a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.4v.4"/><circle cx="10" cy="14.2" r=".6" fill="currentColor"/></svg></button><button type="button" class="fab dk" id="gtBtn" aria-label="Get in touch" aria-expanded="false" title="Get in touch"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3h0A1.5 1.5 0 0 1 4 11.5z"/></svg></button></div>
 <div class="demo" id="demo"></div>
 <div id="toastw"></div>
 
@@ -194,12 +213,12 @@
   var h=new URLSearchParams(location.search+'&'+location.hash.replace(/^#/,''));
   var S={
     sell:'both', pay:{pre:false,auto:false,payg:false}, checkout:'shopify', edit1:true, err1:'',
-    done:{0:false,1:false,2:false,3:false,4:false,5:false,6:false}, cur:0, plans:0, themeTried:false, tier:null, tierDraft:null, tierErr:false, editTier:false, ap:true, apDraft:true,
+    done:{0:false,1:false,2:false,3:false,4:false,5:false,6:false}, cur:1, plans:0, themeTried:false, tier:null, tierDraft:null, tierErr:false, editTier:false, ap:true, apDraft:true,
     lead:7, leadDraft:'7', leadErr:'', leadSaved:false, rzp:h.get('rzp')==='1',
-    guide:'show', review:false, bill:true, liveBanner:true, attn:'issues', range:'30', metric:'subs', promoW:true, promoL:true
+    guide:'show', review:false, nudge:true, bill:true, liveBanner:true, attn:'issues', range:'30', metric:'subs', promoW:true, promoL:true
   };
   var hp=h.get('pay');
-  function setStore(){ S.done[0]=true; S.tier=S.tier||'GROWTH'; if(!S.sell) S.sell='both'; if(!S.pay.pre&&!S.pay.auto&&!S.pay.payg) S.pay={pre:true,auto:true,payg:false}; S.edit1=false; S.done[1]=true; }
+  function setStore(){ if(!S.sell) S.sell='both'; if(!S.pay.pre&&!S.pay.auto&&!S.pay.payg) S.pay={pre:true,auto:true,payg:false}; S.edit1=false; S.done[1]=true; }
   if(hp){ S.pay={pre:/pre/.test(hp),auto:/auto/.test(hp),payg:/payg/.test(hp)}; }
   var pub=+(h.get('published')||0), drafts=+(h.get('drafts')||0);
   if(pub||drafts||hp){ setStore(); }
@@ -207,20 +226,19 @@
   else if(drafts){ S.cur=2; }
   if(h.get('view')==='live') goLive();
   if(h.get('step')){ setStore(); S.cur=Math.min(6,+h.get('step')||0); }
-  function goLive(){ setStore(); S.plans=S.plans||4; S.leadSaved=true; S.data=true; S.rzp=S.rzp||h.get('rzp')!=='0'; for(var i=0;i<=6;i++) S.done[i]=true; S.cur=6; S.bill=false; }
+  function goLive(){ setStore(); S.tier=S.tier||'GROWTH'; S.plans=S.plans||4; S.leadSaved=true; S.data=true; S.rzp=S.rzp||h.get('rzp')!=='0'; for(var i=0;i<=6;i++) S.done[i]=true; S.cur=6; S.bill=false; }
 
-  // billing tiers as in app/config/billing.ts (flat, unlimited subscriptions) and plan-entitlements.ts
+  // StackBack plans, as set in Home v2 (Sumant's pricing)
   var TIERS=[
-    {k:'STARTER',n:'Starter',p:30,d:'Purchase Options widget and the customer portal'},
-    {k:'ESSENTIAL',n:'Essential',p:75,d:'Widget and page templates set up with our team'},
-    {k:'ADVANCED',n:'Advanced',p:99,d:'More templates, set up with our team'},
-    {k:'GROWTH',n:'Growth',p:150,d:'Adds subscription and bundle landing pages'},
-    {k:'PRO',n:'Pro',p:250,d:'Adds flash sale pages'},
-    {k:'SCALE',n:'Scale',p:450,d:'Every widget, page and portal unlocked'}
+    {k:'IGNITION',n:'Ignition',p:99,inr:'9,500',d:'Everything in Unlimited for the first 3 months, with a founder and a dedicated CSM. Pick a plan from month 4.',tag:'75% off for 3 months'},
+    {k:'STARTER',n:'Starter',p:99,inr:'9,500',d:'100 new subscriptions a month. Prepaid and pay as you go, portal lite, every bundle format.',noAuto:true},
+    {k:'PLUS',n:'Plus',p:149,inr:'14,300',d:'150 new subscriptions a month. Adds AutoPay on UPI and cards, a custom portal, multiple widgets.'},
+    {k:'GROWTH',n:'Growth',p:249,inr:'23,900',d:'400 new subscriptions a month. Adds rewards and freebies, landing pages, a dedicated CSM.'},
+    {k:'UNLIMITED',n:'Unlimited',p:399,inr:'38,300',d:'No caps. Adds a WhatsApp group with the founders.',tag:'Most value'}
   ];
   function tierOf(k){ return TIERS.filter(function(t){ return t.k===k; })[0]; }
   var STEPS=[
-    {n:0,k:'Plan',t:'Choose your StackBack plan'},
+    {n:0,k:'Billing',t:'Choose your StackBack plan'},
     {n:1,k:'Your store',t:'Tell us what you sell and how customers pay'},
     {n:2,k:'First plan',t:'Create your first plan'},
     {n:3,k:'Widget',t:'Put the widget on your live theme'},
@@ -228,6 +246,9 @@
     {n:5,k:'Orders and payments',t:'Set up orders and payments'},
     {n:6,k:'Go live',t:'See it live on your store'}
   ];
+  var ORDER=[1,2,3,4,5,0,6];
+  function stepOf(id){ return STEPS.filter(function(x){ return x.n===id; })[0]; }
+  function pos(id){ return ORDER.indexOf(id); }
   function nDone(){ var c=0; for(var i=0;i<=6;i++) if(S.done[i]) c++; return c; }
   function isLive(){ return nDone()===7; }
   function hasData(){ return S.data||isLive(); }
@@ -239,10 +260,10 @@
 
   /* ---------- setup: one section, stepper on top ---------- */
   function stepper(){
-    return '<div class="stp" role="tablist">'+STEPS.map(function(st,i){
-      var d=S.done[st.n], on=S.cur===st.n, warn=st.n===5&&rzNeeded();
-      return (i?'<span class="ln'+(S.done[STEPS[i-1].n]?' d':'')+'"></span>':'')+
-        '<button type="button" class="si'+(d?' d':'')+(on?' on':'')+(warn&&!d?' w':'')+'" data-go="'+st.n+'" role="tab" aria-selected="'+on+'"><span class="c">'+(st.n+1)+'</span><span class="l">'+st.k+'</span></button>';
+    return '<div class="stp" role="tablist">'+ORDER.map(function(id,i){
+      var st=stepOf(id), d=S.done[st.n], on=S.cur===st.n, warn=st.n===5&&rzNeeded();
+      return (i?'<span class="ln'+(S.done[ORDER[i-1]]?' d':'')+'"></span>':'')+
+        '<button type="button" class="si'+(d?' d':'')+(on?' on':'')+(warn&&!d?' w':'')+'" data-go="'+st.n+'" role="tab" aria-selected="'+on+'"><span class="c">'+(i+1)+'</span><span class="l">'+st.k+'</span></button>';
     }).join('')+'</div>';
   }
   function badge(n){
@@ -257,10 +278,11 @@
   }
   function body(n){
     if(n===0){
-      if(S.done[0]&&!S.editTier){ var t=tierOf(S.tier); return '<s-text>'+t.n+', $'+t.p+'/month. Free setup window ends 6 Dec 2026, 10:12 AM. Billing starts after that.</s-text><div class="acts"><s-button id="t0e">Change plan</s-button></div>'; }
-      return '<div class="tiers">'+TIERS.map(function(t){ return '<button type="button" class="tier'+(S.tierDraft===t.k?' on':'')+'" data-tier="'+t.k+'"><span class="rd"></span><span class="tn"><b>'+t.n+'</b><small>'+t.d+'</small></span><span class="tp">$'+t.p+'<small>/month</small></span></button>'; }).join('')+'</div>'+
-        (S.tierErr?'<div class="terr">Pick a plan.</div>':'')+
-        '<s-text color="subdued">Unlimited subscriptions on every plan. Billed monthly in USD on your Shopify invoice. 2 days free to set up, from approval.</s-text>'+
+      if(S.done[0]&&!S.editTier){ var t=tierOf(S.tier); return '<s-text>'+t.n+', $'+t.p+'/month'+(t.k==='IGNITION'?' for months 1 to 3':'')+'. Free setup window ends 6 Dec 2026, 10:12 AM.</s-text><div class="acts"><s-button id="t0e">Change plan</s-button></div>'; }
+      var noA=S.tierDraft&&tierOf(S.tierDraft).noAuto&&S.pay.auto;
+      return '<div class="tiers">'+TIERS.map(function(t){ return '<button type="button" class="tier'+(S.tierDraft===t.k?' on':'')+'" data-tier="'+t.k+'"><span class="rd"></span><span class="tn"><b>'+t.n+(t.tag?' <span class="ttag">'+t.tag+'</span>':'')+'</b><small>'+t.d+'</small>'+(t.noAuto&&S.pay.auto?'<small class="tw">No AutoPay on this plan</small>':'')+'</span><span class="tp">$'+t.p+'<small>/month</small><em>about ₹'+t.inr+'</em></span></button>'; }).join('')+'</div>'+
+        (S.tierErr?'<div class="terr">'+(S.tierErr===2?'Starter has no AutoPay. Pick Plus or above, or remove AutoPay in step 1.':'Pick a plan.')+'</div>':'')+
+        '<s-text color="subdued">Billed monthly in USD on your Shopify invoice. 2 days free to set up, from approval. Need custom widgets or integrations? Scale, from $649/month. <button type="button" class="lnk" data-gt="call">Talk to us</button></s-text>'+
         '<div class="acts"><s-button variant="primary" id="t0">Approve in Shopify</s-button>'+(S.done[0]?'<s-button id="t0c">Cancel</s-button>':'')+'</div>';
     }
     if(n===1){
@@ -270,7 +292,7 @@
       return '<s-stack gap="base">'+
         choiceList('sell','What will you sell?',[['subs','Subscriptions','Repeat deliveries of the same products.',S.sell==='subs'],['bundles','Bundles','Fixed boxes, build-your-own and buy more save more.',S.sell==='bundles'],['both','Both','Including bundles on subscription.',S.sell==='both']],false,S.err1==='sell'?'Pick what you will sell.':'')+
         choiceList('pay','How will customers pay?',[['pre','Prepaid','Pay once for a set number of deliveries.',S.pay.pre],['auto','AutoPay','Charged each delivery on a UPI or card mandate.',S.pay.auto],['payg','Pay as you go','Pays a link before each delivery.',S.pay.payg]],true,S.err1==='pay'?'Pick at least one way to pay.':'')+
-        (S.pay.auto?'<s-banner tone="info"><b>AutoPay needs Razorpay connected.</b> AutoPay checks out through Razorpay, not your store checkout. You connect it in step 6.</s-banner>':'')+
+        (S.pay.auto?'<s-banner tone="info"><b>AutoPay needs Razorpay connected.</b> AutoPay checks out through Razorpay, not your store checkout. You connect it in step 5.</s-banner>':'')+
         (needsCheckout()?'<s-select label="Which checkout does your store use?" id="ck" details="We found GoKwik on your live theme. Prepaid and pay-as-you-go orders go through this checkout."><s-option value="shopify"'+(S.checkout==='shopify'?' selected':'')+'>Shopify checkout</s-option><s-option value="third"'+(S.checkout==='third'?' selected':'')+'>Another checkout (GoKwik, Shiprocket, Razorpay Magic)</s-option></s-select>':'')+
         '</s-stack><div class="acts"><s-button variant="primary" id="s1">Save</s-button>'+(S.done[1]?'<s-button id="c1">Cancel</s-button>':'')+'</div>';
     }
@@ -293,38 +315,38 @@
     if(n===5){
       var rz;
       if(S.pay.auto) rz=S.rzp
-        ?row('success','Razorpay for AutoPay','Connected, receiving events.','<s-button tone="critical" variant="tertiary" commandfor="rzOff" command="--show">Disconnect</s-button>')
-        :row('critical','Razorpay for AutoPay','Not connected. Only prepaid can sell until it is.','<s-button variant="primary" id="rzOn">Connect Razorpay</s-button>');
+        ?row('success','Razorpay','Connected, receiving events.','<s-button variant="tertiary" id="rzOn">Manage</s-button>')
+        :row('critical','Razorpay','Needed for AutoPay. Prepaid sells without it.','<s-button variant="primary" id="rzOn">Connect Razorpay</s-button>');
       else rz=S.rzp
-        ?row('success','Razorpay for AutoPay','Connected. Add AutoPay to a plan when you want it.','<s-button tone="critical" variant="tertiary" commandfor="rzOff" command="--show">Disconnect</s-button>')
-        :row('','Razorpay for AutoPay <s-badge>Optional</s-badge>','You sell prepaid only. Connect it any time to add AutoPay.','<s-button id="rzOn">Connect Razorpay</s-button>');
-      return '<s-paragraph>StackBack creates each delivery’s order in Shopify one at a time, as it falls due.</s-paragraph>'+
-        '<div class="ln5"><s-number-field label="Days before delivery to create orders" id="lead" value="'+esc(S.leadDraft)+'" min="1" max="30" suffix="days" details="Default 7. Covers packing and courier time."'+(S.leadErr?' error="'+esc(S.leadErr)+'"':'')+'></s-number-field></div>'+
-        (S.pay.auto?'<div class="ln5" style="margin-top:12px"><s-checkbox id="apc" label="Create AutoPay orders when the payment is collected" details="Off: AutoPay orders follow the days above, like prepaid."></s-checkbox></div>':'')+
-        '<div class="acts"><s-button variant="primary" id="s5">Save</s-button>'+((S.leadDraft!==String(S.lead)||S.apDraft!==S.ap)?'<s-button id="c5">Cancel</s-button>':'')+'</div>'+
-        rz;
+        ?row('success','Razorpay','Connected. Add AutoPay to a plan any time.','<s-button variant="tertiary" id="rzOn">Manage</s-button>')
+        :row('','Razorpay','Optional. You sell prepaid only.','<s-button id="rzOn">Connect</s-button>');
+      var dirty=S.leadDraft!==String(S.lead)||S.apDraft!==S.ap;
+      return '<div class="o5"><div class="o5h">Orders</div><div class="o5g"><s-number-field label="Create orders" id="lead" value="'+esc(S.leadDraft)+'" min="1" max="30" suffix="days before delivery" details="Default 7"'+(S.leadErr?' error="'+esc(S.leadErr)+'"':'')+'></s-number-field>'+
+        (S.pay.auto?'<div class="o5c"><s-checkbox id="apc" label="AutoPay: create the order on payment" details="Off: same days as prepaid"></s-checkbox></div>':'')+'</div>'+
+        '<div class="acts"><s-button variant="primary" id="s5"'+(dirty||!S.leadSaved?'':' disabled')+'>'+(S.leadSaved&&!dirty?'Saved':'Save')+'</s-button>'+(dirty?'<s-button id="c5">Cancel</s-button>':'')+'</div></div>'+
+        '<div class="o5"><div class="o5h">Payments</div>'+rz+'</div>';
     }
     if(n===6){
       if(S.done[6]) return '<s-text>You checked the widget on a live product page.</s-text><div class="acts"><s-button id="u6">Undo</s-button></div>';
-      var blocked=!S.done[2]||!S.done[3];
+      var blocked=!S.done[2]||!S.done[3]||!S.done[0];
       return '<s-paragraph>Open a product that is in a plan and check the widget shows the right options and prices.</s-paragraph>'+
-        (blocked?'<s-text color="subdued">Finish steps 3 and 4 first.</s-text>':'')+
+        (blocked?'<s-text color="subdued">Finish First plan, Widget and Billing first.</s-text>':'')+
         '<div class="acts"><s-button variant="primary" id="open6"'+(blocked?' disabled':'')+'>Open a product page</s-button><s-button id="m6"'+(blocked?' disabled':'')+'>Mark as checked</s-button></div>';
     }
   }
   function row(tone,k,v,act){
-    return '<div class="srow'+(tone==='critical'?' bad':'')+'"><span class="dot '+(tone==='success'?'g':tone==='critical'?'r':'n')+'"></span><span class="k">'+k+'</span><span class="v">'+v+'</span><span class="a">'+act+'</span></div>';
+    return '<div class="srow'+(tone==='critical'?' bad':'')+'" style="margin-top:0"><span class="dot '+(tone==='success'?'g':tone==='critical'?'r':'n')+'"></span><span class="k">'+k+'</span><span class="v">'+v+'</span><span class="a">'+act+'</span></div>';
   }
   function setup(){
     var c=nDone();
-    if(isLive()&&!S.review) return S.liveBanner?'<s-banner tone="success" heading="StackBack is live" dismissible id="liveB">Setup is complete. Reopen any step from Setup guide at the top of this page.</s-banner>':'';
+    if(isLive()&&!S.review) return S.liveBanner?'<s-banner tone="success" heading="StackBack is live" dismissible id="liveB">Check your '+LPLANS.length+' live plans on your store before you promote them. Setup guide at the top reopens any step.<s-button slot="secondary-actions" id="toPlans">Review plans</s-button></s-banner>':'';
     if(S.guide==='hidden') return '<s-section><s-stack direction="inline" gap="base" align-items="center"><s-text type="strong">Setup guide</s-text><s-text color="subdued">'+c+' of 7 done</s-text><span class="grow"></span><s-button id="showG">Show setup guide</s-button></s-stack></s-section>';
-    var st=STEPS[S.cur], prev=S.cur>0, next=S.cur<6;
+    var st=stepOf(S.cur), ps=pos(S.cur), prev=ps>0, next=ps<6;
     return '<s-section>'+
       '<div class="sghd"><div class="grow"><s-heading>Get StackBack live</s-heading><div class="prog"><span class="bar"><i style="width:'+(c/7*100)+'%"></i></span><s-text color="subdued">'+c+' of 7 done</s-text></div></div>'+
       '<s-button variant="tertiary" icon="menu-horizontal" commandfor="gMenu" command="--show" accessibilityLabel="Setup guide options"></s-button><s-menu id="gMenu" accessibilityLabel="Setup guide options"><s-button id="hideG">Hide setup guide</s-button></s-menu></div>'+
       stepper()+
-      '<div class="pane"><div class="phd"><span class="pn">Step '+(st.n+1)+' of 7</span><s-heading>'+st.t+'</s-heading>'+badge(st.n)+'</div>'+body(st.n)+'</div>'+
+      '<div class="pane"><div class="phd"><span class="pn">Step '+(ps+1)+' of 7</span><s-heading>'+st.t+'</s-heading>'+badge(st.n)+'</div>'+body(st.n)+'</div>'+
       '<div class="pnav">'+(prev?'<s-button variant="tertiary" icon="arrow-left" id="pv">Back</s-button>':'<span></span>')+'<span class="grow"></span>'+(next?'<s-button id="nx"'+(S.done[st.n]?' variant="primary"':'')+'>'+(S.done[st.n]?'Next step':'Skip for now')+'</s-button>':'')+'</div>'+
     '</s-section>';
   }
@@ -334,18 +356,35 @@
   function metrics(){
     var f=RANGE[S.range].f;
     return [
-      {k:'subs',l:'Active subscriptions',v:'412',d:'+'+Math.round(64*f)+' new',s:[300,318,330,326,344,356,362,371,384,392,401,412]},
-      {k:'mrr',l:'Recurring revenue',v:inr(403600),d:'+6%',s:[340,348,352,360,366,371,378,383,389,394,398,404]},
-      {k:'cv',l:'Contract value sold',v:inr(1286000*f),d:'+14%',s:[60,72,68,84,90,88,101,110,104,118,126,131]},
-      {k:'churn',l:'Churn',v:'4.1%',d:'-0.6 pts',s:[5.2,5.0,5.1,4.9,4.8,4.7,4.6,4.6,4.4,4.3,4.2,4.1],down:1}
+      {k:'subs',l:'Active subscriptions',v:'412',d:'+'+Math.round(64*f)+' new',sub:'268 prepaid, 144 AutoPay',s:[300,318,330,326,344,356,362,371,384,392,401,412]},
+      {k:'mrr',l:'Recurring revenue',v:inr(403600),d:'+6%',sub:'per month, from AutoPay and pay as you go',s:[340,348,352,360,366,371,378,383,389,394,398,404]},
+      {k:'cv',l:'Contract value sold',v:inr(1286000*f),d:'+14%',sub:'prepaid plus 12 months of recurring',s:[60,72,68,84,90,88,101,110,104,118,126,131]},
+      {k:'churn',l:'Churn',v:'4.1%',d:'-0.6 pts',sub:'17 cancelled, 9 paused',s:[5.2,5.0,5.1,4.9,4.8,4.7,4.6,4.6,4.4,4.3,4.2,4.1],down:1}
     ];
   }
   function stats(){
     var M=metrics();
     return '<s-section padding="none"><div class="sthd"><div class="rngw"><s-select label="Date range" id="rng"><s-option value="7"'+(S.range==='7'?' selected':'')+'>Last 7 days</s-option><s-option value="30"'+(S.range==='30'?' selected':'')+'>Last 30 days</s-option><s-option value="90"'+(S.range==='90'?' selected':'')+'>Last 90 days</s-option></s-select></div><span class="grow"></span><s-button id="toAn">View analytics</s-button></div>'+
-      '<div class="mrow">'+M.map(function(m){
-        return '<div class="mstat"><span class="ml" style="font-size:12px;color:#616161">'+m.l+'</span><span class="mv" style="font-size:18px;font-weight:650">'+m.v+' <span class="md" style="font-size:12px;font-weight:550;color:#29845a">'+m.d+'</span></span></div>';
-      }).join('')+'</div><div style="height:10px"></div></s-section>';
+      '<div class="kps">'+M.map(function(m){
+        return '<div class="kp"><span class="kl">'+m.l+'</span><span class="kv">'+m.v+'</span><span class="kd'+(m.down?' dn':'')+'">'+m.d+'</span><span class="ks">'+m.sub+'</span></div>';
+      }).join('')+'</div></s-section>';
+  }
+  function money(){
+    var f=RANGE[S.range].f, M=[['Prepaid, paid upfront',298000,'#303030'],['AutoPay debits',161200,'#616161'],['Pay as you go links',53200,'#b5b5b5']], tot=0;
+    M.forEach(function(m){ tot+=m[1]; });
+    return '<s-section><div class="dhd"><s-heading>Money</s-heading><s-text color="subdued">'+RANGE[S.range].d+'</s-text><span class="grow"></span><s-button href="PaymentReminders_Polaris_v6.html">Payment reminders</s-button></div>'+
+      '<div class="mny"><div><span class="kl">Collected</span><span class="kv">'+inr(tot*f)+'</span></div><div><span class="kl">Due next 7 days</span><span class="kv">'+inr(118600)+'</span></div><div><span class="kl">At risk</span><span class="kv rk">'+inr(14350)+'</span><span class="ks">9 failed debits, 4 unpaid links</span></div></div>'+
+      '<div class="sbar">'+M.map(function(m){ return '<i style="width:'+(m[1]/tot*100).toFixed(1)+'%;background:'+m[2]+'"></i>'; }).join('')+'</div>'+
+      '<div class="leg">'+M.map(function(m){ return '<span><i style="background:'+m[2]+'"></i>'+m[0]+' <b>'+inr(m[1]*f)+'</b> <em>'+Math.round(m[1]/tot*100)+'%</em></span>'; }).join('')+'</div></s-section>';
+  }
+  var LPLANS=[['Plant Milk Weekly','Subscription',['Pay as you go','AutoPay'],4,186],['Cold Brew Monthly','Subscription',['Prepaid'],1,122],['Fresh Juice Subscription','Subscription',['Prepaid','AutoPay','Partial prepaid'],3,68],['Juice Starter Box','Bundle',['Prepaid'],5,36]];
+  function nudge(){
+    if(!S.nudge||(S.liveBanner&&!S.review)) return '';
+    return '<s-banner tone="info" heading="Check your '+LPLANS.length+' live plans on your store" dismissible id="nudgeB">Open each product page once and confirm the options and prices before you promote them.<s-button slot="secondary-actions" id="toPlans">Review plans</s-button></s-banner>';
+  }
+  function livePlans(){
+    return '<s-section padding="none" id="lpSec"><div class="dhd" style="padding:14px 16px 4px"><s-heading>Live plans</s-heading><span class="grow"></span><s-button href="../PurchaseOptions_Listing_v13.html">Manage plans</s-button></div>'+
+      '<table class="lpt"><thead><tr><th>Plan</th><th>Payments</th><th class="n">Products</th><th class="n">Subscribers</th><th></th></tr></thead><tbody>'+LPLANS.map(function(r){ return '<tr><td><b>'+r[0]+'</b><small>'+r[1]+'</small></td><td>'+r[2].map(function(x){ return '<span class="pchip">'+x+'</span>'; }).join('')+'</td><td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n"><s-button variant="tertiary" data-vs="'+esc(r[0])+'">View on store</s-button></td></tr>'; }).join('')+'</tbody></table></s-section>';
   }
   function attention(){
     if(!hasData()||S.attn==='clear') return '';
@@ -371,7 +410,7 @@
     ['When does billing start?','2 days after you approve a plan. Change plan any time in Billing.'],
     ['Do I need Razorpay?','Only for AutoPay. Prepaid and pay as you go use your store checkout.'],
     ['Can I keep GoKwik or another checkout?','Yes, for prepaid and pay as you go. AutoPay checks out through Razorpay.'],
-    ['The widget isn’t showing on my product page','The product must be in a live plan and the product template needs the StackBack block. Run Check again in step 4.'],
+    ['The widget isn’t showing on my product page','The product must be in a live plan and the product template needs the StackBack block. Run Check again in step 3.'],
     ['Will my products or past orders change?','No. Nothing changes on your store until a plan is live.'],
     ['How do subscribers manage their subscription?','From the Manage subscriptions link in your Main menu: pause, skip, swap or cancel.']
   ];
@@ -390,8 +429,8 @@
 
   function render(){
     check5();
-    var tt=tierOf(S.tier), pre=(S.bill&&S.done[0]&&!isLive()&&tt?'<s-banner tone="info" heading="Free setup window: 1 day 18 hours left" dismissible id="billB">'+tt.n+' billing ($'+tt.p+'/month) starts 6 Dec 2026, 10:12 AM.<s-button slot="secondary-actions" id="toBill">Change plan</s-button></s-banner>':'');
-    $('root').innerHTML='<div class="stackv">'+pre+(hasData()?attention()+setup()+stats()+deliveries()+promos():setup())+help()+'</div>';
+    var tt=tierOf(S.tier), pre=(S.bill&&S.done[0]&&!isLive()&&tt?'<s-banner tone="info" heading="Free setup window: 1 day 18 hours left" dismissible id="billB">'+tt.n+' billing ($'+tt.p+'/month'+(tt.k==='IGNITION'?' for 3 months':'')+') starts 6 Dec 2026, 10:12 AM.<s-button slot="secondary-actions" id="toBill">Change plan</s-button></s-banner>':'');
+    $('root').innerHTML='<div class="stackv">'+pre+(hasData()?attention()+setup()+nudge()+stats()+money()+livePlans()+deliveries()+promos():setup())+help()+'</div>';
     // Polaris form components take their state as properties, not attributes, after a re-render
     document.querySelectorAll('s-choice-list[name="sell"] s-choice').forEach(function(c){ c.selected=c.getAttribute('value')===S.sell; });
     document.querySelectorAll('s-choice-list[name="pay"] s-choice').forEach(function(c){ c.selected=!!S.pay[c.getAttribute('value')]; });
@@ -405,15 +444,19 @@
   function bind(){
     var q=function(id,fn){ var e=$(id); if(e) e.addEventListener('click',fn); };
     document.querySelectorAll('[data-go]').forEach(function(b){ b.onclick=function(){ go(+b.dataset.go); }; });
-    q('pv',function(){ go(S.cur-1); }); q('nx',function(){ go(S.cur+1); });
+    q('pv',function(){ go(ORDER[pos(S.cur)-1]); }); q('nx',function(){ go(ORDER[pos(S.cur)+1]); });
     q('hideG',function(){ if(isLive()){ S.review=false; render(); return; } S.guide='hidden'; render(); toast('Setup guide hidden.',function(){ S.guide='show'; render(); }); });
     q('showG',function(){ S.guide='show'; render(); });
     var lb=$('liveB'); if(lb) lb.addEventListener('dismiss',function(){ S.liveBanner=false; });
     var bb=$('billB'); if(bb) bb.addEventListener('dismiss',function(){ S.bill=false; });
+    var nb=$('nudgeB'); if(nb) nb.addEventListener('dismiss',function(){ S.nudge=false; });
+    q('toPlans',function(){ var x=$('lpSec'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); });
+    document.querySelectorAll('[data-vs]').forEach(function(b){ b.onclick=function(){ toast('Opens a product in '+b.dataset.vs+' on your store'); }; });
+    document.querySelectorAll('.pane [data-gt]').forEach(function(b){ b.onclick=function(){ toast('Opens a 20 minute call booking'); }; });
     q('toBill',function(){ S.editTier=true; S.tierDraft=S.tier; go(0); });
     // step 0: plan
     document.querySelectorAll('[data-tier]').forEach(function(b){ b.onclick=function(){ S.tierDraft=b.dataset.tier; S.tierErr=false; render(); }; });
-    q('t0',function(){ if(!S.tierDraft){ S.tierErr=true; render(); return; } var first=!S.done[0], prev=S.tier; S.tier=S.tierDraft; S.done[0]=true; S.editTier=false; S.bill=true; if(first) S.cur=1; render(); toast(first?'Plan approved. Your 2 free setup days have started.':'Plan changed to '+tierOf(S.tier).n+'.', first?null:function(){ S.tier=prev; render(); }); });
+    q('t0',function(){ if(!S.tierDraft){ S.tierErr=1; render(); return; } if(tierOf(S.tierDraft).noAuto&&S.pay.auto){ S.tierErr=2; render(); return; } var first=!S.done[0], prev=S.tier; S.tier=S.tierDraft; S.done[0]=true; S.editTier=false; S.bill=true; if(first) S.cur=6; render(); toast(first?'Plan approved. Your 2 free setup days have started.':'Plan changed to '+tierOf(S.tier).n+'.', first?null:function(){ S.tier=prev; render(); }); });
     q('t0e',function(){ S.editTier=true; S.tierDraft=S.tier; render(); });
     q('t0c',function(){ S.editTier=false; S.tierErr=false; render(); });
     // step 1
@@ -449,12 +492,14 @@
     q('toAn',function(){ toast('Opens Analytics'); });
     q('toNt',function(){ toast('Opens Notifications (/app/notifications)'); });
     document.querySelectorAll('[data-x]').forEach(function(b){ b.onclick=function(){ var k='promo'+b.dataset.x; S[k]=false; render(); toast('Card dismissed.',function(){ S[k]=true; render(); }); }; });
-    document.querySelectorAll('[data-lp]').forEach(function(b){ b.onclick=function(){ location.href='LandingPages_Polaris_v1.html#tab=lib'; }; });
+    document.querySelectorAll('[data-lp]').forEach(function(b){ b.onclick=function(){ location.href='LandingPages_Polaris_v1.html#'+(b.dataset.lp==='bun'?'seg=bundles&':'')+'tab=lib'; }; });
     document.querySelectorAll('[data-q]').forEach(function(b){ b.onclick=function(){ var a=$('fa'+b.dataset.q), open=a.classList.contains('hide'); a.classList.toggle('hide',!open); b.setAttribute('aria-expanded',open); b.classList.toggle('open',open); }; });
   }
   $('mkPM').addEventListener('click',function(){ location.href=pmHref(); });
   $('hc').addEventListener('click',function(){ toast('Opens the Help center'); });
-  document.querySelectorAll('#fhelp [data-gt]').forEach(function(b){ b.addEventListener('click',function(){ toast({WhatsApp:'Opens WhatsApp chat with StackBack support',call:'Opens a 20 minute call booking',email:'Opens an email to support'}[b.dataset.gt]); }); });
+  $('gtBtn').addEventListener('click',function(e){ e.stopPropagation(); var m=$('fmenu'), o=m.classList.toggle('hide'); this.setAttribute('aria-expanded',!o); });
+  document.addEventListener('click',function(e){ if(!e.target.closest('#fhelp')) $('fmenu').classList.add('hide'); });
+  document.querySelectorAll('#fhelp [data-gt]').forEach(function(b){ b.addEventListener('click',function(){ $('fmenu').classList.add('hide'); toast({WhatsApp:'Opens WhatsApp chat with StackBack support',call:'Opens a 20 minute call booking',email:'Opens an email to support'}[b.dataset.gt]); }); });
   $('sgBtn').addEventListener('click',function(){ if(isLive()) S.review=!S.review; S.guide='show'; render(); var p=document.querySelector('.stp'); if(p) p.scrollIntoView({block:'center',behavior:'smooth'}); });
   $('mkSub').setAttribute('href','PlanSetup_Polaris_v3.html#rzp='+(S.rzp?1:0));
   $('rzOffGo').addEventListener('click',function(){ S.rzp=false; if(S.pay.auto) S.cur=5; render(); toast('Razorpay disconnected.',function(){ S.rzp=true; render(); }); });
@@ -467,7 +512,7 @@
     document.querySelectorAll('[data-d]').forEach(function(x){ x.onclick=function(){
       var d=x.dataset.d;
       if(d==='new'){ location.hash=''; location.reload(); return; }
-      if(d==='mid'){ S.data=false; setStore(); S.plans=2; S.done={0:true,1:true,2:true,3:true,4:false,5:false,6:false}; S.cur=4; S.leadSaved=false; S.bill=true; }
+      if(d==='mid'){ S.data=false; setStore(); S.plans=2; S.done={0:false,1:true,2:true,3:true,4:false,5:false,6:false}; S.cur=4; S.leadSaved=false; }
       if(d==='live'){ goLive(); S.liveBanner=true; }
       if(d==='clear') S.attn=S.attn==='clear'?'issues':'clear';
       if(d==='rz') S.rzp=!S.rzp;
