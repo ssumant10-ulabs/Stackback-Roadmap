@@ -76,14 +76,20 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   .seg .sc{margin-left:6px;font-weight:500;opacity:.7}
   .sh b{font-size:14px}
   .wtbl{border-top:1px solid var(--p-line)}
-  .wgrp{display:flex;gap:8px;align-items:baseline;padding:8px 16px;background:#fafafa;border-bottom:1px solid var(--p-line2);font-size:12px}
-  .wgrp b{font-weight:600}
-  .wrow{display:grid;grid-template-columns:minmax(200px,1.4fr) 150px minmax(170px,1.1fr) 120px 40px;gap:14px;align-items:center;min-height:48px;padding:10px 16px;border-bottom:1px solid var(--p-line2);font-size:13px}
+  .wfilt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 16px 12px}
+  .wfilt .fq{flex:1 1 240px;min-width:200px}
+  .wfilt .fs{flex:0 0 172px}
+  .wrow{display:grid;grid-template-columns:24px minmax(190px,1.4fr) 140px minmax(170px,1.1fr) 112px 104px 40px;gap:12px;align-items:center;min-height:48px;padding:10px 16px;border-bottom:1px solid var(--p-line2);font-size:13px}
   .wrow:last-child{border-bottom:0}
+  .wrow.on{background:#f7f7f7}
   .wrow.hd{font-size:12px;font-weight:600;color:var(--p-muted);background:#f7f7f7;padding:7px 16px;min-height:0}
+  .wrow.bulk{padding:5px 16px}
+  .wrow.bulk .bk{grid-column:2 / -1;display:flex;align-items:center;gap:8px}
+  .wrow.bulk .bk b{color:var(--p-ink);margin-right:4px}
+  .wupd{color:var(--p-muted);white-space:nowrap}
+  .pgb{display:flex;gap:6px}
   .wprod{min-width:0}
   .wprod .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .wprod .m{font-size:12px;color:var(--p-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Menlo,monospace}
   .pchips{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
   .pchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:#f1f1f1;border-radius:6px;padding:1px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pchip .dr{color:#00527c;font-weight:600}
@@ -250,6 +256,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         <div><span class="seg" id="segBar"><button data-seg="sub" class="on">Subscription pages<span class="sc" id="cSub"></span></button><button data-seg="bun">Bundle pages<span class="sc" id="cBun"></span></button></span></div>
         <div class="card">
           <div class="cardpad wtop sh"><b>Your pages</b><span class="help" id="topNote"></span></div>
+          <div class="wfilt" id="wfilt"></div>
           <div class="wtbl" id="wtbl"></div>
           <div class="wpager" id="wpager"></div>
         </div>
@@ -326,33 +333,61 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   var PLANS={
     mk:{n:'Plant Milk Weekly'},
     cb:{n:'Cold Brew Monthly'},
-    fj:{n:'Fresh Juice Subscription',draft:1}
+    fj:{n:'Fresh Juice Subscription',draft:1},
+    jc:{n:'Juice Cleanse Weekly'}
   };
   var PRODS=[
-    {id:'p1',t:'Organic Cold-Pressed Juice',h:'organic-cold-pressed-juice',pr:180,plans:['fj']},
+    {id:'p1',t:'Organic Cold-Pressed Juice',h:'organic-cold-pressed-juice',pr:180,plans:['fj','jc']},
     {id:'p2',t:'Green Detox Juice',h:'green-detox-juice',pr:150,plans:['fj']},
     {id:'p10',t:'Tender Coconut Water',h:'tender-coconut-water',pr:90,plans:['mk','fj']},
     {id:'p15',t:'Cold Brew Coffee',h:'cold-brew-coffee',pr:199,plans:['cb']},
     {id:'p16',t:'Almond Milk',h:'almond-milk',pr:299,plans:['mk']},
     {id:'p17',t:'Oat Milk',h:'oat-milk',pr:279,plans:['mk']},
+    {id:'p19',t:'Cashew Milk',h:'cashew-milk',pr:319,plans:['mk']},
+    {id:'p20',t:'Soy Milk',h:'soy-milk',pr:249,plans:['mk']},
+    {id:'p21',t:'Vanilla Cold Brew',h:'vanilla-cold-brew',pr:229,plans:['cb']},
+    {id:'p22',t:'Cold Brew Concentrate',h:'cold-brew-concentrate',pr:449,plans:['cb']},
+    {id:'p23',t:'ABC Juice',h:'abc-juice',pr:160,plans:['jc']},
+    {id:'p24',t:'Fresh Orange Juice',h:'fresh-orange-juice',pr:140,plans:['jc']},
     {id:'p18',t:'Glass Bottle',h:'glass-bottle',pr:249,plans:[]}
   ];
   var BUNDLES=[
     {c:1001,n:'Juice Starter Box',ty:'Fixed'},
     {c:1002,n:'Build Your Juice Box',ty:'Build your own box'},
     {c:1003,n:'Weekend Flash Box',ty:'Fixed',flash:1},
-    {c:1004,n:'Festive Flash Hamper',ty:'Fixed',flash:1}
+    {c:1004,n:'Festive Flash Hamper',ty:'Fixed',flash:1},
+    {c:1005,n:'Plant Milk Trio',ty:'Fixed'}
   ];
+  // up = last updated (ms); seeded relative to now
+  var NOW=Date.now(), MIN=60000, HR=60*MIN, DAY=24*HR;
   var PAGES=[
-    {id:1,n:'Cold Brew Monthly',k:'og-subscription',pid:'p15',h:'cold-brew-coffee',st:'pub'},
-    {id:2,n:'Almond Milk subscription',k:'subscription-v2-normal',pid:'p16',h:'almond-milk',st:'pub'},
-    {id:3,n:'Diwali juice box',k:'surprise-box',pid:'p1',h:'organic-cold-pressed-juice',st:'off'},
-    {id:4,n:'Juice Starter Box',k:'bundle-builder',b:[1001],h:'juice-starter-box',st:'off'},
-    {id:5,n:'Weekend flash sale',k:'flash-sale',b:[1003],h:'weekend-flash-sale',st:'pub'},
-    {id:6,n:'Diwali gifts',k:'gift-listing',h:'diwali-gifts',st:'off'}
+    {id:1,n:'Cold Brew Monthly',k:'og-subscription',pid:'p15',h:'cold-brew-coffee',st:'pub',up:NOW-2*HR},
+    {id:2,n:'Almond Milk subscription',k:'subscription-v2-normal',pid:'p16',h:'almond-milk',st:'pub',up:NOW-26*HR},
+    {id:3,n:'Diwali juice box',k:'surprise-box',pid:'p1',h:'organic-cold-pressed-juice',st:'off',up:NOW-3*DAY},
+    {id:4,n:'Oat Milk weekly',k:'og-subscription',pid:'p17',h:'oat-milk',st:'pub',up:NOW-5*DAY},
+    {id:5,n:'Oat Milk Diwali',k:'subscription-v2',pid:'p17',h:'oat-milk',st:'off',up:NOW-6*DAY},
+    {id:6,n:'Coconut Water weekly',k:'subscription-v2-normal',pid:'p10',h:'tender-coconut-water',st:'pub',up:NOW-40*MIN},
+    {id:7,n:'Cashew Milk subscription',k:'og-subscription',pid:'p19',h:'cashew-milk',st:'off',up:NOW-9*DAY},
+    {id:8,n:'Soy Milk subscription',k:'subscription-v2-normal',pid:'p20',h:'soy-milk',st:'pub',up:NOW-12*DAY},
+    {id:9,n:'Vanilla Cold Brew',k:'subscription-v2-normal',pid:'p21',h:'vanilla-cold-brew',st:'pub',up:NOW-4*HR},
+    {id:10,n:'Cold brew surprise box',k:'surprise-box-normal',pid:'p15',h:'cold-brew-coffee',st:'off',up:NOW-15*DAY},
+    {id:11,n:'Cold Brew Concentrate',k:'og-subscription',pid:'p22',h:'cold-brew-concentrate',st:'off',up:NOW-20*DAY},
+    {id:12,n:'ABC Juice cleanse',k:'subscription-v2-normal',pid:'p23',h:'abc-juice',st:'pub',up:NOW-2*DAY},
+    {id:13,n:'Green Detox subscription',k:'og-subscription',pid:'p2',h:'green-detox-juice',st:'off',up:NOW-8*DAY},
+    {id:14,n:'Orange Juice Diwali',k:'subscription-v2',pid:'p24',h:'fresh-orange-juice',st:'off',up:NOW-31*DAY},
+    {id:15,n:'Juice Starter Box',k:'bundle-builder',b:[1001],h:'juice-starter-box',st:'off',up:NOW-4*DAY},
+    {id:16,n:'Build Your Juice Box',k:'bundle-builder',b:[1002],h:'build-your-juice-box',st:'pub',up:NOW-27*HR},
+    {id:17,n:'Plant Milk Trio',k:'bundle-builder',b:[1005],h:'plant-milk-trio',st:'pub',up:NOW-6*DAY},
+    {id:18,n:'Weekend flash sale',k:'flash-sale',b:[1003],h:'weekend-flash-sale',st:'pub',up:NOW-3*HR},
+    {id:19,n:'Festive flash hamper',k:'flash-sale',b:[1004],h:'festive-flash-hamper',st:'off',up:NOW-10*DAY},
+    {id:20,n:'Diwali gifts',k:'gift-listing',h:'diwali-gifts',st:'off',up:NOW-7*DAY}
   ];
   var ST={pub:{l:'Published',c:'#29845a'},off:{l:'Unpublished',c:'#a8a8a8'}};
-  var SHOP='freshsip.myshopify.com', NEXT=7;
+  var SHOP='freshsip.myshopify.com', NEXT=21;
+  // list filters: template families per segment (Normal and Diwali variants share one)
+  var FAM={'og-subscription':'og','subscription-v2-normal':'v2','subscription-v2':'v2','surprise-box-normal':'sb','surprise-box':'sb','bundle-builder':'bb','flash-sale':'fs','gift-listing':'gl'};
+  var FAMS={sub:[['og','OG Subscription'],['v2','Subscription V2'],['sb','Surprise Box']],bun:[['bb','Bundle Builder'],['fs','Flash Sale'],['gl','Gift Listing']]};
+  var PER=10, F={q:'',fam:'',st:'',sort:'new'}, PG=1, SEL=[], bulk=null;
   var TOK={primary:'#2a431c',secondary:'#d7f5d1',accent:'#f5b400',tileText:'#282828',tile:'#fcfaf8',bg:'#ffffff'};
   // the Landing Page Lab draws the real Subscription V2 and Surprise box designs (public/lp-design)
   var LAB={
@@ -475,36 +510,102 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       +'<s-button data-act="del" data-id="'+p.id+'" tone="critical">Delete</s-button>'
       +'</s-menu>';
   }
+  function rel(t){
+    var d=Date.now()-t, n;
+    if(d<MIN) return 'Just now';
+    if(d<HR) return Math.floor(d/MIN)+' min ago';
+    if(d<DAY){ n=Math.floor(d/HR); return n+' hour'+(n>1?'s':'')+' ago'; }
+    n=Math.floor(d/DAY);
+    if(n===1) return 'Yesterday';
+    if(n<7) return n+' days ago';
+    var dt=new Date(t);
+    return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})+(dt.getFullYear()!==new Date().getFullYear()?', '+dt.getFullYear():'');
+  }
   function rowHtml(p){
-    var s=ST[p.st];
-    return '<div class="wrow" data-id="'+p.id+'">'
-      +'<div class="wprod"><div class="t">'+esc(p.n)+'</div><div class="m" title="'+esc(url(p))+'">/lp/'+esc(p.k)+'/'+esc(p.h)+'</div></div>'
+    var s=ST[p.st], on=SEL.indexOf(p.id)>-1;
+    return '<div class="wrow'+(on?' on':'')+'" data-id="'+p.id+'">'
+      +'<div><s-checkbox class="rsel" data-id="'+p.id+'" accessibilityLabel="Select '+esc(p.n)+'"></s-checkbox></div>'
+      +'<div class="wprod"><div class="t" title="'+esc(p.n)+'">'+esc(p.n)+'</div></div>'
       +'<div>'+esc(tpl(p.k).n)+'</div>'
       +'<div class="pchips">'+sellsHtml(p)+'</div>'
       +'<div class="stt"><span class="statusdot" style="background:'+s.c+'"></span>'+s.l+'</div>'
+      +'<div class="wupd" title="'+esc(new Date(p.up).toLocaleString('en-US'))+'">'+rel(p.up)+'</div>'
       +'<div>'+menuHtml(p)+'</div></div>';
   }
+  // ---------- filters, sort, pagination, selection ----------
+  function hay(p){ var t=tpl(p.k), s=[p.n]; if(t.sells==='product') s.push(prod(p.pid).t); else if(p.b) p.b.forEach(function(c){ s.push(bun(c).n); }); return s.join(' ').toLowerCase(); }
+  function filtered(){ return !!(F.q.trim() || F.fam || F.st); }
+  function results(){
+    var q=F.q.trim().toLowerCase();
+    var r=segPages(SEG).filter(function(p){ return (!F.fam || FAM[p.k]===F.fam) && (!F.st || p.st===F.st) && (!q || hay(p).indexOf(q)>-1); });
+    r.sort(F.sort==='name' ? function(a,b){ return a.n.localeCompare(b.n); } : F.sort==='old' ? function(a,b){ return a.up-b.up; } : function(a,b){ return b.up-a.up; });
+    return r;
+  }
+  var barSeg=null;
+  function syncBar(){
+    function set(){ var q=$('fQ'); if(!q) return; q.value=F.q; $('fFam').value=F.fam||'all'; $('fSt').value=F.st||'all'; $('fSort').value=F.sort; }
+    set();
+    if(window.customElements) Promise.all(['s-select','s-search-field'].map(function(n){ return customElements.whenDefined(n); })).then(function(){ setTimeout(set, 0); });
+  }
+  function buildBar(){
+    barSeg=SEG;
+    $('wfilt').innerHTML='<div class="fq"><s-search-field id="fQ" label="Search pages" labelAccessibilityVisibility="exclusive" placeholder="Search by page or '+(SEG==='sub'?'product':'bundle')+' name"></s-search-field></div>'
+      +'<div class="fs"><s-select id="fFam" label="Template" labelAccessibilityVisibility="exclusive"><s-option value="all">All templates</s-option>'+FAMS[SEG].map(function(f){ return '<s-option value="'+f[0]+'">'+f[1]+'</s-option>'; }).join('')+'</s-select></div>'
+      +'<div class="fs"><s-select id="fSt" label="Status" labelAccessibilityVisibility="exclusive"><s-option value="all">All statuses</s-option><s-option value="pub">Published</s-option><s-option value="off">Unpublished</s-option></s-select></div>'
+      +'<div class="fs"><s-select id="fSort" label="Sort by" labelAccessibilityVisibility="exclusive"><s-option value="new">Last updated</s-option><s-option value="old">Oldest updated</s-option><s-option value="name">Page name A-Z</s-option></s-select></div>'
+      +'<s-button variant="tertiary" id="fClr">Clear all</s-button>';
+    [['fQ','q'],['fFam','fam'],['fSt','st'],['fSort','sort']].forEach(function(a){
+      var el=$(a[0]);
+      function on(){ var v=el.value; v=v==null || v==='all' ? '' : String(v); if(F[a[1]]===v) return; F[a[1]]=v; PG=1; SEL=[]; render(); }
+      el.addEventListener('input', on); el.addEventListener('change', on);
+    });
+    syncBar();
+  }
+  function clearFilters(){ F.q=''; F.fam=''; F.st=''; PG=1; SEL=[]; syncBar(); render(); }
+  function headHtml(){
+    var cb='<span><s-checkbox id="selAll" accessibilityLabel="Select all pages shown"></s-checkbox></span>';
+    if(SEL.length) return '<div class="wrow hd bulk">'+cb+'<span class="bk"><b>'+SEL.length+' selected</b><s-button data-bulk="pub">Publish</s-button><s-button data-bulk="off">Unpublish</s-button><s-button data-bulk="del" tone="critical">Delete</s-button></span></div>';
+    return '<div class="wrow hd">'+cb+'<span>Page</span><span>Template</span><span>Sells</span><span>Status</span><span>Last updated</span><span></span></div>';
+  }
   function render(){
-    var ps=segPages(SEG), h='';
+    if(barSeg!==SEG) buildBar();
+    var all=segPages(SEG), r=results(), np=Math.max(1, Math.ceil(r.length/PER)), h='';
+    if(PG>np) PG=np;
+    var vis=r.slice((PG-1)*PER, PG*PER), ids=vis.map(function(p){ return p.id; });
+    SEL=SEL.filter(function(id){ return ids.indexOf(id)>-1; });
     $('cSub').textContent=segPages('sub').length; $('cBun').textContent=segPages('bun').length;
     document.querySelectorAll('#segBar button').forEach(function(x){ x.classList.toggle('on', x.dataset.seg===SEG); });
-    if(ps.length){
-      h='<div class="wrow hd"><span>Page</span><span>Template</span><span>Sells</span><span>Status</span><span></span></div>';
-      SEGS[SEG].forEach(function(g, i){
-        var gp=ps.filter(function(p){ return tpl(p.k).g===g; });
-        if(gp.length && i>0) h+='<div class="wgrp"><b>'+GRP[g]+'</b><span class="help">'+GNOTE[g]+'</span></div>';
-        gp.forEach(function(p){ h+=rowHtml(p); });
-      });
-    } else h='<div class="wempty"><b>No '+SEGN[SEG]+' pages yet</b><span>'+(SEG==='sub'?'Sell one product in a plan on its own page.':'Sell a bundle or a flash sale on its own page.')+'</span><s-button variant="primary" id="emptyGo">Create '+SEGN[SEG]+' page</s-button></div>';
+    $('wfilt').classList.toggle('hide', !all.length);
+    $('fClr').classList.toggle('hide', !filtered());
+    if(!all.length) h='<div class="wempty"><b>No '+SEGN[SEG]+' pages yet</b><span>'+(SEG==='sub'?'Sell one product in a plan on its own page.':'Sell a bundle or a flash sale on its own page.')+'</span><s-button variant="primary" id="emptyGo">Create '+SEGN[SEG]+' page</s-button></div>';
+    else if(!r.length) h='<div class="wempty"><b>No pages match</b><span>Try a different search or filter.</span><s-button id="fClr2">Clear filters</s-button></div>';
+    else h=headHtml()+vis.map(rowHtml).join('');
     $('wtbl').innerHTML=h;
-    $('wpager').innerHTML = ps.length ? '<span>'+ps.length+' page'+(ps.length>1?'s':'')+'</span>' : '';
-    $('wpager').classList.toggle('hide', !ps.length);
-    var live=ps.filter(function(p){ return p.st==='pub'; }).length;
-    $('topNote').textContent = ps.length ? live+' published. Live at /apps/stackback-portal/lp/ on your store.'+(SEG==='sub'?' One live page per product.':'') : '';
+    var sa=$('selAll');
+    if(sa){
+      sa.addEventListener('change', function(){ SEL = SEL.length===ids.length ? [] : ids.slice(); render(); });
+    }
+    [].slice.call(document.querySelectorAll('#wtbl .rsel')).forEach(function(cb){
+      var id=+cb.dataset.id;
+      cb.addEventListener('change', function(){ var i=SEL.indexOf(id); if(i>-1) SEL.splice(i,1); else SEL.push(id); render(); });
+    });
+    function setChecks(){
+      if(sa && sa.isConnected){ sa.checked = SEL.length>0 && SEL.length===ids.length; sa.indeterminate = SEL.length>0 && SEL.length<ids.length; }
+      [].slice.call(document.querySelectorAll('#wtbl .rsel')).forEach(function(cb){ cb.checked = SEL.indexOf(+cb.dataset.id)>-1; });
+    }
+    setChecks();
+    if(window.customElements) customElements.whenDefined('s-checkbox').then(function(){ setTimeout(setChecks, 0); });
+    var a=(PG-1)*PER+1, b=Math.min(PG*PER, r.length);
+    $('wpager').innerHTML = r.length ? '<span>Showing '+a+' to '+b+' of '+r.length+'</span>'
+      +(np>1 ? '<span class="pgb"><s-button icon="chevron-left" accessibilityLabel="Previous page" id="pgPrev"'+(PG<=1?' disabled':'')+'></s-button><s-button icon="chevron-right" accessibilityLabel="Next page" id="pgNext"'+(PG>=np?' disabled':'')+'></s-button></span>' : '') : '';
+    $('wpager').classList.toggle('hide', !r.length);
+    var live=all.filter(function(p){ return p.st==='pub'; }).length;
+    $('topNote').textContent = all.length ? live+' published. Live at /apps/stackback-portal/lp/ on your store.'+(SEG==='sub'?' One live page per product.':'') : '';
     $('libNote').textContent = SEG==='sub' ? 'Gift Listing lists both, so it sits in Bundle pages.' : '';
     renderLib();
   }
-  function setSeg(sg){ SEG=sg; render(); }
+  function setSeg(sg){ if(sg!==SEG){ F.q=''; F.fam=''; F.st=''; PG=1; SEL=[]; } SEG=sg; render(); }
+  function goPage(d){ var np=Math.max(1, Math.ceil(results().length/PER)), n=Math.min(np, Math.max(1, PG+d)); if(n===PG) return; PG=n; SEL=[]; render(); }
 
   // ---------- Templates (rebuilt per segment; thumbnails need a visible width) ----------
   var libSeg=null;
@@ -649,10 +750,12 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         else if(PAGES.some(function(x){ return x.h===h; })){ err(hF, 'Another landing page uses this handle.'); ok=false; }
       }
       if(!ok) return;
-      var np={id:NEXT++, n:n, k:k, h:fixedH ? prod(v).h : h, st:'off'};
+      var np={id:NEXT++, n:n, k:k, h:fixedH ? prod(v).h : h, st:'off', up:Date.now()};
       if(t.sells==='product') np.pid=v; else if(t.sells!=='none') np.b=[+v];
       PAGES.unshift(np);
-      back.remove(); setSeg(segOf(k));
+      // show the new page: newest first, no filters
+      F.q=''; F.fam=''; F.st=''; F.sort='new'; PG=1; SEL=[];
+      back.remove(); if(barSeg===segOf(k)) syncBar(); setSeg(segOf(k));
       toast(n+' created, unpublished.', function(){ PAGES=PAGES.filter(function(x){ return x.id!==np.id; }); render(); toast('Page removed.'); });
     });
   }
@@ -661,7 +764,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   function copyLink(p){ copy(url(p), p.st==='pub' ? 'Link copied.' : 'Link copied. It shows Not found until the page is published.'); }
   var pending=null;
   function askPublish(p){
-    pending=p.id;
+    pending=p.id; bulk=null;
     var on=p.st!=='pub', box=$('pubTxt'), lines=[];
     $('pubModal').setAttribute('heading', (on?'Publish ':'Unpublish ')+p.n+'?');
     $('pubGo').textContent = on ? 'Publish' : 'Unpublish';
@@ -677,27 +780,91 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     box.innerHTML=lines.map(function(l){ return '<s-paragraph>'+esc(l)+'</s-paragraph>'; }).join('');
     ovl('pubModal', true);
   }
+  function snapshot(){ return PAGES.map(function(x){ return [x.id, x.st, x.up]; }); }
+  function restore(snap){ snap.forEach(function(s){ var x=page(s[0]); if(x){ x.st=s[1]; x.up=s[2]; } }); render(); toast('Change undone.'); }
   $('pubGo').addEventListener('click', function(){
+    if(bulk){ runBulk(); return; }
     var p=page(pending); if(!p) return;
-    var snap=PAGES.map(function(x){ return [x.id, x.st]; }), on=p.st!=='pub', moved=[];
+    var snap=snapshot(), on=p.st!=='pub', moved=[], now=Date.now();
     if(on){
-      if(tpl(p.k).sells==='product') PAGES.forEach(function(x){ if(x.id!==p.id && x.pid===p.pid && x.st==='pub'){ x.st='off'; moved.push(x.n); } });
+      if(tpl(p.k).sells==='product') PAGES.forEach(function(x){ if(x.id!==p.id && x.pid===p.pid && x.st==='pub'){ x.st='off'; x.up=now; moved.push(x.n); } });
       p.st='pub';
     } else p.st='off';
+    p.up=now;
     render();
-    toast(on ? p.n+' is published.'+(moved.length?' '+moved.join(', ')+' is now unpublished.':'') : p.n+' is unpublished.', function(){ snap.forEach(function(s){ var x=page(s[0]); if(x) x.st=s[1]; }); render(); toast('Change undone.'); });
+    toast(on ? p.n+' is published.'+(moved.length?' '+moved.join(', ')+' is now unpublished.':'') : p.n+' is unpublished.', function(){ restore(snap); });
   });
   function askDelete(p){
-    pending=p.id;
+    pending=p.id; bulk=null;
     $('delModal').setAttribute('heading', 'Delete '+p.n+'?');
     $('delTxt').textContent = 'The link stops working and the page design is removed.'+(p.st==='pub'?' This page is live now.':'');
+    $('delGo').textContent='Delete page';
     ovl('delModal', true);
   }
   $('delGo').addEventListener('click', function(){
+    if(bulk && bulk.mode==='del'){
+      var ids=bulk.ids, gone=PAGES.filter(function(x){ return ids.indexOf(x.id)>-1; });
+      bulk=null; PAGES=PAGES.filter(function(x){ return ids.indexOf(x.id)<0; }); SEL=[]; render();
+      toast(gone.length+' page'+(gone.length>1?'s':'')+' deleted.', function(){ PAGES=PAGES.concat(gone); render(); toast('Pages restored.'); });
+      return;
+    }
     var p=page(pending); if(!p) return;
     var i=PAGES.indexOf(p); PAGES.splice(i,1); render();
     toast(p.n+' deleted.', function(){ PAGES.splice(i,0,p); render(); toast('Page restored.'); });
   });
+
+  // ---------- bulk actions (selected rows on the current page) ----------
+  function pl(n, w){ return n+' '+w+(n>1?'s':''); }
+  function names(ps){ return ps.map(function(x){ return x.n; }).join(', '); }
+  // a product has one live page: per product keep its selected live page, else the most recently updated one
+  function bulkPlan(on){
+    var ps=SEL.map(page).filter(Boolean);
+    if(!on){ var offs=ps.filter(function(p){ return p.st==='pub'; }); return {change:offs, skip:[], moved:[], already:ps.length-offs.length}; }
+    var change=[], skip=[], moved=[], byPid={};
+    ps.forEach(function(p){ if(tpl(p.k).sells==='product') (byPid[p.pid]=byPid[p.pid]||[]).push(p); });
+    ps.forEach(function(p){
+      if(p.st==='pub') return;
+      if(tpl(p.k).sells!=='product'){ change.push(p); return; }
+      var g=byPid[p.pid], win=g.filter(function(x){ return x.st==='pub'; })[0] || g.slice().sort(function(a,b){ return b.up-a.up; })[0];
+      if(win===p) change.push(p); else skip.push(p);
+    });
+    change.forEach(function(p){ if(tpl(p.k).sells==='product') PAGES.forEach(function(x){ if(x.pid===p.pid && x.st==='pub' && SEL.indexOf(x.id)<0) moved.push(x); }); });
+    return {change:change, skip:skip, moved:moved, already:ps.filter(function(p){ return p.st==='pub'; }).length};
+  }
+  function askBulk(mode){
+    var n=SEL.length; if(!n) return;
+    if(mode==='del'){
+      var live=SEL.map(page).filter(function(p){ return p && p.st==='pub'; }).length;
+      bulk={mode:'del', ids:SEL.slice()};
+      $('delModal').setAttribute('heading', 'Delete '+pl(n,'page')+'?');
+      $('delTxt').textContent = (n>1?'Their links stop working and the page designs are removed.':'The link stops working and the page design is removed.')+(live?' '+live+' '+(live>1?'are':'is')+' live now.':'');
+      $('delGo').textContent='Delete '+pl(n,'page');
+      ovl('delModal', true); return;
+    }
+    var on=mode==='pub', P=bulkPlan(on), c=P.change.length, lines=[];
+    if(!c){ toast(on ? (P.skip.length ? 'Nothing to publish. '+names(P.skip)+' sells the same product as a selected live page.' : 'Selected pages are already published.') : 'Selected pages are already unpublished.'); return; }
+    bulk={mode:mode, plan:P};
+    $('pubModal').setAttribute('heading', (on?'Publish ':'Unpublish ')+pl(c,'page')+'?');
+    $('pubGo').textContent = on ? 'Publish' : 'Unpublish';
+    if(on){
+      lines.push('Publishes '+pl(c,'page')+'.');
+      if(P.moved.length) lines.push('Unpublishes '+names(P.moved)+': a product has one live landing page.');
+      if(P.skip.length) lines.push('Skips '+names(P.skip)+': another selected page sells the same product.');
+      var dr=P.change.filter(function(p){ return tpl(p.k).sells==='product' && allDraft(prod(p.pid)); });
+      if(dr.length) lines.push('Plan is a draft for '+names(dr)+': page shows nothing until it goes live.');
+    } else lines.push('Unpublishes '+pl(c,'page')+'. Links show Not found until you publish again.');
+    if(P.already) lines.push(P.already+' already '+(on?'published':'unpublished')+'.');
+    $('pubTxt').innerHTML=lines.map(function(l){ return '<s-paragraph>'+esc(l)+'</s-paragraph>'; }).join('');
+    ovl('pubModal', true);
+  }
+  function runBulk(){
+    var P=bulk.plan, on=bulk.mode==='pub', snap=snapshot(), now=Date.now();
+    bulk=null;
+    P.moved.forEach(function(x){ x.st='off'; x.up=now; });
+    P.change.forEach(function(x){ x.st=on?'pub':'off'; x.up=now; });
+    SEL=[]; render();
+    toast(pl(P.change.length,'page')+' '+(on?'published':'unpublished')+'.'+(P.moved.length?' '+pl(P.moved.length,'other page')+' unpublished.':''), function(){ restore(snap); });
+  }
   function utmUrl(){
     var p=page(pending), q=[], s=($('utmSrc').value||'').trim(), c=($('utmCmp').value||'').trim();
     function clean(x){ return encodeURIComponent(x.toLowerCase().replace(/\s+/g,'-')); }
@@ -732,6 +899,10 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       else if(act==='del') askDelete(p);
       return;
     }
+    var bk=e.target.closest('[data-bulk]'); if(bk){ askBulk(bk.dataset.bulk); return; }
+    if(e.target.closest('#fClr, #fClr2')){ clearFilters(); return; }
+    if(e.target.closest('#pgPrev')){ goPage(-1); return; }
+    if(e.target.closest('#pgNext')){ goPage(1); return; }
     if(e.target.closest('#emptyGo')){ openPicker({}); return; }
     var u=e.target.closest('.useT'); if(u){ openPicker({k:u.dataset.k, form:1}); return; }
     var c=e.target.closest('.pvT, #libWrap .wcard'); if(c) openPicker({k:c.dataset.k});
