@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AutoPay: Razorpay, sign-up journey, mandate limits (Polaris web components v1)</title>
+<script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+<style>
+  :root{
+    --p-ink:#303030; --p-muted:#616161; --p-faint:#8a8a8a;
+    --p-line:#e3e3e3; --p-line2:#ebebeb; --p-surface:#fff;
+    --p-primary:#303030; --p-success:#29845a; --p-success-bg:#cdfee1;
+    --p-link:#005bd3; --p-attn-bg:#ffefcf; --p-attn:#8a6116;
+    --p-crit:#8e1f0b; --p-crit-bg:#fedad1;
+  }
+  body{margin:0;background:#f1f1f1;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--p-ink)}
+
+  /* Shopify admin shell, carried verbatim from Home v1 so the admin wireframes share one chrome. */
+  .admin{display:flex;min-height:100vh}
+  .navL{flex:none;width:232px;background:#ebebeb;border-right:1px solid var(--p-line);
+    padding:10px 8px;display:flex;flex-direction:column;gap:1px;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto}
+  .navItem{display:flex;align-items:center;gap:9px;height:32px;padding:0 8px;border-radius:8px;color:var(--p-ink);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .navItem:hover{background:#dedede}
+  .navItem .ico{width:18px;height:18px;flex:none;color:#4a4a4a}
+  .navItem .ct{margin-left:auto;font-size:12px;color:var(--p-muted);background:#e0e0e0;border-radius:8px;padding:0 7px;line-height:18px}
+  .navSec{color:var(--p-muted);font-size:13px;font-weight:500;display:flex;align-items:center;height:30px;padding:0 8px;margin-top:6px}
+  .navSec .chev{margin-left:auto;color:var(--p-faint)}
+  .navApp{display:flex;align-items:center;gap:9px;height:32px;padding:0 8px;border-radius:8px;font-weight:600;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04);margin-top:2px;color:var(--p-ink);text-decoration:none}
+  .navApp .logo{width:20px;height:20px;border-radius:5px;background:var(--p-primary);display:grid;place-items:center;color:#fff;font-size:11px;flex:none}
+  .navApp .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#8a8a8a}
+  .navSub{display:flex;align-items:center;height:30px;padding:0 8px 0 34px;border-radius:8px;color:var(--p-muted);font-size:13px;cursor:pointer;text-decoration:none}
+  .navSub:hover{background:#dedede;color:var(--p-ink)}
+  .navSub.sel{color:var(--p-ink);font-weight:500;background:#e0e0e0}
+  .navGap{flex:1}
+  html{scrollbar-gutter:stable}
+  .appmain{flex:1;min-width:0;display:flex;flex-direction:column}
+  .appbar{height:52px;background:#fff;border-bottom:1px solid var(--p-line);display:flex;align-items:center;gap:10px;padding:0 18px}
+  .appbar .logo{width:24px;height:24px;border-radius:6px;background:var(--p-primary);display:grid;place-items:center;color:#fff;font-size:12px}
+  .appbar .name{font-weight:650;font-size:14px}
+  .appbar .more{margin-left:auto;color:var(--p-muted);font-size:20px;cursor:pointer;letter-spacing:1px}
+  .hide{display:none !important}
+
+  /* AutoPay v1: real Polaris components; custom only for the numbered steps, status row and
+     two-column field grids, which Polaris has no component for (s-grid columns do not apply). */
+  .stackv{display:flex;flex-direction:column;gap:16px;padding-bottom:90px}
+  .grow{flex:1}
+  .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+  .st{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+  .dot.g{background:#29845a}.dot.r{background:#e51c00}.dot.n{background:#b5b5b5}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .acts.end{justify-content:flex-end}
+  .steps{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column}
+  .step{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--p-line2)}
+  .step:first-child{border-top:0;padding-top:4px}
+  .num{width:24px;height:24px;border-radius:50%;border:1.5px solid #8a8a8a;display:grid;place-items:center;font-size:12px;font-weight:650;color:#616161;background:#fff}
+  .sb{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  .fwb{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;margin-top:8px}
+  .fwb .bt{display:flex;gap:6px;padding-top:22px}
+  .srow{display:grid;grid-template-columns:10px auto 1fr auto;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border:1px solid #e3e3e3;border-radius:10px;background:#fff}
+  .srow .k{font-weight:600;display:flex;gap:6px;align-items:center}
+  .srow .v{color:#616161;font-variant-numeric:tabular-nums}
+  .srow .a{display:flex;gap:4px}
+  .sub{margin-top:16px;padding-top:14px;border-top:1px solid var(--p-line2)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .reason{margin:2px 0 8px}
+  .back{margin-bottom:-4px}
+  .toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#1a1a1a;color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;display:flex;gap:12px;align-items:center;z-index:99;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .toast button{appearance:none;border:0;background:none;color:#fff;font:inherit;font-weight:650;text-decoration:underline;cursor:pointer}
+  .demo{position:fixed;left:14px;bottom:14px;background:#1a1a1a;color:#fff;border-radius:12px;padding:6px 8px;display:flex;gap:6px;align-items:center;font-size:12px;z-index:90;box-shadow:0 6px 18px rgba(0,0,0,.25);flex-wrap:wrap;max-width:calc(100vw - 28px)}
+  .demo b{padding:0 6px}
+  .demo button{appearance:none;border:0;background:#333;color:#ddd;font:inherit;border-radius:8px;padding:5px 9px;cursor:pointer}
+  .demo button.on{background:#fff;color:#1a1a1a}
+  .demo .sep{width:1px;height:18px;background:#555}
+  @media (max-width:760px){.g2{grid-template-columns:1fr}.srow{grid-template-columns:10px 1fr}.srow .v,.srow .a{grid-column:2}}
+</style>
+<script>if(/bare/.test(location.search+location.hash))document.documentElement.classList.add("bare");</script>
+<style>html.bare .navL,html.bare .appbar{display:none!important}html.bare .admin{min-height:0}html.bare,html.bare body{background:#f1f1f1}</style>
+</head>
+<body>
+<div class="admin">
+  <aside class="navL">
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8.5 10 3l7 5.5V16a1 1 0 0 1-1 1h-3v-5H7v5H4a1 1 0 0 1-1-1z"/></svg>Home</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="12" height="13" rx="2"/><path d="M7 8h6M7 11h6"/></svg>Orders<span class="ct">127</span></div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h12v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M7 6V5a3 3 0 0 1 6 0v1"/></svg>Products</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="7" r="3"/><path d="M4 16c0-3 2.7-5 6-5s6 2 6 5"/></svg>Customers</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 15V9m4 6V5m4 10v-4m4 4V7"/></svg>Growth</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="3"/><path d="M12 12l4 4M13.5 6.5 16 4"/></svg>Discounts</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M7 8h6M7 11h4"/></svg>Content</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6"/><path d="M4 10h12M10 4c2 2 2 10 0 12M10 4c-2 2-2 10 0 12"/></svg>Markets</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16h12M6 16V9m4 7V5m4 11v-4"/></svg>Analytics</div>
+    <div class="navSec">Sales channels<span class="chev">&#8250;</span></div>
+    <div class="navSec">Apps<span class="chev">&#8250;</span></div>
+    <a class="navApp" href="Home_Polaris_v1.html"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></a>
+    <a class="navSub" href="../PurchaseOptions_Listing_v13.html">Plans</a>
+    <div class="navSub">Subscriptions</div>
+    <a class="navSub" href="Orders_Polaris_v5.html">Orders</a>
+    <a class="navSub" href="PaymentReminders_Polaris_v6.html">Payment reminders</a>
+    <a class="navSub sel" href="AutoPay_Polaris_v1.html" aria-current="page">AutoPay</a>
+    <a class="navSub" href="Inventory_Polaris_v4.html">Inventory</a>
+    <div class="navSub">Customers</div>
+    <a class="navSub" href="Widgets_Polaris_v1.html">Widget</a>
+    <div class="navSub">Portal</div>
+    <div class="navSub">Landing pages</div>
+    <div class="navSub">Analytics</div>
+    <div class="navSub">Settings</div>
+    <div class="navSub">Billing</div>
+    <div class="navGap"></div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v2m0 10v2m7-7h-2M5 10H3m12.5-5-1.5 1.5M6 14l-1.5 1.5m11 0L14 14M6 6 4.5 4.5"/></svg>Settings</div>
+  </aside>
+
+  <div class="appmain">
+    <div class="appbar"><span class="logo">&#9670;</span><span class="name">StackBack Subscriptions &amp; More</span><span class="more">&ctdot;</span></div>
+    <s-page heading="AutoPay" inline-size="base">
+      <div id="root"></div>
+    </s-page>
+  </div>
+</div>
+
+<s-modal id="rzOff" heading="Disconnect Razorpay?">
+  <s-paragraph>Your keys, webhook secret, sign-up journey and mandate limits are deleted. AutoPay cannot charge or take sign-ups until you connect again.</s-paragraph>
+  <s-button slot="secondary-actions" commandfor="rzOff" command="--hide">Cancel</s-button>
+  <s-button slot="primary-action" variant="primary" tone="critical" id="rzOffGo" commandfor="rzOff" command="--hide">Disconnect</s-button>
+</s-modal>
+
+<div class="demo" id="demo"></div>
+<div id="toastw"></div>
+
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var toastT=0;
+  function toast(msg, undo){
+    var w=$('toastw'); w.innerHTML='<div class="toast"><span>'+esc(msg)+'</span>'+(undo?'<button type="button" id="tUndo">Undo</button>':'')+'</div>';
+    if(undo) $('tUndo').onclick=function(){ w.innerHTML=''; undo(); };
+    clearTimeout(toastT); toastT=setTimeout(function(){ w.innerHTML=''; }, undo?6000:3200);
+  }
+
+  /* ---------- real limits, from services/razorpay/config.server.ts ---------- */
+  var KEY_ID_PATTERN=/^rzp_(test|live)_[A-Za-z0-9]+$/;
+  var LIMITS={headroom:{min:100,max:200},years:{min:1,max:30}};
+  var DEFAULTS={journey:'enroll_first',headroomPercent:150,expiryYears:10};
+  var WEBHOOK_URL='https://dev.stackback-dev.com/webhooks/razorpay';
+
+  var h=new URLSearchParams(location.search+'&'+location.hash.replace(/^#/,''));
+  var S={
+    conn:null,            // {keyId, verifiedAt, secret} once verified
+    F:{keyId:'',keySecret:'',whs:'',touched:false,errs:{},verifyErr:'',busy:false},
+    editing:false,
+    journey:DEFAULTS.journey, jDraft:DEFAULTS.journey,
+    pct:DEFAULTS.headroomPercent, yrs:DEFAULTS.expiryYears,
+    mDraft:{mult:'1.5',yrs:'10'}
+  };
+  function newSecret(){ var a=new Uint8Array(32); crypto.getRandomValues(a); var s=''; for(var i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); return btoa(s); }
+  function mockConn(mode,secret){ return {keyId:mode==='live'?'rzp_live_Q7mVd2KfLx8RtA':'rzp_test_Nf3kQ8xY2LmA9p', verifiedAt:new Date(2026,11,4,16,32), secret:secret===false?null:newSecret()}; }
+  function modeOf(id){ return /^rzp_live_/.test(id||'')?'live':/^rzp_test_/.test(id||'')?'test':'unknown'; }
+  function modeBadge(m){ return m==='live'?'<s-badge tone="warning">Live mode</s-badge>':m==='test'?'<s-badge>Test mode</s-badge>':''; }
+  function mask(id){ var m=/^(rzp_(?:test|live)_)(.*)$/.exec(id); if(!m) return id; return m[1]+'••••••'+m[2].slice(-4); }
+  function when(d){ return d.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}); }
+  function pctToMult(p){ return String(Math.round(p)/100); }
+  function multToPct(v){ return Math.round(parseFloat(v)*100); }
+  function inRange(n,r){ return isFinite(n)&&n>=r.min&&n<=r.max; }
+  function resetSettings(){ S.journey=S.jDraft=DEFAULTS.journey; S.pct=DEFAULTS.headroomPercent; S.yrs=DEFAULTS.expiryYears; S.mDraft={mult:pctToMult(S.pct),yrs:String(S.yrs)}; }
+
+  if(h.get('connected')==='1') S.conn=mockConn(h.get('mode')==='live'?'live':'test');
+
+  /* Client mirror of the action's validateKeys. Server copy carries an em dash; reworded to a full stop. */
+  function validate(F){
+    var e={}, id=F.keyId.trim(), ks=F.keySecret.trim(), ws=F.whs.trim();
+    if(!id) e.keyId='Key ID is required.';
+    else if(!KEY_ID_PATTERN.test(id)) e.keyId='Key ID looks wrong. It starts with rzp_test_ or rzp_live_.';
+    if(!ks) e.keySecret='Key Secret is required.';
+    else if(ks.length<8) e.keySecret='Key Secret looks too short.';
+    if(ws&&ws.length<8) e.whs='Webhook Secret looks too short.';
+    return e;
+  }
+  /* verifyRazorpayKeys outcomes. Prototype triggers: "bad" = 401, "slow" = timeout, "down" = unreachable, "500" = HTTP error. */
+  function verify(F){
+    var s=(F.keyId+' '+F.keySecret).toLowerCase();
+    if(/bad/.test(s)) return 'Invalid Key ID or Key Secret. Copy them from Razorpay Dashboard > Account & Settings > API Keys.';
+    if(/slow/.test(s)) return 'Razorpay did not respond in time. Please try again.';
+    if(/down/.test(s)) return 'Could not reach Razorpay. Check your connection and try again.';
+    if(/500/.test(s)) return 'Razorpay rejected the request (HTTP 500). Please verify the keys and try again.';
+    return '';
+  }
+
+  /* ---------- 1. Razorpay ---------- */
+  function keyFields(){
+    var F=S.F;
+    return '<div class="g2">'+
+      '<s-text-field label="Key ID" id="kid" placeholder="rzp_test_XXXXXXXXXXXX" autocomplete="off" details="Starts with rzp_test_ or rzp_live_."'+(F.errs.keyId?' error="'+esc(F.errs.keyId)+'"':'')+'></s-text-field>'+
+      '<s-password-field label="Key Secret" id="ksec" autocomplete="off" details="Stored encrypted. Never shown again."'+(F.errs.keySecret?' error="'+esc(F.errs.keySecret)+'"':'')+'></s-password-field>'+
+    '</div>';
+  }
+  function copyRow(id,label,val,details,extra){
+    return '<div class="fwb"><s-text-field label="'+label+'" id="'+id+'" read-only'+(details?' details="'+esc(details)+'"':'')+'></s-text-field>'+
+      '<span class="bt">'+(extra||'')+'<s-button data-copy="'+id+'"'+(val?'':' disabled')+'>Copy</s-button></span></div>';
+  }
+  function verifyErr(){ return S.F.verifyErr?'<s-banner tone="critical" heading="Could not connect">'+esc(S.F.verifyErr)+'</s-banner>':''; }
+
+  function connectSection(){
+    var F=S.F;
+    return '<s-section>'+
+      '<div class="hd"><s-heading>Connect Razorpay</s-heading><span id="modeB">'+modeBadge(modeOf(F.keyId))+'</span><span class="grow"></span><span class="st"><span class="dot n"></span><s-text color="subdued">Not connected</s-text></span></div>'+
+      '<s-text color="subdued">AutoPay charges each delivery through your own Razorpay account.</s-text>'+
+      '<ol class="steps">'+
+        '<li class="step"><span class="num">1</span><div class="sb"><s-text type="strong">Get your API keys</s-text><s-text color="subdued">Razorpay Dashboard &gt; Account &amp; Settings &gt; API Keys &gt; Generate key.</s-text><div class="acts" style="margin-top:6px"><s-button icon="external" id="openRz">Open Razorpay Dashboard</s-button></div></div></li>'+
+        '<li class="step"><span class="num">2</span><div class="sb"><s-text type="strong">Paste your keys</s-text>'+keyFields()+'</div></li>'+
+        '<li class="step"><span class="num">3</span><div class="sb"><s-text type="strong">Add the webhook in Razorpay</s-text><s-text color="subdued">Account &amp; Settings &gt; Webhooks &gt; Add New Webhook. Paste both values.</s-text>'+
+          copyRow('wurl','Webhook URL',WEBHOOK_URL,'')+
+          '<div class="fwb"><s-text-field label="Webhook secret (optional)" id="whs" autocomplete="off" details="Blank: we generate one on connect. Paste one only to reuse an existing webhook."'+(F.errs.whs?' error="'+esc(F.errs.whs)+'"':'')+'></s-text-field>'+
+          '<span class="bt"><s-button id="genWs">Generate</s-button><s-button data-copy="whs" id="cpWs"'+(F.whs?'':' disabled')+'>Copy</s-button></span></div>'+
+        '</div></li>'+
+        '<li class="step"><span class="num">4</span><div class="sb"><s-text type="strong">Verify and connect</s-text><s-text color="subdued">Keys are checked with Razorpay before anything is saved.</s-text>'+verifyErr()+
+          '<div class="acts" style="margin-top:6px"><s-button variant="primary" id="connect"'+(F.busy?' loading':'')+'>Verify and connect</s-button></div></div></li>'+
+      '</ol></s-section>';
+  }
+  function connectedSection(){
+    var c=S.conn, m=modeOf(c.keyId), F=S.F;
+    var wh=c.secret
+      ? '<div class="sub"><s-text type="strong">Webhook in Razorpay</s-text><br><s-text color="subdued">Account &amp; Settings &gt; Webhooks &gt; Add New Webhook. Paste both values.</s-text>'+
+          copyRow('wurl','Webhook URL',WEBHOOK_URL,'')+
+          copyRow('wsec','Webhook secret',c.secret,'Razorpay never shows it back. Copy it from here.')+'</div>'
+      : '<div class="sub"><s-banner tone="critical" heading="No webhook secret. AutoPay cannot work.">Razorpay events are dropped, so no mandate confirms and nothing charges. Generate one, then add it in Razorpay with '+esc(WEBHOOK_URL)+'.<s-button slot="secondary-actions" id="genLegacy">Generate webhook secret</s-button></s-banner></div>';
+    var edit=S.editing
+      ? '<div class="sub"><s-text type="strong">Update keys</s-text><br><s-text color="subdued">New keys are verified before they replace the current ones.</s-text>'+keyFields()+
+          '<div class="g2"><s-password-field label="Webhook secret (optional)" id="whs" autocomplete="off" details="'+(c.secret?'One is stored. Leave blank to keep it.':'Blank: we generate one.')+'"'+(F.errs.whs?' error="'+esc(F.errs.whs)+'"':'')+'></s-password-field></div>'+
+          verifyErr()+
+          '<div class="acts"><s-button variant="primary" id="connect"'+(F.busy?' loading':'')+'>Update connection</s-button><s-button id="editCancel">Cancel</s-button></div></div>'
+      : '';
+    return '<s-section>'+
+      '<div class="hd"><s-heading>Razorpay</s-heading></div>'+
+      '<div class="srow"><span class="dot g"></span><span class="k">Connected '+modeBadge(m)+'</span>'+
+        '<span class="v"><span class="mono">'+esc(mask(c.keyId))+'</span> &middot; Verified '+esc(when(c.verifiedAt))+'</span>'+
+        '<span class="a">'+(S.editing?'':'<s-button variant="tertiary" id="editKeys">Update keys</s-button>')+'<s-button variant="tertiary" tone="critical" commandfor="rzOff" command="--show">Disconnect</s-button></span></div>'+
+      edit+wh+
+    '</s-section>';
+  }
+
+  /* ---------- 2. Journey ---------- */
+  function journeySection(){
+    var on=!!S.conn, dirty=S.jDraft!==S.journey;
+    return '<s-section>'+
+      '<div class="hd"><s-heading>How customers sign up</s-heading></div>'+
+      (on?'':'<div class="reason"><s-text color="subdued">Connect Razorpay first to choose a journey.</s-text></div>')+
+      '<s-choice-list name="journey" label="Sign-up journey" details="Applies to every AutoPay plan. Default: before checkout."'+(on?'':' disabled')+'>'+
+        '<s-choice value="enroll_first">Set up AutoPay before checkout<s-text slot="details">Shopper approves the mandate instead of the cart. That payment covers delivery 1.</s-text></s-choice>'+
+        '<s-choice value="invite_after_checkout">Check out first, then invite<s-text slot="details">Normal checkout, then an email link to approve AutoPay with a &#8377;1 charge.</s-text></s-choice>'+
+      '</s-choice-list>'+
+      '<div class="acts end'+(on&&dirty?'':' hide')+'" id="jActs"><s-button id="jCancel">Cancel</s-button><s-button variant="primary" id="jSave">Save</s-button></div>'+
+    '</s-section>';
+  }
+
+  /* ---------- 3. Mandate limits ---------- */
+  function mErrs(){
+    var p=multToPct(S.mDraft.mult), y=parseInt(S.mDraft.yrs,10);
+    return {
+      p:p, y:y,
+      cap:inRange(p,LIMITS.headroom)?'':'Enter a multiplier between '+(LIMITS.headroom.min/100)+' and '+(LIMITS.headroom.max/100)+'.',
+      yrs:(inRange(y,LIMITS.years)&&String(y)===String(S.mDraft.yrs).trim())?'':'Enter between '+LIMITS.years.min+' and '+LIMITS.years.max+' years.'
+    };
+  }
+  function capDetails(p){ return 'Times the delivery price. Default 1.5.'+(inRange(p,LIMITS.headroom)?' A ₹500 delivery allows up to ₹'+Math.ceil(500*p/100)+'.':''); }
+  function mDirty(e){ return e.p!==S.pct||e.y!==S.yrs; }
+  function mandateSection(){
+    var on=!!S.conn, e=mErrs();
+    return '<s-section>'+
+      '<div class="hd"><s-heading>Mandate limits</s-heading></div>'+
+      '<s-text color="subdued">'+(on?'Customers see these in their UPI app when they approve AutoPay.':'Connect Razorpay first to change these.')+'</s-text>'+
+      '<div style="margin-top:12px"><s-banner tone="warning">New sign-ups only. Customers who already approved keep their limit and expiry.</s-banner></div>'+
+      '<div class="g2">'+
+        '<s-number-field label="Spending cap" id="cap" prefix="&times;" step="0.1" min="1" max="2" details="'+esc(capDetails(e.p))+'"'+(e.cap?' error="'+esc(e.cap)+'"':'')+(on?'':' disabled')+'></s-number-field>'+
+        '<s-number-field label="Mandate validity" id="yrs" suffix="years" step="1" min="1" max="30" details="From the approval date. Default 10."'+(e.yrs?' error="'+esc(e.yrs)+'"':'')+(on?'':' disabled')+'></s-number-field>'+
+      '</div>'+
+      '<div style="margin-top:8px"><s-text color="subdued">Razorpay limits: &#8377;99,999 per debit, 30 years.</s-text></div>'+
+      '<div class="acts end'+(on&&mDirty(e)?'':' hide')+'" id="mActs"><s-button id="mCancel">Cancel</s-button><s-button variant="primary" id="mSave">Save</s-button></div>'+
+    '</s-section>';
+  }
+
+  function render(){
+    var fr=(location.hash.match(/from=([a-z]+)/)||[])[1]||h.get('from'), BK={home:['Home_Polaris_v1.html#pay=pre,auto&step=5&rzp=','Back to Home'],planmaker:['PlanMaker_Polaris_v1.html#rzp=','Back to Plan Maker'],plan:['PlanSetup_Polaris_v3.html#rzp=','Back to Create plan']}[fr];
+    $('root').innerHTML='<div class="stackv">'+
+      (BK?'<div class="back"><s-button variant="tertiary" icon="arrow-left" href="'+BK[0]+(S.conn?1:0)+'">'+BK[1]+'</s-button></div>':'')+
+      (S.conn?connectedSection():connectSection())+journeySection()+mandateSection()+'</div>';
+    // Polaris form components take their state as properties after a re-render
+    var F=S.F;
+    if($('kid')) $('kid').value=F.keyId;
+    if($('ksec')) $('ksec').value=F.keySecret;
+    if($('whs')) $('whs').value=F.whs;
+    if($('wurl')) $('wurl').value=WEBHOOK_URL;
+    if($('wsec')) $('wsec').value=S.conn.secret;
+    document.querySelectorAll('s-choice-list[name="journey"] s-choice').forEach(function(c){ c.selected=c.getAttribute('value')===S.jDraft; });
+    var jlE=document.querySelector('s-choice-list[name="journey"]'); if(jlE) jlE.labelAccessibilityVisibility='exclusive';
+    if($('cap')) $('cap').value=S.mDraft.mult;
+    if($('yrs')) $('yrs').value=S.mDraft.yrs;
+    bind(); renderDemo();
+  }
+
+  function setFieldErrs(){
+    var e=validate(S.F); S.F.errs=e;
+    [['kid','keyId'],['ksec','keySecret'],['whs','whs']].forEach(function(p){ var el=$(p[0]); if(el) el.error=e[p[1]]||''; });
+  }
+  function doConnect(){
+    var F=S.F; F.touched=true; F.verifyErr='';
+    F.errs=validate(F);
+    if(Object.keys(F.errs).length){ render(); return; }   // client gate, no network call
+    F.busy=true; render();
+    setTimeout(function(){
+      F.busy=false;
+      var err=verify(F);
+      if(err){ F.verifyErr=err; render(); return; }
+      var prev=S.conn, wasEditing=S.editing;
+      // Webhook secret precedence (upsertRazorpayConfig): entered, then stored, then freshly generated
+      var secret=F.whs.trim()||(prev&&prev.secret)||newSecret();
+      S.conn={keyId:F.keyId.trim(),verifiedAt:new Date(),secret:secret};
+      S.editing=false;
+      S.F={keyId:'',keySecret:'',whs:'',touched:false,errs:{},verifyErr:'',busy:false};
+      render();
+      if(wasEditing) toast('Connection updated. Keys verified.',function(){ S.conn=prev; render(); });
+      else toast('Razorpay connected. AutoPay can now be added to plans.',function(){ S.conn=null; resetSettings(); render(); });
+    },900);
+  }
+  function copy(id){
+    var el=$(id), v=el?String(el.value||''):'';
+    if(!v) return;
+    var btn=document.querySelector('[data-copy="'+id+'"]');
+    var done=function(){ if(btn){ btn.textContent='Copied'; setTimeout(function(){ btn.textContent='Copy'; },2000); } };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done,function(){ toast('Copy blocked. Select the field and copy by hand.'); });
+    else toast('Copy blocked. Select the field and copy by hand.');
+  }
+
+  function bind(){
+    var q=function(id,fn){ var e=$(id); if(e) e.addEventListener('click',fn); };
+    var F=S.F;
+    // section 1
+    var kid=$('kid'), ksec=$('ksec'), whs=$('whs');
+    if(kid) kid.addEventListener('input',function(){ F.keyId=String(kid.value||''); var mb=$('modeB'); if(mb) mb.innerHTML=modeBadge(modeOf(F.keyId)); if(F.touched) setFieldErrs(); });
+    if(ksec) ksec.addEventListener('input',function(){ F.keySecret=String(ksec.value||''); if(F.touched) setFieldErrs(); });
+    if(whs) whs.addEventListener('input',function(){ F.whs=String(whs.value||''); var cp=$('cpWs'); if(cp) cp.disabled=!F.whs; if(F.touched) setFieldErrs(); });
+    [kid,ksec,whs].forEach(function(el){ if(el) el.addEventListener('blur',function(){ if(F.touched) setFieldErrs(); }); });
+    q('openRz',function(){ toast('Opens dashboard.razorpay.com in a new tab'); });
+    q('genWs',function(){ F.whs=newSecret(); if(whs) whs.value=F.whs; var cp=$('cpWs'); if(cp) cp.disabled=false; if(F.touched) setFieldErrs(); toast('Webhook secret generated. Copy it into Razorpay.'); });
+    document.querySelectorAll('[data-copy]').forEach(function(b){ b.addEventListener('click',function(){ copy(b.dataset.copy); }); });
+    q('connect',doConnect);
+    q('editKeys',function(){ S.editing=true; S.F={keyId:S.conn.keyId,keySecret:'',whs:'',touched:false,errs:{},verifyErr:'',busy:false}; render(); });
+    q('editCancel',function(){ S.editing=false; S.F={keyId:'',keySecret:'',whs:'',touched:false,errs:{},verifyErr:'',busy:false}; render(); });
+    // generateWebhookSecret: only offered when none is stored, so it never rotates
+    q('genLegacy',function(){ S.conn.secret=newSecret(); render(); toast('Webhook secret generated. Add it in Razorpay.'); });
+    // section 2
+    var jl=document.querySelector('s-choice-list[name="journey"]');
+    if(jl) jl.addEventListener('change',function(){ S.jDraft=(jl.values||[])[0]||S.journey; $('jActs').classList.toggle('hide',S.jDraft===S.journey); });
+    q('jCancel',function(){ S.jDraft=S.journey; render(); });
+    q('jSave',function(){ var prev=S.journey; S.journey=S.jDraft; render(); toast('Sign-up journey saved.',function(){ S.journey=S.jDraft=prev; render(); }); });
+    // section 3
+    var cap=$('cap'), yrs=$('yrs');
+    function mUpd(){ var e=mErrs(); if(cap){ cap.error=e.cap; cap.details=capDetails(e.p); } if(yrs) yrs.error=e.yrs; $('mActs').classList.toggle('hide',!mDirty(e)); }
+    if(cap) cap.addEventListener('input',function(){ S.mDraft.mult=String(cap.value); mUpd(); });
+    if(yrs) yrs.addEventListener('input',function(){ S.mDraft.yrs=String(yrs.value); mUpd(); });
+    if(cap) cap.addEventListener('change',function(){ S.mDraft.mult=String(cap.value); mUpd(); });
+    if(yrs) yrs.addEventListener('change',function(){ S.mDraft.yrs=String(yrs.value); mUpd(); });
+    q('mCancel',function(){ S.mDraft={mult:pctToMult(S.pct),yrs:String(S.yrs)}; render(); });
+    q('mSave',function(){
+      var e=mErrs(); if(e.cap||e.yrs){ mUpd(); return; }
+      var prev={pct:S.pct,yrs:S.yrs};
+      S.pct=e.p; S.yrs=e.y; S.mDraft={mult:pctToMult(S.pct),yrs:String(S.yrs)}; render();
+      toast('Mandate limits saved. New sign-ups use them.',function(){ S.pct=prev.pct; S.yrs=prev.yrs; S.mDraft={mult:pctToMult(S.pct),yrs:String(S.yrs)}; render(); });
+    });
+  }
+  // deleteRazorpayConfig drops the row, so journey and mandate limits fall back to defaults
+  $('rzOffGo').addEventListener('click',function(){ S.conn=null; S.editing=false; resetSettings(); S.F={keyId:'',keySecret:'',whs:'',touched:false,errs:{},verifyErr:'',busy:false}; render(); toast('Razorpay disconnected.'); });
+
+  /* ---------- prototype bar ---------- */
+  function renderDemo(){
+    var c=S.conn, m=c?modeOf(c.keyId):'';
+    var b=function(id,l,on){ return '<button type="button" data-d="'+id+'"'+(on?' class="on"':'')+'>'+l+'</button>'; };
+    $('demo').innerHTML='<b>Prototype</b>'+b('off','Not connected',!c)+b('test','Connected (test)',c&&m==='test')+b('live','Connected (live)',c&&m==='live')+'<span class="sep"></span>'+b('nows','No webhook secret',c&&!c.secret);
+    document.querySelectorAll('[data-d]').forEach(function(x){ x.onclick=function(){
+      var d=x.dataset.d;
+      S.editing=false; S.F={keyId:'',keySecret:'',whs:'',touched:false,errs:{},verifyErr:'',busy:false};
+      if(d==='off'){ S.conn=null; resetSettings(); }
+      if(d==='test') S.conn=mockConn('test');
+      if(d==='live') S.conn=mockConn('live');
+      if(d==='nows') S.conn=mockConn(c&&m==='live'?'live':'test',false);
+      render();
+    }; });
+  }
+  resetSettings();
+  render();
+})();
+</script>
+</body>
+</html>

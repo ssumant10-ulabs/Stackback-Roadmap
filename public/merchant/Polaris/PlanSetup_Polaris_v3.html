@@ -1751,6 +1751,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     rzLock(); setTimeout(rzLock, 50);
     document.addEventListener('click', function(e){
       if(e.target.closest && e.target.closest('[data-rzc]')){
+        location.href='AutoPay_Polaris_v1.html#from=plan'; return;
         RZOFF=false;
         document.querySelectorAll('.rznote').forEach(function(n){ n.remove(); });
         document.querySelectorAll('.pay-auto.locked,.pay-part.locked').forEach(function(x){ x.classList.remove('locked'); });

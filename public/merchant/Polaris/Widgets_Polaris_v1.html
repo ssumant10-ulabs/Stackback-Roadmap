@@ -461,7 +461,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   .dlb label{display:block;font-size:12.5px;margin:0 0 10px}.dlb label .wsel{display:block;width:100%;margin-top:4px}.dlb .help{margin:0}
   .pkrow[disabled]{cursor:not-allowed;opacity:.55}.pkrow[disabled]:hover{background:none}
   .pkrow.fol{border-bottom:1px solid var(--p-line2);border-radius:8px 8px 0 0;margin-bottom:4px}
-  .nomk{flex:none;font-size:12px;color:var(--p-muted)}
+  .pedit{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;background:none;padding:4px 6px;margin:-4px -6px;border-radius:8px;cursor:pointer;font:inherit;max-width:100%;text-align:left}
+  .pedit:hover{background:#f6f6f7}.pedit .pcv{font-size:12px;font-weight:600;color:var(--p-link)}
+  .pchk{display:flex!important;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--p-line2);margin:0!important;cursor:pointer}.pchk span{display:flex;flex-direction:column;gap:2px}.pchk small{color:var(--p-muted);font-size:12px}
   .pchips .mp{font-size:11.5px;color:var(--p-muted)}
   .libh{display:flex;gap:10px;align-items:baseline;padding:6px 16px 10px;border-top:1px solid var(--p-line2);margin-top:4px;padding-top:14px}
   .pkpanel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 12px;background:#fff;border:1px solid var(--p-line);border-radius:10px;padding:10px 12px}
@@ -471,7 +473,6 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   .pkpanel label.wide .wsel{padding:5px 10px}
   .pkhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .seg.sm button{padding:4px 10px;font-size:12px}
-  .rulechk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--p-ink);margin-right:6px}
   .toast .undo{color:#fff!important;font-weight:600;text-decoration:underline}
 </style>
 </head>
@@ -517,7 +518,6 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
               <select class="wsel" id="colF" aria-label="Filter by collection"></select>
               <select class="wsel" id="planF" aria-label="Filter by plan"></select>
             </div>
-            <div class="rules" id="rules"></div>
             <div class="wtbl" id="wtbl"></div>
             <div class="wpager" id="wpager"></div>
           </div>
@@ -558,7 +558,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     {k:'multi-frequency',n:'Multi-Frequency',best:'One length at different rhythms',show:'A picker for how often',needFreq:1},
     {k:'payg-only',n:'Pay per delivery',best:'Products paid as each delivery comes',show:'Pay per delivery only (AutoPay or Pay as you go)',shows:['payg','auto']},
     {k:'prepaid-only',n:'Prepaid Only',best:'Plans paid upfront',show:'Prepaid plan cards',shows:['pre']},
-    {k:'international-plan',n:'International Plan',best:'Shoppers abroad',show:'Supply cards in their own currency',intl:1}
+    {k:'international-plan',n:'International Plan',best:'Shoppers abroad',show:'Supply cards styled for shoppers abroad'}
   ];
   // bundle and add-on widgets are assigned to bundles in Create bundle, not to products
   var BTPL=[
@@ -586,7 +586,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     {id:'p18',t:'Glass Bottle',v:1,pr:249,plans:[],w:null,col:'Accessories',tpl:'product'}
   ];
   // theme: is the StackBack app block on each product template?
-  var THEME={product:true, 'product.alt':false}, RULES={};
+  var THEME={product:true, 'product.alt':false};
   var DEF='purchase-options', sel=new Set(), PAGE=25;
   var TOK={primary:'#2a431c',secondary:'#d7f5d1',accent:'#f5b400',tileText:'#282828',tile:'#fcfaf8',bg:'#ffffff'};
   var TOKN=[['primary','Primary'],['secondary','Secondary'],['accent','Accent'],['tileText','Tile text'],['tile','Tile'],['bg','Background']];
@@ -606,11 +606,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     if(t.one && opts>1) return 'Shows only the first of '+opts+' buying options.';
     if(t.needFreq && Object.keys(fr).length<2) return 'Needs two or more delivery frequencies; this product has one.';
     if(t.needLen && Object.keys(ln).length<2) return 'Needs two or more plan lengths; this product has one.';
-    if(t.intl) return 'Needs an international market, which this store has not set up.';
     return '';
   }
-  var INTL=false, FOL='__def';
-  function blocked(k){ var t=tpl(k); return t && t.intl && !INTL ? 'Needs an international market in Shopify Markets.' : ''; }
+  var FOL='__def';
   function eff(k){ return k===FOL ? DEF : k; }
   // small confirm or form dialog; onGo returns false to stay open
   function dlg(title, body, goLbl, onGo, danger){
@@ -634,21 +632,19 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       toast('Store default is now '+tpl(DEF).n+'.', function(){ DEF=prev; render(); toast('Store default is back to '+tpl(DEF).n+'.'); });
     });
   }
-  // F8: rules for products added later, by collection or by plan
-  function ruleName(key){ var i=key.indexOf(':'), ty=key.slice(0,i), v=key.slice(i+1); return ty==='plan' ? 'Products added to <b>'+esc(PLANS[v].n)+'</b>' : 'New products in <b>'+esc(v)+'</b>'; }
-  function addRule(){
-    var cols=PRODS.map(function(p){ return p.col; }).filter(function(c,i,a){ return a.indexOf(c)===i; });
-    var b=dlg('Rule for new products',
-      '<label>When a product is added to<select class="wsel" id="rlOn"><optgroup label="Collection">'+cols.map(function(c){ return '<option value="col:'+esc(c)+'">'+esc(c)+'</option>'; }).join('')+'</optgroup><optgroup label="Plan">'+Object.keys(PLANS).map(function(id){ return '<option value="plan:'+id+'">'+esc(PLANS[id].n)+'</option>'; }).join('')+'</optgroup></select></label>'
-      +'<label>Show this widget<select class="wsel" id="rlW">'+TPL.filter(function(t){ return !blocked(t.k); }).map(function(t){ return '<option value="'+t.k+'">'+esc(t.n)+'</option>'; }).join('')+'</select></label>'
-      +'<p class="help" id="rlNote">Products you add later get this widget instead of the store default.</p>',
-      'Save rule', function(b){
-        var key=b.querySelector('#rlOn').value, k=b.querySelector('#rlW').value, prev=RULES[key];
-        RULES[key]=k; render();
-        toast('Rule saved.', function(){ if(prev) RULES[key]=prev; else delete RULES[key]; render(); toast('Rule undone.'); });
+  // pick which plans a product sells on, right from its row
+  function editPlans(id){
+    var p=prod(id);
+    var b=dlg('Plans for '+esc(p.t),
+      Object.keys(PLANS).map(function(k){ var pl=PLANS[k]; return '<label class="pchk"><input type="checkbox" value="'+k+'"'+(p.plans.indexOf(k)>-1?' checked':'')+' /><span><b>'+esc(pl.n)+'</b>'+(pl.draft?' <span class="badge2 sub">Draft</span>':'')+'<small>'+pl.pay.map(function(x){ return PAY[x]; }).join(', ')+' &middot; '+pl.opts.length+' option'+(pl.opts.length>1?'s':'')+'</small></span></label>'; }).join('')
+      +'<p class="wwarn hide" id="plErr">Pick at least one plan. To stop selling it on subscription, remove it in Purchase Options.</p>',
+      'Save', function(b){
+        var v=[].slice.call(b.querySelectorAll('.pchk input:checked')).map(function(i){ return i.value; });
+        if(!v.length){ b.querySelector('#plErr').classList.remove('hide'); return false; }
+        var prev=p.plans.slice(); p.plans=v; render();
+        toast(p.t+' now sells on '+v.length+' plan'+(v.length>1?'s':'')+'.', function(){ p.plans=prev; render(); toast('Change undone.'); });
       });
-    function note(){ var key=b.querySelector('#rlOn').value; b.querySelector('#rlNote').innerHTML = RULES[key] ? 'Replaces the current rule: '+esc(tpl(RULES[key]).n)+'.' : 'Products you add later get this widget instead of the store default.'; }
-    b.querySelector('#rlOn').onchange=note; note();
+    b.addEventListener('change', function(){ b.querySelector('#plErr').classList.add('hide'); });
   }
   function planOrder(p){ return p.plans.slice().sort(function(a,b){ return (PLANS[a].draft?1:0)-(PLANS[b].draft?1:0); }); }
 
@@ -711,9 +707,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   function visible(){
     var q=$('q').value.trim().toLowerCase();
     return PRODS.filter(function(p){
+      if(!p.plans.length) return false;
       if(q && p.t.toLowerCase().indexOf(q)<0) return false;
       if(colQ!=='all' && p.col!==colQ) return false;
-      if(planQ==='none') return !p.plans.length;
       return planQ==='all' || p.plans.indexOf(planQ)>-1;
     });
   }
@@ -726,7 +722,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       var off=!p.plans.length, k=p.w||DEF, w=off?'':warnWith(p,k), po=planOrder(p), noBlock=!off && !THEME[p.tpl];
       h+='<div class="wrow" data-id="'+p.id+'"><input type="checkbox" class="rc" '+(sel.has(p.id)?'checked':'')+(off?' disabled':'')+' aria-label="Select '+esc(p.t)+'" />'
         +'<div class="wprod"><s-thumbnail size="small"></s-thumbnail><div style="min-width:0"><div class="t">'+esc(p.t)+'</div><div class="m">'+p.v+' variant'+(p.v>1?'s':'')+' &middot; '+esc(p.col)+'</div></div></div>'
-        +'<div class="pchips">'+(p.plans.length?po.map(function(id){ return '<span class="pchip" title="'+esc(PLANS[id].n)+'">'+esc(PLANS[id].n)+(PLANS[id].draft?'<span class="dr">Draft</span>':'')+'</span>'; }).join('')+(po.length>1?'<span class="m mp">Both show in one widget, '+esc(PLANS[po[0]].n)+' first</span>':''):'<span class="help" style="margin:0">None</span>')+'</div>'
+        +'<div class="pchips"><button class="pedit" data-id="'+p.id+'" aria-label="Change plans for '+esc(p.t)+'">'+po.map(function(id){ return '<span class="pchip">'+esc(PLANS[id].n)+(PLANS[id].draft?'<span class="dr">Draft</span>':'')+'</span>'; }).join('')+'<span class="pcv">Change</span></button>'+(p.plans.length?''+(po.length>1?'<span class="m mp">Both show in one widget, '+esc(PLANS[po[0]].n)+' first</span>':''):'<span class="help" style="margin:0">None</span>')+'</div>'
         +'<div>'+(off ? '<span class="help" style="margin:0">Add it to a plan first</span>'
           : '<button class="wpick" data-id="'+p.id+'"><span class="wn">'+esc(tpl(k).n)+'</span>'+(p.w?'':'<span class="badge2 sub">Default</span>')+'<span class="cv">&#8250;</span></button>'
             +(noBlock?'<div class="wwarn">Not showing: the '+esc(p.tpl)+' template has no widget block.</div>':'')+(w?'<div class="wwarn">'+esc(w)+'</div>':''))+'</div>'
@@ -735,8 +731,6 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     if(!rows.length) h+='<div class="wempty">No products match.</div>';
     $('wtbl').innerHTML=h;
     $('wpager').innerHTML = rows.length ? '<span>'+rows.length+' product'+(rows.length>1?'s':'')+'</span>' : '';
-    var rk=Object.keys(RULES);
-    $('rules').innerHTML = (rk.length ? '' : '<span class="rlbl">New products show the store default.</span>')+rk.map(function(c){ return '<span class="rchip">'+ruleName(c)+' get '+esc(tpl(RULES[c]).n)+' <button class="lnk rrm" data-c="'+esc(c)+'" aria-label="Remove rule">&#10005;</button></span>'; }).join('')+'<button class="lnk" id="ruleAdd">Add rule</button>';
     $('defNote').innerHTML='Products with no widget of their own show <b>'+esc(tpl(DEF).n)+'</b>.';
     renderLib();
   }
@@ -745,7 +739,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   var libBuilt=false;
   function cardBody(t){
     var used=PRODS.filter(function(p){ return p.plans.length && (p.w||DEF)===t.k; }).length;
-    return '<div class="t wtrow"><span>'+esc(t.n)+(t.k===DEF?' <span class="badge2 sub">Store default</span>':'')+'</span>'+(!t.b&&t.k!==DEF?(blocked(t.k)?'<span class="nomk" title="'+esc(blocked(t.k))+'">Needs an international market</span>':'<button class="pbtn mkD" data-k="'+t.k+'">Make store default</button>'):'')+'</div>'
+    return '<div class="t wtrow"><span>'+esc(t.n)+(t.k===DEF?' <span class="badge2 sub">Store default</span>':'')+'</span>'+(!t.b&&t.k!==DEF?'<button class="pbtn mkD" data-k="'+t.k+'">Make store default</button>':'')+'</div>'
       +'<div class="m"><b>Best for</b> '+esc(t.best)+'</div><div class="m"><b>Shows</b> '+esc(t.show)+'</div>'
       +'<div class="wfoot"><span class="m">'+(t.b?'Used on bundles':'Used on '+used+' product'+(used===1?'':'s'))+'</span><span class="wacts"><button class="lnk pvT" data-k="'+t.k+'">Preview</button><button class="lnk edT" data-k="'+t.k+'">Edit design &#8599;</button></span></div>';
   }
@@ -775,12 +769,11 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     else if(ids){ var w0=prod(ids[0]).w; cur = ids.every(function(id){ return prod(id).w===w0; }) && w0 ? w0 : FOL; }
     else cur=DEF;
     var LIST = tpl(eff(cur)).b ? BTPL : TPL, W=400;
-    var colAll = ids && colQ!=='all' && visible().filter(function(x){ return x.plans.length; }).every(function(x){ return ids.indexOf(x.id)>-1; });
     var back=document.createElement('div'); back.className='mback';
     var title = ids ? (ids.length>1 ? 'Widget for '+ids.length+' products' : 'Widget for '+esc(pv.t)) : (LIST===BTPL ? 'Bundle widget preview' : 'Widget preview');
     back.innerHTML='<div class="modal wpk" role="dialog" aria-modal="true"><div class="mhdr"><h3>'+title+'</h3><button class="mclose" data-close="1" aria-label="Close">&#10005;</button></div>'
       +'<div class="pkbody"><div class="pklist">'+(ids?'<button class="pkrow fol" data-k="'+FOL+'"><span class="rd"></span><span class="tx"><b>Follow store default</b><small>Shows '+esc(tpl(DEF).n)+' now, and changes with the default</small></span></button>':'')
-        +LIST.map(function(t){ var bl=LIST===TPL && blocked(t.k); return '<button class="pkrow" data-k="'+t.k+'"'+(bl&&ids?' disabled':'')+'><span class="rd"></span><span class="tx"><b>'+esc(t.n)+(t.k===DEF?' <span class="badge2 sub">Default</span>':'')+'</b><small>'+esc(bl||t.best)+'</small></span></button>'; }).join('')+'</div>'
+        +LIST.map(function(t){ return '<button class="pkrow" data-k="'+t.k+'"><span class="rd"></span><span class="tx"><b>'+esc(t.n)+(t.k===DEF?' <span class="badge2 sub">Default</span>':'')+'</b><small>'+esc(t.best)+'</small></span></button>'; }).join('')+'</div>'
       +'<div class="pkstage">'
         +'<div class="pkpanel hide" id="pkTokP">'+TOKN.map(function(x){ return '<label><input type="color" data-t="'+x[0]+'" value="'+TOK[x[0]]+'" /><span>'+x[1]+'</span></label>'; }).join('')+'</div>'
         +'<div class="pkpanel wording hide" id="pkWsP"><label class="wide">Promo line<input class="wsel" data-w="promo" value="'+esc(WS.promo)+'" /></label><label class="wide">Badge text<input class="wsel" data-w="badgeText" value="'+esc(WS.badgeText)+'" /></label>'
@@ -789,7 +782,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
           +'<span class="seg sm" id="pkDev"><button data-w="400" class="on">Mobile</button><button data-w="620">Desktop</button></span></div>'
         +'<div class="pkshow" id="pkShow"></div><div class="m pkwhat" id="pkWhat"></div></div></div>'
       +'<div class="mfoot"><span class="pkleft"><button class="pbtn" id="pkTok">Edit tokens</button><span class="wwarn" id="pkWarn"></span></span>'
-      +'<span class="macts">'+(colAll?'<label class="rulechk"><input type="checkbox" id="pkRule" /> Also for products added to '+esc(colQ)+' later</label>':'')+'<button class="pbtn" data-close="1">Cancel</button><button class="pbtn primary" id="pkGo"></button></span></div></div>';
+      +'<span class="macts"><button class="pbtn" data-close="1">Cancel</button><button class="pbtn primary" id="pkGo"></button></span></div></div>';
     document.body.appendChild(back);
     var pS=back.querySelector('#pkP'); if(pS) pS.value=pv.id;
     var dT=null, dW=null, tmr=0;   // token and wording edits stay drafts until saved
@@ -797,10 +790,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     function drawFrame(){ var show=back.querySelector('#pkShow'); show.innerHTML=''; show.appendChild(frame(eff(cur), curProd(), 'big', dT||TOK, dW||WS, W)); }
     function draw(){
       back.querySelectorAll('.pkrow').forEach(function(r){ r.classList.toggle('on', r.dataset.k===cur); });
-      var p=curProd(), k=eff(cur), t=tpl(k), go=back.querySelector('#pkGo'), wn=back.querySelector('#pkWarn'), rl=back.querySelector('.rulechk');
+      var p=curProd(), k=eff(cur), t=tpl(k), go=back.querySelector('#pkGo'), wn=back.querySelector('#pkWarn');
       drawFrame();
       back.querySelector('#pkWhat').innerHTML='<b>Shows</b> '+esc(t.show);
-      if(rl) rl.classList.toggle('hide', cur===FOL);
       // F5: check every selected product, not only the one in the preview
       if(LIST===BTPL) wn.textContent='';
       else if(ids && ids.length>1){
@@ -816,7 +808,6 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       if(dT){ go.textContent='Save tokens'; go.disabled=false; return; }
       if(dW){ go.textContent='Save wording'; go.disabled=false; return; }
       if(LIST===BTPL){ go.textContent='Assigned in Create bundle'; go.disabled=true; return; }
-      if(blocked(cur)){ go.textContent='Needs an international market'; go.disabled=true; return; }
       if(ids){ var nw = cur===FOL ? null : cur, same=ids.every(function(id){ return prod(id).w===nw; }), live=ids.some(function(id){ return isLive(prod(id)); });
         go.textContent= same ? 'In use' : (cur===FOL ? 'Follow store default' : (ids.length>1 ? 'Use on '+ids.length+' products' : (live ? 'Use on the live product' : 'Use this widget'))); go.disabled=same; }
       else { go.textContent= cur===DEF ? 'Store default' : 'Make store default'; go.disabled = cur===DEF; }
@@ -834,13 +825,11 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       if(e.target.id==='pkGo' && dW){ WS=dW; dW=null; libBuilt=false; renderLib(); draw(); toast('Widget wording saved for every widget on the store.'); return; }
       if(e.target.id==='pkGo' && !e.target.disabled){
         if(ids){
-          var before=ids.map(function(id){ return [id, prod(id).w]; }), live=ids.some(function(id){ return isLive(prod(id)); }), rule=back.querySelector('#pkRule');
-          var rk='col:'+colQ, rprev=RULES[rk], ruled=rule && rule.checked && cur!==FOL;
+          var before=ids.map(function(id){ return [id, prod(id).w]; }), live=ids.some(function(id){ return isLive(prod(id)); });
           ids.forEach(function(id){ prod(id).w = cur===FOL ? null : cur; }); sel.clear();
-          if(ruled) RULES[rk]=cur;
           var msg = cur===FOL ? (ids.length>1 ? ids.length+' products now follow' : prod(ids[0]).t+' now follows')+' the store default.'
             : (ids.length>1 ? ids.length+' products now show ' : prod(ids[0]).t+' now shows ')+tpl(cur).n+(live?' on the live store.':'.');
-          toast(msg, function(){ before.forEach(function(x){ prod(x[0]).w=x[1]; }); if(ruled){ if(rprev) RULES[rk]=rprev; else delete RULES[rk]; } render(); toast('Change undone.'); });
+          toast(msg, function(){ before.forEach(function(x){ prod(x[0]).w=x[1]; }); render(); toast('Change undone.'); });
           back.remove(); render();
         }
         else { back.remove(); confirmDef(cur); }
@@ -849,8 +838,8 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
   }
 
   // ---------- wiring ----------
-  $('planF').innerHTML='<option value="all">All plans</option>'+Object.keys(PLANS).map(function(id){ return '<option value="'+id+'">'+esc(PLANS[id].n)+'</option>'; }).join('')+'<option value="none">Not in a plan</option>';
-  $('planF').value = (PLANS[planQ] || planQ==='none') ? planQ : 'all';
+  $('planF').innerHTML='<option value="all">All plans</option>'+Object.keys(PLANS).map(function(id){ return '<option value="'+id+'">'+esc(PLANS[id].n)+'</option>'; }).join('')+'';
+  $('planF').value = PLANS[planQ] ? planQ : 'all';
   var cols=PRODS.map(function(p){ return p.col; }).filter(function(c,i,a){ return a.indexOf(c)===i; });
   $('colF').innerHTML='<option value="all">All collections</option>'+cols.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join('');
   $('planF').addEventListener('change', function(){ planQ=this.value; sel.clear(); render(); });
@@ -865,9 +854,8 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
     if(!e.target.closest) return;
     if(e.target.id==='thGo'){ toast('Opens the theme editor on the product.alt template, with the StackBack block ready to add.'); return; }
     if(e.target.id==='thRe'){ THEME['product.alt']=true; render(); toast('Checked your theme: the widget block is on every product template now.'); return; }
-    var rr=e.target.closest('.rrm'); if(rr){ var rc=rr.dataset.c, rv=RULES[rc]; delete RULES[rc]; render(); toast('Rule removed.', function(){ RULES[rc]=rv; render(); }); return; }
-    if(e.target.id==='ruleAdd'){ addRule(); return; }
     var md=e.target.closest('.mkD'); if(md){ confirmDef(md.dataset.k); return; }
+    var pe=e.target.closest('.pedit'); if(pe){ editPlans(pe.dataset.id); return; }
     var t=e.target.closest('.wpick, #bulkGo, .pvT, .edT, .wcard'); if(!t) return;
     if(t.classList.contains('wcard')){ openPicker({k:t.dataset.k}); return; }
     if(t.classList.contains('wpick')) openPicker({pid:t.dataset.id});

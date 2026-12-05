@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Landing pages (Polaris web components v1)</title>
+<script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+<style>
+  :root{
+    --p-ink:#303030; --p-muted:#616161; --p-faint:#8a8a8a;
+    --p-line:#e3e3e3; --p-line2:#ebebeb; --p-surface:#fff;
+    --p-primary:#303030; --p-success:#29845a; --p-success-bg:#cdfee1;
+    --p-link:#005bd3; --p-attn-bg:#ffefcf; --p-attn:#8a6116;
+  }
+  body{margin:0;background:#f1f1f1;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--p-ink)}
+
+  /* Shopify admin shell */
+  .appshell{display:flex;min-height:100vh}
+  .navL{flex:none;width:232px;background:#ebebeb;border-right:1px solid var(--p-line);
+    padding:10px 8px;display:flex;flex-direction:column;gap:1px;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto}
+  .navItem{display:flex;align-items:center;gap:9px;height:32px;padding:0 8px;border-radius:8px;color:var(--p-ink);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .navItem:hover{background:#dedede}
+  .navItem .ico{width:18px;height:18px;flex:none;color:#4a4a4a}
+  .navItem .ct{margin-left:auto;font-size:12px;color:var(--p-muted);background:#e0e0e0;border-radius:8px;padding:0 7px;line-height:18px}
+  .navSec{color:var(--p-muted);font-size:13px;font-weight:500;display:flex;align-items:center;height:30px;padding:0 8px;margin-top:6px}
+  .navSec .chev{margin-left:auto;color:var(--p-faint)}
+  .navApp{display:flex;align-items:center;gap:9px;height:32px;padding:0 8px;border-radius:8px;font-weight:600;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04);margin-top:2px}
+  .navApp .logo{width:20px;height:20px;border-radius:5px;background:var(--p-primary);display:grid;place-items:center;color:#fff;font-size:11px;flex:none}
+  .navApp .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#8a8a8a}
+  .navSub{display:flex;align-items:center;height:30px;padding:0 8px 0 34px;border-radius:8px;color:var(--p-muted);font-size:13px;cursor:pointer}
+  .navSub:hover{background:#dedede;color:var(--p-ink)}
+  .navSub.sel{color:var(--p-ink);font-weight:500}
+  .navGap{flex:1}
+  .appmain{flex:1;min-width:0;display:flex;flex-direction:column}
+  .appbar{height:52px;background:#fff;border-bottom:1px solid var(--p-line);display:flex;align-items:center;gap:10px;padding:0 18px}
+  .appbar .logo{width:24px;height:24px;border-radius:6px;background:var(--p-primary);display:grid;place-items:center;color:#fff;font-size:12px}
+  .appbar .name{font-weight:650;font-size:14px}
+  .appbar .more{margin-left:auto;color:var(--p-muted);font-size:20px;cursor:pointer;letter-spacing:1px}
+
+  .card{background:#fff;border:1px solid var(--p-line);border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.04);margin-bottom:14px;overflow:hidden}
+  .cardpad{padding:16px 18px}
+  .seg{display:inline-flex;border:1px solid var(--p-line);border-radius:8px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--p-muted)}
+  .seg button.on{background:var(--p-primary);color:#fff}
+  .seg.sm button{padding:4px 10px;font-size:12px}
+  .help{font-size:12px;color:var(--p-muted)}
+  .calc{border:1px solid var(--p-line);background:#f7f7f7;border-radius:9px;padding:11px 13px;font-size:12.5px;color:var(--p-muted)}
+  .lnk{background:none;border:0;color:var(--p-link);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:3px;text-align:left}
+  .statusdot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+  .badge2{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:1px 8px;font-size:11.5px;font-weight:600}
+  .badge2.sub{background:#ededed;color:#5c5c5c}
+  .mback{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px}
+  .modal{background:#fff;border-radius:14px;width:640px;max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:84vh}
+  .mhdr{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--p-line2)}
+  .mhdr h3{margin:0;font-size:15px;font-weight:650;flex:1}
+  .mclose{background:none;border:0;font-size:18px;color:var(--p-muted);cursor:pointer;padding:2px 6px;border-radius:6px}
+  .mclose:hover{background:#f1f1f1}
+  .mfoot{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--p-line2)}
+  .mfoot .macts{margin-left:auto;display:flex;gap:8px}
+  .pbtn{font:inherit;font-size:12.5px;font-weight:600;border-radius:8px;padding:6px 13px;cursor:pointer;border:1px solid var(--p-line);background:#fff;color:var(--p-ink)}
+  .pbtn.primary{background:var(--p-primary);border-color:var(--p-primary);color:#fff}
+  .pbtn[disabled]{opacity:.45;cursor:not-allowed}
+  .pbtn.sm{padding:3px 10px;font-size:12px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:400;background:#1a1a1a;color:#fff;border-radius:10px;padding:10px 12px 10px 16px;font-size:13px;display:flex;gap:12px;align-items:center;max-width:560px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .3s}
+  .toast.out{opacity:0}
+  .toast button{background:none;border:0;color:#bbb;cursor:pointer;font-size:13px}
+  .toast .undo{color:#fff!important;font-weight:600;text-decoration:underline}
+  .hide{display:none !important}
+</style>
+<!-- bare mode: when embedded in the WIP prototype shell, hide this file's own admin chrome
+so the shell is not drawn twice. Standalone viewing is unaffected. -->
+<script>if(/bare/.test(location.search+location.hash))document.documentElement.classList.add("bare");</script>
+<style>html.bare .navL,html.bare .appbar{display:none!important}html.bare .appshell{min-height:0}html.bare,html.bare body{background:#f1f1f1}</style>
+<style>
+  .wgwrap{display:flex;flex-direction:column;gap:16px}
+  .wtop{display:flex;align-items:center;gap:16px;justify-content:space-between}
+  .wtbl{border-top:1px solid var(--p-line)}
+  .wrow{display:grid;grid-template-columns:minmax(200px,1.4fr) 150px minmax(170px,1.1fr) 120px 40px;gap:14px;align-items:center;min-height:48px;padding:10px 16px;border-bottom:1px solid var(--p-line2);font-size:13px}
+  .wrow:last-child{border-bottom:0}
+  .wrow.hd{font-size:12px;font-weight:600;color:var(--p-muted);background:#f7f7f7;padding:7px 16px;min-height:0}
+  .wrow .num{text-align:right;font-variant-numeric:tabular-nums}
+  .wrow .num small{display:block;font-size:11px;color:var(--p-muted)}
+  .wprod{min-width:0}
+  .wprod .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wprod .m{font-size:12px;color:var(--p-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Menlo,monospace}
+  .pchips{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+  .pchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:#f1f1f1;border-radius:6px;padding:1px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pchip .dr{color:#00527c;font-weight:600}
+  .pchip.bn{background:#eef4ff;color:#1c4fae}
+  .pchips .mp{font-size:11.5px;color:var(--p-muted)}
+  .wwarn{font-size:11.5px;color:var(--p-attn);line-height:1.4}
+  .stt{display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .wempty{padding:24px 16px;color:var(--p-muted);text-align:center}
+  .wpager{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--p-line2);font-size:12px;color:var(--p-muted)}
+  /* library */
+  .wlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:0 16px 16px}
+  .libh{display:flex;gap:10px;align-items:baseline;padding:14px 16px 10px;border-top:1px solid var(--p-line2)}
+  .libh:first-child{border-top:0;padding-top:4px}
+  .wcard{border:1px solid var(--p-line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:#fff;cursor:pointer;transition:box-shadow .15s}
+  .wcard:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .wthumb{display:block;width:100%;border:0;border-bottom:1px solid var(--p-line);background:#f6f6f7;padding:14px 14px 0;cursor:zoom-in;font:inherit}
+  .wbody{padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+  .wbody .t{font-weight:600;font-size:13.5px;display:flex;gap:6px;align-items:center}
+  .wbody .m{font-size:12px;color:var(--p-muted);line-height:1.45}
+  .wbody .m b{color:var(--p-ink);font-weight:600;margin-right:3px}
+  .wfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:8px}
+  .wacts{display:flex;gap:12px}
+  /* picker */
+  .modal.wpk{width:1000px;height:86vh;max-height:86vh}
+  .pkbody{display:grid;grid-template-columns:270px 1fr;min-height:0;flex:1;overflow:hidden}
+  .pkbody.solo{grid-template-columns:1fr}
+  .pklist{border-right:1px solid var(--p-line2);overflow:auto;padding:8px}
+  .pkgrp{font-size:11px;font-weight:600;color:var(--p-muted);text-transform:uppercase;letter-spacing:.03em;padding:10px 10px 4px}
+  .pkrow{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;background:none;border-radius:8px;padding:8px 10px;text-align:left;font:inherit;cursor:pointer;color:var(--p-ink)}
+  .pkrow:hover{background:#f6f6f7}
+  .pkrow.on{background:#eef4ff}
+  .pkrow .rd{width:14px;height:14px;border-radius:50%;border:1.5px solid #8a8a8a;flex:none;margin-top:2px;box-sizing:border-box}
+  .pkrow.on .rd{border:4.5px solid #005bd3}
+  .pkrow .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .pkrow .tx b{font-size:13px;font-weight:600}
+  .pkrow .tx small{font-size:12px;color:var(--p-muted)}
+  .pkstage{background:#f6f6f7;overflow:auto;padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .pkhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .pkwhat{font-size:12px;color:var(--p-muted)}
+  .pkwhat b{color:var(--p-ink)}
+  .pkleft{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;color:var(--p-muted)}
+  .pkleft code{font:12px ui-monospace,Menlo,monospace;color:var(--p-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* create form */
+  .cform{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:18px;overflow:auto;flex:1;min-height:0}
+  .cfl{display:flex;flex-direction:column;gap:14px}
+  .cfhd b{font-size:14px;display:block}
+  .cfr{background:#f6f6f7;border-radius:12px;padding:12px;align-self:start}
+  /* landing page mock previews, drawn with the widget tokens */
+  .lp-host{position:relative;overflow:hidden;background:#fff;border-radius:10px;box-shadow:0 0 0 1px #e3e3e3;margin:0 auto}
+  .lp-host.thumb{height:206px;border-radius:10px 10px 0 0}
+  .lp-host.thumb::after{content:'';position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+  .lp-fit{transform-origin:0 0}
+  .lp-lab{border:0;display:block;position:absolute;left:-99999px;top:0;visibility:hidden;transform-origin:0 0}
+  .lp-lab.on{position:static;visibility:visible}
+  .lpm{background:var(--bg);color:var(--tx);font:12px/1.4 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+  .lpm *{box-sizing:border-box}
+  .lpm{overflow:hidden}.lp-hero>div,.lp-bb>div{min-width:0}
+  .lp-top{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #eee}
+  .lp-logo{width:22px;height:22px;border-radius:6px;background:var(--pr);display:block}
+  .lp-brand{font-weight:700;font-size:13px}
+  .lp-nav{margin-left:auto;display:flex;gap:8px}
+  .lp-nav i{width:26px;height:6px;border-radius:3px;background:#e2e2e2;display:block}
+  .lp-strip{background:var(--pr);color:#fff;text-align:center;padding:6px;font-size:11px;font-weight:600}
+  .lp-ban{background:radial-gradient(circle at 20% 30%,#a8323f,#7a0f1c 70%);color:#fff3d9;padding:18px 16px;text-align:center}
+  .lp-ban.plain{background:var(--pr);color:#fff}
+  .lp-ban b{display:block;font-size:18px;margin-bottom:2px}
+  .desk .lp-ban{padding:30px}.desk .lp-ban b{font-size:26px}
+  .fest .lp-hero{background:#fff3d9}
+  .lp-hero{display:grid;gap:16px;padding:16px}
+  .desk .lp-hero{grid-template-columns:1fr 1fr;padding:28px 40px;gap:32px}
+  .lp-img{background:linear-gradient(135deg,var(--tl),var(--se));border-radius:12px;aspect-ratio:1/1;display:grid;place-items:center;font-size:44px;font-weight:700;color:var(--pr)}
+  .lp-thumbs,.lp-car{display:flex;gap:6px;margin-top:8px;overflow:hidden}
+  .lp-thumbs i{flex:1;aspect-ratio:1;border-radius:8px;background:var(--tl);display:block;border:1px solid #eee}
+  .lp-car i{flex:none;width:58px;height:58px;border-radius:10px;background:var(--tl);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--pr);border:1px solid #eee}
+  .lp-h1{font-size:18px;font-weight:700;margin:0}.desk .lp-h1{font-size:24px}
+  .lp-sub{color:#777;font-size:11.5px;margin:2px 0 6px}
+  .lp-price{font-size:16px;font-weight:700;color:var(--tx)}
+  .lp-price s{color:#999;font-weight:400;font-size:12px;margin-left:6px}
+  .lp-lbl{font-weight:700;font-size:12.5px;margin-top:12px}
+  .lp-plans{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+  .lp-plan{border:1.5px solid #e3e3e3;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;background:var(--tl)}
+  .lp-plan.on{border-color:var(--pr);background:var(--se)}
+  .lp-plan b{font-size:12px}
+  .lp-save{font-size:10.5px;font-weight:700;color:var(--tx);background:var(--ac);border-radius:6px;padding:1px 6px}
+  .lp-pills{display:flex;gap:6px}
+  .lp-pills span{flex:1;text-align:center;border:1px solid #ddd;border-radius:20px;padding:5px;font-size:11px;background:#fff}
+  .lp-pills span.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+  .lp-cta{background:var(--pr);color:#fff;text-align:center;border-radius:10px;padding:11px;font-weight:700;margin-top:10px}
+  .lp-gift{display:flex;align-items:center;gap:8px;border:1px dashed var(--pr);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:11.5px;background:#fff}
+  .lp-gift i{width:18px;height:14px;border-radius:3px;background:var(--ac);display:block;flex:none}
+  .lp-sec{font-weight:700;font-size:14px;padding:14px 16px 10px}.desk .lp-sec{padding:18px 40px 12px;font-size:16px}
+  .lp-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 14px}
+  .desk .lp-row{padding:0 40px 24px;gap:16px}
+  .lp-tile{background:var(--tl);border-radius:10px;padding:10px;font-size:11px;border:1px solid #eee}
+  .lp-tile b{display:block;font-size:12px;margin-bottom:2px}
+  .lp-reel{aspect-ratio:9/14;border-radius:10px;background:linear-gradient(180deg,var(--se),var(--pr))}
+  .lp-faq{padding:0 16px 18px}.desk .lp-faq{padding:0 40px 28px}
+  .lp-faq div{border-bottom:1px solid #eee;padding:8px 0;display:flex;justify-content:space-between}
+  .lp-tier{margin:12px 16px;background:var(--tl);border-radius:10px;padding:10px;border:1px solid #eee}
+  .desk .lp-tier{margin:16px 40px}
+  .lp-bar{height:6px;border-radius:3px;background:#e6e6e6;margin-top:6px;overflow:hidden}
+  .lp-bar i{display:block;height:100%;width:45%;background:var(--pr)}
+  .lp-bb{display:grid;gap:14px;padding:0 16px 16px}
+  .desk .lp-bb{grid-template-columns:1fr 260px;padding:0 40px 28px}
+  .lp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .desk .lp-grid{grid-template-columns:repeat(3,1fr)}
+  .desk .lp-grid.g4{grid-template-columns:repeat(4,1fr)}
+  .lp-card{background:var(--tl);border-radius:10px;padding:8px;border:1px solid #eee;position:relative}
+  .lp-card .lp-img{font-size:22px;border-radius:8px}
+  .lp-card b{display:block;font-size:11.5px;margin-top:6px}
+  .lp-card .lp-tag{position:absolute;top:12px;left:12px;background:#7a0f1c;color:#fff3d9;font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px}
+  .lp-plus{margin-top:6px;border:1px solid var(--pr);color:var(--pr);border-radius:8px;text-align:center;padding:4px;font-weight:600;font-size:11px;background:#fff}
+  .lp-box{border:1px solid #e3e3e3;border-radius:12px;padding:12px;align-self:start;background:#fff}
+  .lp-box .lp-line{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #eee;font-size:11.5px}
+  .lp-days{display:flex;gap:6px;padding:12px 16px}.desk .lp-days{padding:16px 40px}
+  .lp-days span{flex:1;border-radius:10px;padding:7px;text-align:center;background:var(--tl);font-size:11px;border:1px solid #eee}
+  .lp-days span.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+  .lp-days span.lk{opacity:.5}
+  .lp-timer{display:flex;justify-content:center;align-items:center;gap:6px;padding:0 16px 12px;font-weight:700}
+  .lp-timer i{font-style:normal;background:#1a1a1a;color:#fff;border-radius:6px;padding:4px 7px}
+  .lp-pad{padding:0 16px 16px}.desk .lp-pad{padding:0 40px 28px}
+  .lp-tabs{display:flex;gap:6px;padding:12px 16px;flex-wrap:wrap}.desk .lp-tabs{padding:16px 40px}
+  .lp-tabs span{border:1px solid #ddd;border-radius:20px;padding:4px 10px;font-size:11px;background:#fff}
+  .lp-tabs span.on{background:#7a0f1c;color:#fff3d9;border-color:#7a0f1c}
+</style>
+</head>
+<body>
+<div class="appshell">
+
+  <aside class="navL">
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8.5 10 3l7 5.5V16a1 1 0 0 1-1 1h-3v-5H7v5H4a1 1 0 0 1-1-1z"/></svg>Home</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="12" height="13" rx="2"/><path d="M7 8h6M7 11h6"/></svg>Orders<span class="ct">127</span></div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h12v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M7 6V5a3 3 0 0 1 6 0v1"/></svg>Products</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="7" r="3"/><path d="M4 16c0-3 2.7-5 6-5s6 2 6 5"/></svg>Customers</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 15V9m4 6V5m4 10v-4m4 4V7"/></svg>Growth</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="3"/><path d="M12 12l4 4M13.5 6.5 16 4"/></svg>Discounts</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M7 8h6M7 11h4"/></svg>Content</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6"/><path d="M4 10h12M10 4c2 2 2 10 0 12M10 4c-2 2-2 10 0 12"/></svg>Markets</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16h12M6 16V9m4 7V5m4 11v-4"/></svg>Analytics</div>
+    <div class="navSec">Sales channels<span class="chev">&#8250;</span></div>
+    <div class="navSec">Apps<span class="chev">&#8250;</span></div>
+    <div class="navApp"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></div>
+    <div class="navSub">Manage Purchase Options</div>
+    <div class="navSub">Purchase Contracts</div>
+    <div class="navSub">One-Time Orders</div>
+    <div class="navSub">Orders</div>
+    <div class="navSub">Payment Reminders</div>
+    <div class="navSub">Customers</div>
+    <div class="navSub">Widgets</div>
+    <div class="navSub sel">Landing pages</div>
+    <div class="navSub">View more</div>
+    <div class="navGap"></div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v2m0 10v2m7-7h-2M5 10H3m12.5-5-1.5 1.5M6 14l-1.5 1.5m11 0L14 14M6 6 4.5 4.5"/></svg>Settings</div>
+  </aside>
+
+  <div class="appmain">
+    <div class="appbar"><span class="logo">&#9670;</span><span class="name">StackBack Subscriptions &amp; More</span><span class="more">&ctdot;</span></div>
+
+    <s-page heading="Landing pages" inline-size="large">
+      <s-button slot="primary-action" variant="primary" id="newBtn">Create landing page</s-button>
+      <div class="wgwrap">
+        <div class="card">
+          <div class="cardpad wtop"><span class="seg" id="tabSeg"><button data-tab="pages" class="on">Your pages</button><button data-tab="lib">Templates</button></span><span class="help" id="topNote" style="margin:0"></span></div>
+          <div id="tabPages">
+            <div class="wtbl" id="wtbl"></div>
+            <div class="wpager" id="wpager"></div>
+          </div>
+          <div id="tabLib" class="hide"><div id="libWrap"></div></div>
+        </div>
+      </div>
+    </s-page>
+
+  </div>
+</div>
+
+<s-modal id="delModal" heading="Delete page?">
+  <s-paragraph id="delTxt"></s-paragraph>
+  <s-button slot="secondary-actions" commandfor="delModal" command="--hide">Cancel</s-button>
+  <s-button slot="primary-action" variant="primary" tone="critical" id="delGo" commandfor="delModal" command="--hide">Delete page</s-button>
+</s-modal>
+<s-modal id="pubModal" heading="Publish page?">
+  <s-stack gap="base" id="pubTxt"></s-stack>
+  <s-button slot="secondary-actions" commandfor="pubModal" command="--hide">Cancel</s-button>
+  <s-button slot="primary-action" variant="primary" id="pubGo" commandfor="pubModal" command="--hide">Publish</s-button>
+</s-modal>
+<s-modal id="utmModal" heading="Copy link with UTM">
+  <s-stack gap="base">
+    <s-text-field label="utm_source" id="utmSrc" placeholder="facebook"></s-text-field>
+    <s-text-field label="utm_campaign" id="utmCmp" placeholder="diwali-sale" details="Optional."></s-text-field>
+    <s-text id="utmUrl" tone="subdued"></s-text>
+  </s-stack>
+  <s-button slot="secondary-actions" commandfor="utmModal" command="--hide">Cancel</s-button>
+  <s-button slot="primary-action" variant="primary" id="utmGo">Copy link</s-button>
+</s-modal>
+<s-button class="hide" id="utmHide" commandfor="utmModal" command="--hide"></s-button>
+<s-button class="hide" id="delOpen" commandfor="delModal" command="--show"></s-button>
+<s-button class="hide" id="pubOpen" commandfor="pubModal" command="--show"></s-button>
+<s-button class="hide" id="utmOpen" commandfor="utmModal" command="--show"></s-button>
+
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function toast(msg, undo){
+    document.querySelectorAll('.toast').forEach(function(x){ x.remove(); });
+    var t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status');
+    t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" class="undo">Undo</button>':'')+'<button type="button" class="dis" aria-label="Dismiss">&#10005;</button>';
+    document.body.appendChild(t);
+    t.querySelector('.dis').onclick=function(){ t.remove(); };
+    if(undo) t.querySelector('.undo').onclick=function(){ t.remove(); undo(); };
+    setTimeout(function(){ t.classList.add('out'); setTimeout(function(){ t.remove(); }, 300); }, undo?7000:4000);
+  }
+  // s-modal open/close: the element's own method, else its command button
+  function ovl(id, show){ var m=$(id); if(show && m.showOverlay) return m.showOverlay(); if(!show && m.hideOverlay) return m.hideOverlay(); var b=$(id.replace('Modal','')+(show?'Open':'Hide')); if(b) b.click(); }
+
+  // the active templates in app/constants/landing-templates.ts (retired keys left out)
+  // sells: product = one product in a plan, bundle = a Fixed or Build your own box bundle,
+  // flash = flash-sale-flagged bundles (one per window), none = a listing of other landing pages
+  var TPL=[
+    {k:'og-subscription',n:'OG Subscription',g:'sub',sells:'product',best:'One product on subscription',show:'Banners, promo cards, plan picker, product details, why subscribe, FAQ, sticky bar'},
+    {k:'subscription-v2-normal',n:'Subscription V2 · Normal',g:'sub',sells:'product',best:'One product in your brand colours',show:'Four plan-picker styles, gift block, reels, reviews, FAQ, upsell'},
+    {k:'subscription-v2',n:'Subscription V2 · Diwali',g:'sub',sells:'product',fest:1,best:'A festive single-product page',show:'Diwali theme, four plan-picker styles, gift block, reels, Diwali wall, FAQ'},
+    {k:'surprise-box-normal',n:'Surprise Box · Normal',g:'sub',sells:'product',best:'A mystery box in your brand colours',show:'Carousel of what could be inside, four plan-picker styles, reels, FAQ'},
+    {k:'surprise-box',n:'Surprise Box · Diwali',g:'sub',sells:'product',fest:1,best:'A festive mystery box',show:'Carousel of what could be inside, plan picker, reels, Diwali wall, FAQ'},
+    {k:'bundle-builder',n:'Bundle Builder',g:'bun',sells:'bundle',best:'A Fixed or Build your own box bundle',show:'Product grid, tier progress, box summary, subscription upsell'},
+    {k:'flash-sale',n:'Flash Sale',g:'bun',sells:'flash',best:'Time-boxed sales across days',show:'Day tabs, countdown, each window’s bundle, locked upcoming days'},
+    {k:'gift-listing',n:'Gift Listing · Diwali',g:'list',sells:'none',fest:1,best:'A Diwali gift shop page',show:'Every product and bundle with a Diwali page, by category, gift notes, FAQ'}
+  ];
+  var GRP={sub:'Single product subscription',bun:'Bundle',list:'Listing'};
+  var SELLS={product:'One product in a plan',bundle:'One Fixed or Build your own box bundle',flash:'Flash-sale bundles, one per window',none:'Every product and bundle with a landing page'};
+  var PLANS={
+    mk:{n:'Plant Milk Weekly'},
+    cb:{n:'Cold Brew Monthly'},
+    fj:{n:'Fresh Juice Subscription',draft:1}
+  };
+  var PRODS=[
+    {id:'p1',t:'Organic Cold-Pressed Juice',h:'organic-cold-pressed-juice',pr:180,plans:['fj']},
+    {id:'p2',t:'Green Detox Juice',h:'green-detox-juice',pr:150,plans:['fj']},
+    {id:'p10',t:'Tender Coconut Water',h:'tender-coconut-water',pr:90,plans:['mk','fj']},
+    {id:'p15',t:'Cold Brew Coffee',h:'cold-brew-coffee',pr:199,plans:['cb']},
+    {id:'p16',t:'Almond Milk',h:'almond-milk',pr:299,plans:['mk']},
+    {id:'p17',t:'Oat Milk',h:'oat-milk',pr:279,plans:['mk']},
+    {id:'p18',t:'Glass Bottle',h:'glass-bottle',pr:249,plans:[]}
+  ];
+  var BUNDLES=[
+    {c:1001,n:'Juice Starter Box',ty:'Fixed'},
+    {c:1002,n:'Build Your Juice Box',ty:'Build your own box'},
+    {c:1003,n:'Weekend Flash Box',ty:'Fixed',flash:1},
+    {c:1004,n:'Festive Flash Hamper',ty:'Fixed',flash:1}
+  ];
+  var PAGES=[
+    {id:1,n:'Cold Brew Monthly',k:'og-subscription',pid:'p15',h:'cold-brew-coffee',st:'pub',v:1240,c:38},
+    {id:2,n:'Almond Milk subscription',k:'subscription-v2-normal',pid:'p16',h:'almond-milk',st:'pub',v:860,c:21},
+    {id:3,n:'Diwali juice box',k:'surprise-box',pid:'p1',h:'organic-cold-pressed-juice',st:'off',v:0,c:0},
+    {id:4,n:'Juice Starter Box',k:'bundle-builder',b:[1001],h:'juice-starter-box',st:'off',v:410,c:9},
+    {id:5,n:'Weekend flash sale',k:'flash-sale',b:[1003],h:'weekend-flash-sale',st:'pub',v:2310,c:64},
+    {id:6,n:'Diwali gifts',k:'gift-listing',h:'diwali-gifts',st:'off',v:0,c:0}
+  ];
+  var ST={pub:{l:'Published',c:'#29845a'},off:{l:'Unpublished',c:'#a8a8a8'}};
+  var SHOP='freshsip.myshopify.com', NEXT=7;
+  var TOK={primary:'#2a431c',secondary:'#d7f5d1',accent:'#f5b400',tileText:'#282828',tile:'#fcfaf8',bg:'#ffffff'};
+  // the Landing Page Lab draws the real Subscription V2 and Surprise box designs (public/lp-design)
+  var LAB={
+    'subscription-v2':{f:'subscription',s:{type:'subscription',theme:'festive'}},
+    'subscription-v2-normal':{f:'subscription',s:{type:'subscription',theme:'normal'}},
+    'surprise-box':{f:'subscription',s:{type:'surprise',theme:'festive'}},
+    'surprise-box-normal':{f:'subscription',s:{type:'surprise',theme:'normal'}}
+  };
+  var HANDLE=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+  function tpl(k){ return TPL.filter(function(x){ return x.k===k; })[0]; }
+  function prod(id){ return PRODS.filter(function(x){ return x.id===id; })[0]; }
+  function bun(c){ return BUNDLES.filter(function(x){ return x.c===+c; })[0]; }
+  function page(id){ return PAGES.filter(function(x){ return x.id===+id; })[0]; }
+  function inPlan(){ return PRODS.filter(function(p){ return p.plans.length; }); }
+  function allDraft(p){ return p.plans.length && p.plans.every(function(id){ return PLANS[id].draft; }); }
+  function url(p){ return 'https://'+SHOP+'/apps/stackback-portal/lp/'+p.k+'/'+p.h; }
+  function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80); }
+  function fmt(n){ return Number(n).toLocaleString('en-IN'); }
+  function uniqHandle(base){ var h=base, i=2; while(PAGES.some(function(p){ return p.h===h; })) h=base+'-'+(i++); return h; }
+  function b64u(o){ var bytes=new TextEncoder().encode(JSON.stringify(o)), bin=''; bytes.forEach(function(b){ bin+=String.fromCharCode(b); }); return btoa(bin).split('+').join('-').split('/').join('_').split('=').join(''); }
+  function copy(text, msg){
+    function ok(){ toast(msg); }
+    function fb(){ var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){ toast('Copy this link: '+text); } ta.remove(); }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
+  }
+
+  // ---------- mock previews (hero, plan cards, CTA) in the widget tokens ----------
+  function mock(k, view, ctx){
+    var t=tpl(k), c=ctx||{}, nm=esc(c.title||'Organic Cold-Pressed Juice'), pr=c.price||180, desk=view==='desk';
+    var st='--pr:'+TOK.primary+';--se:'+TOK.secondary+';--ac:'+TOK.accent+';--tx:'+TOK.tileText+';--tl:'+TOK.tile+';--bg:'+TOK.bg;
+    var h='<div class="lp-top"><i class="lp-logo"></i><span class="lp-brand">FreshSip</span><span class="lp-nav"><i></i><i></i><i></i></span></div>';
+    function cards(n, tag){ var s=''; for(var i=0;i<n;i++) s+='<div class="lp-card">'+(tag?'<span class="lp-tag">Gift</span>':'')+'<div class="lp-img"></div><b>'+(['Cold-Pressed Juice','Green Detox','Beet Shot','Coconut Water','Oat Milk','Cold Brew','Almond Milk','Gift Hamper'][i%8])+'</b><span>&#8377;'+(150+i*30)+'</span><div class="lp-plus">Add</div></div>'; return s; }
+    if(t.sells==='product'){
+      var sur=/^surprise/.test(k), v2=k!=='og-subscription';
+      h+= t.fest ? '<div class="lp-ban"><b>'+(sur?'Diwali surprise box':'Celebrate Diwali')+'</b>Festive savings on every delivery</div>'
+        : '<div class="lp-strip">'+(k==='og-subscription'?'Free delivery on every subscription order':'Save up to 15% on every delivery')+'</div>';
+      h+='<div class="lp-hero"><div>'+(sur?'<div class="lp-img">?</div><div class="lp-car"><i>?</i><i>?</i><i>?</i><i>?</i><i>?</i><i>?</i></div>':'<div class="lp-img"></div><div class="lp-thumbs"><i></i><i></i><i></i><i></i></div>')+'</div>'
+        +'<div><p class="lp-h1">'+(sur?'Surprise box':nm)+'</p><div class="lp-sub">4.8 rating &middot; 1,200 reviews</div><div class="lp-price">&#8377;'+Math.round(pr*0.85)+'<s>&#8377;'+pr+'</s></div>'
+        +'<div class="lp-lbl">'+(k==='og-subscription'?'Choose your plan':'How often')+'</div>'
+        +'<div class="lp-plans"><div class="lp-plan on"><b>Every 2 weeks</b><span class="lp-save">Save 10%</span></div><div class="lp-plan"><b>Every month</b><span class="lp-save">Save 15%</span></div>'+(desk?'<div class="lp-plan"><b>One-time purchase</b><span>&#8377;'+pr+'</span></div>':'')+'</div>'
+        +'<div class="lp-pills"><span class="on">Pay upfront</span><span>Pay per delivery</span></div>'
+        +(v2?'<div class="lp-gift"><i></i>Gift it to someone</div>':'')
+        +'<div class="lp-cta">Subscribe now</div></div></div>';
+      if(k==='og-subscription') h+='<div class="lp-sec">Why subscribe</div><div class="lp-row"><div class="lp-tile"><b>Never Run Out</b>Arrives when you need it.</div><div class="lp-tile"><b>Manage with Ease</b>Add, swap or reschedule.</div><div class="lp-tile"><b>Immediate Savings</b>Lock in your price.</div></div>';
+      else h+='<div class="lp-sec">Reels</div><div class="lp-row"><div class="lp-reel"></div><div class="lp-reel"></div><div class="lp-reel"></div></div>'+(t.fest?'<div class="lp-sec">Diwali wall</div><div class="lp-row"><div class="lp-tile"><b>Priya</b>Gifted to my parents.</div><div class="lp-tile"><b>Arjun</b>Lovely festive box.</div><div class="lp-tile"><b>Meera</b>Arrived on time.</div></div>':'');
+      h+='<div class="lp-sec">FAQ</div><div class="lp-faq"><div>Can I skip a delivery?<span>+</span></div><div>How do I cancel?<span>+</span></div></div>';
+    } else if(t.sells==='bundle'){
+      h+='<div class="lp-strip">Build your box and save more</div><div class="lp-sec">'+esc(c.bundle||'Build Your Juice Box')+'</div>'
+        +'<div class="lp-tier"><b>Add 2 more to save 15%</b><div class="lp-bar"><i></i></div></div>'
+        +'<div class="lp-bb"><div class="lp-grid">'+cards(desk?6:4)+'</div><div class="lp-box"><b>Your box</b><div class="lp-line"><span>Cold-Pressed Juice</span><span>&#8377;150</span></div><div class="lp-line"><span>Green Detox</span><span>&#8377;180</span></div><div class="lp-line"><span>Saving</span><span>-&#8377;33</span></div><div class="lp-cta">Subscribe and save</div></div></div>';
+    } else if(t.sells==='flash'){
+      h+='<div class="lp-ban plain"><b>'+esc(c.title||'Weekend flash sale')+'</b>Each day has its own offer</div>'
+        +'<div class="lp-days"><span class="on">Day 1<br>Live</span><span class="lk">Day 2<br>Locked</span><span class="lk">Day 3<br>Locked</span></div>'
+        +'<div class="lp-timer">Ends in <i>02</i>:<i>14</i>:<i>36</i></div><div class="lp-pad"><div class="lp-grid">'+cards(desk?3:2)+'</div><div class="lp-cta">Grab the deal</div></div>';
+    } else {
+      h+='<div class="lp-ban"><b>'+esc(c.title||'Diwali gifts')+'</b>Gifts that keep arriving</div>'
+        +'<div class="lp-tabs"><span class="on">All</span><span>Juices</span><span>Coffee</span><span>Bundles</span></div>'
+        +'<div class="lp-pad"><div class="lp-grid g4">'+cards(desk?8:4,1)+'</div></div><div class="lp-sec">FAQ</div><div class="lp-faq"><div>Can I add a gift note?<span>+</span></div></div>';
+    }
+    return '<div class="lpm '+view+(t.fest?' fest':'')+'" style="'+st+'">'+h+'</div>';
+  }
+  // draws a mock into host, scaled to its width; returns the refit function
+  function place(host, k, view, ctx){
+    var natW=view==='desk'?1024:375, thumb=host.classList.contains('thumb');
+    host.innerHTML='<div class="lp-fit" style="width:'+natW+'px">'+mock(k, view, ctx)+'</div>';
+    var inner=host.firstChild;
+    function fit(){ if(!inner.isConnected) return; var s=Math.min(1, host.clientWidth/natW); inner.style.transform='scale('+s+')'; if(!thumb) host.style.height=Math.ceil(inner.offsetHeight*s)+'px'; }
+    fit(); return fit;
+  }
+  // the live lab page where one exists; the mock stays if it does not load (it is served by the hosted app only)
+  function tryLab(host, k, view, done){
+    var L=LAB[k]; if(!L) return;
+    var W=view==='desk'?1440:393, f=document.createElement('iframe'); f.className='lp-lab'; f.title='Landing page preview'; f.setAttribute('tabindex','-1'); f.style.width=W+'px';
+    f.src='/lp-design/'+L.f+'.html#c='+b64u({settings:L.s, brand:TOK, view:view==='desk'?'desktop':'mobile', pay:['upfront','perDelivery']});
+    host.appendChild(f);
+    f.addEventListener('load', function(){
+      var n=0;
+      (function chk(){
+        if(!f.isConnected) return;
+        var d=null; try{ d=f.contentDocument; }catch(e){}
+        var r=d && d.getElementById('root');
+        if(r && r.children.length){
+          var h=Math.min(4000, d.documentElement.scrollHeight||900), s=Math.min(1, host.clientWidth/W);
+          var m=host.querySelector('.lp-fit'); if(m) m.remove();
+          f.style.height=h+'px'; f.style.transform='scale('+s+')'; f.classList.add('on'); host.style.height=Math.ceil(h*s)+'px';
+          if(done) done();
+        } else if(n++<40) setTimeout(chk,150); else f.remove();
+      })();
+    });
+  }
+  var thumbFits=[];
+  window.addEventListener('resize', function(){ thumbFits.forEach(function(f){ f(); }); });
+
+  // ---------- Your pages ----------
+  function sellsHtml(p){
+    var t=tpl(p.k);
+    if(t.sells==='product'){
+      var pr=prod(p.pid), po=pr.plans.slice().sort(function(a,b){ return (PLANS[a].draft?1:0)-(PLANS[b].draft?1:0); });
+      return po.map(function(id){ return '<span class="pchip" title="'+esc(PLANS[id].n)+'">'+esc(PLANS[id].n)+(PLANS[id].draft?'<span class="dr">Draft</span>':'')+'</span>'; }).join('')
+        +'<span class="mp">'+esc(pr.t)+'</span>'+(allDraft(pr)?'<span class="wwarn">Plan is a draft: page shows nothing until it goes live.</span>':'');
+    }
+    if(t.sells==='none') return '<span class="mp">Every product and bundle with a landing page</span>';
+    return p.b.map(function(c){ var b=bun(c); return '<span class="pchip bn" title="'+esc(b.n)+'">'+esc(b.n)+'</span>'; }).join('')
+      +'<span class="mp">'+(t.sells==='flash' ? p.b.length+' window'+(p.b.length>1?'s':'') : esc(bun(p.b[0]).ty))+'</span>';
+  }
+  function menuHtml(p){
+    var m='mn'+p.id;
+    return '<s-button variant="tertiary" icon="menu-horizontal" commandfor="'+m+'" command="--show" accessibilityLabel="Actions for '+esc(p.n)+'"></s-button>'
+      +'<s-menu id="'+m+'" accessibilityLabel="Actions for '+esc(p.n)+'">'
+      +'<s-button data-act="pv" data-id="'+p.id+'">Preview</s-button>'
+      +'<s-button data-act="cp" data-id="'+p.id+'">Copy link</s-button>'
+      +'<s-button data-act="utm" data-id="'+p.id+'">Copy link with UTM</s-button>'
+      +'<s-button data-act="ed" data-id="'+p.id+'">Edit design</s-button>'
+      +'<s-button data-act="pub" data-id="'+p.id+'">'+(p.st==='pub'?'Unpublish':'Publish')+'</s-button>'
+      +'<s-button data-act="del" data-id="'+p.id+'" tone="critical">Delete</s-button>'
+      +'</s-menu>';
+  }
+  function render(){
+    var h='<div class="wrow hd"><span>Page</span><span>Template</span><span>Sells</span><span>Status</span><span></span></div>';
+    PAGES.forEach(function(p){
+      var s=ST[p.st];
+      h+='<div class="wrow" data-id="'+p.id+'">'
+        +'<div class="wprod"><div class="t">'+esc(p.n)+'</div><div class="m" title="'+esc(url(p))+'">/lp/'+esc(p.k)+'/'+esc(p.h)+'</div></div>'
+        +'<div>'+esc(tpl(p.k).n)+'</div>'
+        +'<div class="pchips">'+sellsHtml(p)+'</div>'
+        +'<div class="stt"><span class="statusdot" style="background:'+s.c+'"></span>'+s.l+'</div>'
+        +'<div>'+menuHtml(p)+'</div></div>';
+    });
+    if(!PAGES.length) h+='<div class="wempty">No landing pages yet. <button class="lnk" id="goLib">Browse templates</button></div>';
+    $('wtbl').innerHTML=h;
+    $('wpager').innerHTML = PAGES.length ? '<span>'+PAGES.length+' page'+(PAGES.length>1?'s':'')+'</span>' : '';
+    var live=PAGES.filter(function(p){ return p.st==='pub'; }).length;
+    $('topNote').textContent = live+' published. Pages live at /apps/stackback-portal/lp/ on your store.';
+    renderLib();
+  }
+
+  // ---------- Templates ----------
+  var libBuilt=false;
+  function cardBody(t){
+    var used=PAGES.filter(function(p){ return p.k===t.k; }).length;
+    return '<div class="t">'+esc(t.n)+'</div>'
+      +'<div class="m"><b>Best for</b> '+esc(t.best)+'</div><div class="m"><b>Shows</b> '+esc(t.show)+'</div><div class="m"><b>Sells</b> '+esc(SELLS[t.sells])+'</div>'
+      +'<div class="wfoot"><span class="m">Used on '+used+' page'+(used===1?'':'s')+'</span><span class="wacts"><button class="lnk pvT" data-k="'+t.k+'">Preview</button><button class="lnk useT" data-k="'+t.k+'">Use template</button></span></div>';
+  }
+  function renderLib(){
+    if(!libBuilt && !$('tabLib').classList.contains('hide')){
+      libBuilt=true; thumbFits=[];
+      var w=$('libWrap'); w.innerHTML='';
+      Object.keys(GRP).forEach(function(g){
+        var hd=document.createElement('div'); hd.className='libh'; hd.innerHTML='<b>'+GRP[g]+'</b>'; w.appendChild(hd);
+        var grid=document.createElement('div'); grid.className='wlib'; w.appendChild(grid);
+        TPL.filter(function(t){ return t.g===g; }).forEach(function(t){
+          var c=document.createElement('div'); c.className='wcard'; c.dataset.k=t.k;
+          var th=document.createElement('button'); th.className='wthumb pvT'; th.dataset.k=t.k; th.setAttribute('aria-label','Preview '+t.n);
+          var host=document.createElement('div'); host.className='lp-host thumb'; th.appendChild(host);
+          var b=document.createElement('div'); b.className='wbody';
+          c.appendChild(th); c.appendChild(b); grid.appendChild(c);
+          thumbFits.push(place(host, t.k, 'desk'));
+        });
+      });
+    }
+    [].slice.call(document.querySelectorAll('#tabLib .wcard')).forEach(function(c){ c.querySelector('.wbody').innerHTML=cardBody(tpl(c.dataset.k)); });
+  }
+  function showTab(tab){
+    document.querySelectorAll('#tabSeg button').forEach(function(x){ x.classList.toggle('on', x.dataset.tab===tab); });
+    $('tabPages').classList.toggle('hide', tab!=='pages'); $('tabLib').classList.toggle('hide', tab!=='lib');
+    renderLib();
+  }
+
+  // ---------- picker: template list next to a big preview, then a short create form ----------
+  // o.k = template, o.page = preview an existing page, o.from = duplicate this page to another product or bundle
+  function openPicker(o){
+    var pg=o.page ? page(o.page) : null, cur=pg ? pg.k : (o.k || TPL[0].k), view='desk';
+    var back=document.createElement('div'); back.className='mback';
+    var list='';
+    if(!pg) Object.keys(GRP).forEach(function(g){ list+='<div class="pkgrp">'+GRP[g]+'</div>'+TPL.filter(function(t){ return t.g===g; }).map(function(t){ return '<button class="pkrow" data-k="'+t.k+'"><span class="rd"></span><span class="tx"><b>'+esc(t.n)+'</b><small>'+esc(t.best)+'</small></span></button>'; }).join(''); });
+    back.innerHTML='<div class="modal wpk" role="dialog" aria-modal="true"><div class="mhdr"><h3 id="pkTitle"></h3><button class="mclose" data-close="1" aria-label="Close">&#10005;</button></div>'
+      +'<div class="pkbody'+(pg?' solo':'')+'" id="pkBody">'+(pg?'':'<div class="pklist">'+list+'</div>')
+        +'<div class="pkstage"><div class="pkhead"><span class="pkwhat" id="pkWhat"></span><span class="seg sm" id="pkDev"><button data-v="desk" class="on">Desktop</button><button data-v="mob">Mobile</button></span></div><div class="lp-host" id="pkShow"></div></div></div>'
+      +'<div class="mfoot"><span class="pkleft" id="pkLeft"></span><span class="macts" id="pkActs"></span></div></div>';
+    document.body.appendChild(back);
+    function ctxFor(){ if(!pg) return null; var t=tpl(pg.k); if(t.sells==='product'){ var p=prod(pg.pid); return {title:p.t, price:p.pr}; } if(t.sells==='bundle') return {bundle:bun(pg.b[0]).n}; return {title:pg.n}; }
+    function drawStage(){
+      var host=back.querySelector('#pkShow'); host.style.height=''; host.style.width = view==='mob' ? '375px' : '100%'; host.style.maxWidth='100%';
+      place(host, cur, view, ctxFor());
+      tryLab(host, cur, view, function(){ back.querySelector('#pkWhat').innerHTML='<b>Live design</b> from the Landing Page Lab'; });
+    }
+    function draw(){
+      var t=tpl(cur);
+      back.querySelectorAll('.pkrow').forEach(function(r){ r.classList.toggle('on', r.dataset.k===cur); });
+      back.querySelector('#pkTitle').textContent = pg ? 'Preview: '+pg.n : (o.from ? 'Duplicate '+page(o.from).n : 'Choose a template');
+      back.querySelector('#pkWhat').innerHTML='<b>Shows</b> '+esc(t.show);
+      if(pg){
+        back.querySelector('#pkLeft').innerHTML='<span class="statusdot" style="background:'+ST[pg.st].c+'"></span>'+ST[pg.st].l+'<code title="'+esc(url(pg))+'">/lp/'+esc(pg.k)+'/'+esc(pg.h)+'</code>';
+        back.querySelector('#pkActs').innerHTML='<button class="pbtn" id="pkCopy">Copy link</button><button class="pbtn" id="pkEdit">Edit design &#8599;</button><button class="pbtn primary" data-close="1">Done</button>';
+      } else {
+        back.querySelector('#pkLeft').innerHTML='<b style="color:var(--p-ink)">Sells</b> '+esc(SELLS[t.sells]);
+        back.querySelector('#pkActs').innerHTML='<button class="pbtn" data-close="1">Cancel</button><button class="pbtn primary" id="pkUse">Use this template</button>';
+      }
+      drawStage();
+    }
+    draw();
+    back.addEventListener('click', function(e){
+      if(e.target===back || e.target.closest('[data-close]')){ back.remove(); return; }
+      var r=e.target.closest('.pkrow'); if(r){ cur=r.dataset.k; draw(); return; }
+      var dv=e.target.closest('#pkDev button'); if(dv){ view=dv.dataset.v; back.querySelectorAll('#pkDev button').forEach(function(b){ b.classList.toggle('on', b===dv); }); drawStage(); return; }
+      if(e.target.id==='pkCopy'){ copyLink(pg); return; }
+      if(e.target.id==='pkEdit'){ toast('Opens the page customizer for '+pg.n+'.'); return; }
+      if(e.target.id==='pkUse'){ createForm(back, cur, o.from); return; }
+    });
+    if(o.form) createForm(back, cur, o.from);
+  }
+
+  function createForm(back, k, fromId){
+    var t=tpl(k), from=fromId ? page(fromId) : null, body=back.querySelector('#pkBody');
+    var sells='';
+    if(t.sells==='product'){
+      var ps=inPlan();
+      sells='<s-select label="Product" id="cfSell" details="Only products in a plan are listed."><s-option value="">Pick a product</s-option>'
+        +ps.map(function(p){ return '<s-option value="'+p.id+'">'+esc(p.t)+' ('+p.plans.map(function(id){ return PLANS[id].n+(PLANS[id].draft?', draft':''); }).join('; ')+')</s-option>'; }).join('')+'</s-select>';
+    } else if(t.sells==='bundle' || t.sells==='flash'){
+      var bs=BUNDLES.filter(function(b){ return t.sells==='flash' ? b.flash : !b.flash; });
+      sells = bs.length
+        ? '<s-select label="'+(t.sells==='flash'?'Bundle for the first window':'Bundle')+'" id="cfSell" details="'+(t.sells==='flash'?'Bundles flagged as a flash sale. Add more windows in Edit design.':'Fixed and Build your own box bundles.')+'"><s-option value="">Pick a bundle</s-option>'
+          +bs.map(function(b){ return '<s-option value="'+b.c+'">'+esc(b.n)+' ('+esc(b.ty)+')</s-option>'; }).join('')+'</s-select>'
+        : '<s-banner tone="critical" id="cfNoB">'+(t.sells==='flash'?'No flash-sale bundles yet. Flag a bundle as a flash sale in Bundles first.':'No active bundles yet. Create one in Bundles first.')+'</s-banner>';
+    } else sells='<div class="calc">Lists every product and bundle that has a Diwali landing page.</div>';
+    var fixedH = t.sells==='product';
+    body.className='cform';
+    body.innerHTML='<div class="cfl"><div class="cfhd"><b>'+esc(t.n)+'</b><span class="help">'+esc(GRP[t.g])+(from?'. Design copied from '+esc(from.n)+'.':'')+'</span></div>'+sells
+      +'<s-banner tone="warning" id="cfDraft" class="hide">Plan is a draft: page shows nothing until it goes live.</s-banner>'
+      +'<s-text-field label="Page name" id="cfName"></s-text-field>'
+      +'<s-text-field label="URL handle" id="cfHandle" prefix="/lp/'+esc(k)+'/" details="'+(fixedH?'Product pages use the product handle.':'Lowercase letters, numbers and single hyphens.')+'"></s-text-field>'
+      +'<span class="help">Starts unpublished. Publish it from Your pages.</span></div>'
+      +'<div class="cfr"><div class="lp-host" id="cfPrev"></div></div>';
+    back.querySelector('#pkTitle').textContent = from ? 'Duplicate '+from.n : 'New '+t.n+' page';
+    back.querySelector('#pkLeft').innerHTML='';
+    back.querySelector('#pkActs').innerHTML=(from?'':'<button class="pbtn" id="cfBack">Back</button>')+'<button class="pbtn" data-close="1">Cancel</button><button class="pbtn primary" id="cfGo"'+(back.querySelector('#cfNoB')?' disabled':'')+'>Create draft</button>';
+    var sel=body.querySelector('#cfSell'), nameF=body.querySelector('#cfName'), hF=body.querySelector('#cfHandle'), dr=body.querySelector('#cfDraft');
+    var touchedN=false, touchedH=false;
+    if(fixedH) hF.readOnly=true;
+    if(from){ nameF.value='Copy of '+from.n; touchedN=true; }
+    // the picked item, or '' when none (the s-select value can be empty or not yet set)
+    function val(){ var v=sel ? sel.value : ''; v=v==null ? '' : String(v); return (t.sells==='product' ? prod(v) : bun(v)) ? v : ''; }
+    function prev(){ var v=val(), c=null; if(v && t.sells==='product'){ var p=prod(v); c={title:p.t, price:p.pr}; } else if(v) c={bundle:bun(v).n, title:nameF.value||bun(v).n}; else if(t.sells==='none') c={title:nameF.value}; place(body.querySelector('#cfPrev'), k, 'mob', c); }
+    // product and Bundle Builder pages: one per item per template
+    function taken(v){ return PAGES.some(function(x){ return x.k===k && (t.sells==='product' ? x.pid===v : t.sells==='bundle' && x.b && x.b[0]===+v); }); }
+    function err(el, m){ if(!el) return; if(m) el.setAttribute('error', m); else el.removeAttribute('error'); }
+    function onSell(){
+      var v=val(); err(sel,'');
+      if(t.sells==='product'){
+        var p=v ? prod(v) : null;
+        dr.classList.toggle('hide', !(p && allDraft(p)));
+        hF.value = p ? p.h : '';
+        if(p && !touchedN) nameF.value=p.t;
+        if(p && taken(v)) err(sel, p.t+' already has a page on this template.');
+      } else {
+        var b=v ? bun(v) : null;
+        if(b && !touchedN) nameF.value = t.sells==='flash' ? b.n+' sale' : b.n;
+        if(b && !touchedH){ hF.value=uniqHandle(slug(nameF.value)); }
+        if(b && taken(v)) err(sel, b.n+' already has a page on this template.');
+      }
+      prev();
+    }
+    if(sel){ sel.addEventListener('change', onSell); sel.addEventListener('input', onSell); }
+    nameF.addEventListener('input', function(){ touchedN=true; err(nameF,''); if(!fixedH && !touchedH) hF.value=slug(nameF.value); prev(); });
+    hF.addEventListener('input', function(){ touchedH=true; err(hF,''); });
+    if(from && !fixedH && !touchedH) hF.value=uniqHandle(slug(nameF.value));
+    prev();
+    back.querySelector('#pkActs').addEventListener('click', function(e){
+      if(e.target.id==='cfBack'){ back.remove(); openPicker({k:k}); return; }
+      if(e.target.id!=='cfGo' || e.target.disabled) return;
+      var ok=true, v=val(), n=(nameF.value||'').trim(), h=(hF.value||'').trim().toLowerCase();
+      if(sel){
+        if(!v){ err(sel, t.sells==='product' ? 'Pick a product.' : 'Pick a bundle: this template needs one.'); ok=false; }
+        else if(taken(v)){ err(sel, (t.sells==='product' ? prod(v).t : bun(v).n)+' already has a page on this template.'); ok=false; }
+      }
+      if(!n){ err(nameF, 'Page name is required.'); ok=false; }
+      if(!fixedH){
+        if(!h){ err(hF, 'URL handle is required.'); ok=false; }
+        else if(h.length>80){ err(hF, 'Use 80 characters or fewer.'); ok=false; }
+        else if(!HANDLE.test(h)){ err(hF, 'Use lowercase letters, numbers and single hyphens.'); ok=false; }
+        else if(PAGES.some(function(x){ return x.h===h; })){ err(hF, 'Another landing page uses this handle.'); ok=false; }
+      }
+      if(!ok) return;
+      var np={id:NEXT++, n:n, k:k, h:fixedH ? prod(v).h : h, st:'off', v:0, c:0};
+      if(t.sells==='product') np.pid=v; else if(t.sells!=='none') np.b=[+v];
+      PAGES.unshift(np);
+      back.remove(); showTab('pages'); render();
+      toast(n+' created, unpublished.', function(){ PAGES=PAGES.filter(function(x){ return x.id!==np.id; }); render(); toast('Page removed.'); });
+    });
+  }
+
+  // ---------- row actions ----------
+  function copyLink(p){ copy(url(p), p.st==='pub' ? 'Link copied.' : 'Link copied. It shows Not found until the page is published.'); }
+  var pending=null;
+  function askPublish(p){
+    pending=p.id;
+    var on=p.st!=='pub', box=$('pubTxt'), lines=[];
+    $('pubModal').setAttribute('heading', (on?'Publish ':'Unpublish ')+p.n+'?');
+    $('pubGo').textContent = on ? 'Publish' : 'Unpublish';
+    if(on){
+      lines.push('Goes live at '+url(p)+'.');
+      var t=tpl(p.k);
+      if(t.sells==='product'){
+        var other=PAGES.filter(function(x){ return x.id!==p.id && x.pid===p.pid && x.st==='pub'; })[0];
+        if(other) lines.push('Unpublishes '+other.n+' ('+tpl(other.k).n+'): a product has one live landing page.');
+        if(allDraft(prod(p.pid))) lines.push('Plan is a draft: page shows nothing until it goes live.');
+      }
+    } else lines.push('The link shows Not found until you publish again.');
+    box.innerHTML=lines.map(function(l){ return '<s-paragraph>'+esc(l)+'</s-paragraph>'; }).join('');
+    ovl('pubModal', true);
+  }
+  $('pubGo').addEventListener('click', function(){
+    var p=page(pending); if(!p) return;
+    var snap=PAGES.map(function(x){ return [x.id, x.st]; }), on=p.st!=='pub', moved=[];
+    if(on){
+      if(tpl(p.k).sells==='product') PAGES.forEach(function(x){ if(x.id!==p.id && x.pid===p.pid && x.st==='pub'){ x.st='off'; moved.push(x.n); } });
+      p.st='pub';
+    } else p.st='off';
+    render();
+    toast(on ? p.n+' is published.'+(moved.length?' '+moved.join(', ')+' is now unpublished.':'') : p.n+' is unpublished.', function(){ snap.forEach(function(s){ var x=page(s[0]); if(x) x.st=s[1]; }); render(); toast('Change undone.'); });
+  });
+  function askDelete(p){
+    pending=p.id;
+    $('delModal').setAttribute('heading', 'Delete '+p.n+'?');
+    $('delTxt').textContent = 'The link stops working and the page design is removed.'+(p.st==='pub'?' This page is live now.':'');
+    ovl('delModal', true);
+  }
+  $('delGo').addEventListener('click', function(){
+    var p=page(pending); if(!p) return;
+    var i=PAGES.indexOf(p); PAGES.splice(i,1); render();
+    toast(p.n+' deleted.', function(){ PAGES.splice(i,0,p); render(); toast('Page restored.'); });
+  });
+  function utmUrl(){
+    var p=page(pending), q=[], s=($('utmSrc').value||'').trim(), c=($('utmCmp').value||'').trim();
+    function clean(x){ return encodeURIComponent(x.toLowerCase().replace(/\s+/g,'-')); }
+    if(s) q.push('utm_source='+clean(s)); if(c) q.push('utm_campaign='+clean(c));
+    return url(p)+(q.length?'?'+q.join('&'):'');
+  }
+  function askUtm(p){
+    pending=p.id; $('utmSrc').value=''; $('utmCmp').value=''; $('utmSrc').removeAttribute('error');
+    $('utmUrl').textContent=utmUrl();
+    ovl('utmModal', true);
+  }
+  ['utmSrc','utmCmp'].forEach(function(id){ $(id).addEventListener('input', function(){ $('utmSrc').removeAttribute('error'); $('utmUrl').textContent=utmUrl(); }); });
+  $('utmGo').addEventListener('click', function(){
+    if(!($('utmSrc').value||'').trim()){ $('utmSrc').setAttribute('error','utm_source is required.'); return; }
+    var p=page(pending), u=utmUrl(); ovl('utmModal', false);
+    copy(u, p.st==='pub' ? 'Link with UTM copied.' : 'Link with UTM copied. It shows Not found until the page is published.');
+  });
+  function duplicate(p){
+    var t=tpl(p.k);
+    // product and bundle pages are one per item per template, so the copy needs another item
+    if(t.sells==='product' || t.sells==='bundle'){ openPicker({k:p.k, from:p.id, form:1}); return; }
+    var np=Object.assign({}, p, {id:NEXT++, n:'Copy of '+p.n, h:uniqHandle(p.h+'-copy'), st:'off', v:0, c:0, b:p.b?p.b.slice():undefined});
+    PAGES.splice(PAGES.indexOf(p)+1, 0, np); render();
+    toast(np.n+' created as a draft.', function(){ PAGES=PAGES.filter(function(x){ return x.id!==np.id; }); render(); toast('Copy removed.'); });
+  }
+
+  // ---------- wiring ----------
+  $('tabSeg').addEventListener('click', function(e){ var b=e.target.closest('[data-tab]'); if(b) showTab(b.dataset.tab); });
+  $('newBtn').addEventListener('click', function(){ openPicker({k:TPL[0].k}); });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest) return;
+    var a=e.target.closest('[data-act]');
+    if(a){
+      var p=page(a.dataset.id); if(!p) return;
+      var act=a.dataset.act;
+      if(act==='pv') openPicker({page:p.id});
+      else if(act==='cp') copyLink(p);
+      else if(act==='utm') askUtm(p);
+      else if(act==='ed') toast('Opens the page customizer for '+p.n+'.');
+      else if(act==='pub') askPublish(p);
+      else if(act==='dup') duplicate(p);
+      else if(act==='del') askDelete(p);
+      return;
+    }
+    if(e.target.id==='goLib'){ showTab('lib'); return; }
+    var u=e.target.closest('.useT'); if(u){ openPicker({k:u.dataset.k, form:1}); return; }
+    var c=e.target.closest('.pvT, #tabLib .wcard'); if(c) openPicker({k:c.dataset.k});
+  });
+  render();
+  function fromHash(){
+    var hs=location.search+location.hash, m=hs.match(/tpl=([a-z0-9-]+)/);
+    if(/tab=lib/.test(hs) || m) showTab('lib');
+    if(m && tpl(m[1])){ document.querySelectorAll('.mback').forEach(function(x){ x.remove(); }); openPicker({k:m[1]}); }
+  }
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+})();
+</script>
+</body>
+</html>
