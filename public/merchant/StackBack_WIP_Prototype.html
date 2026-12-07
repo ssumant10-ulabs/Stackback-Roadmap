@@ -183,7 +183,10 @@ var MODULES = [
    sub:'Onboarding for a new store, a working dashboard after that. No nav slot: the app-name row above is the Home link.',
    next:'Home v1 approved 2026-12-05 as the app home: onboarding stepper, then the dashboard. Plan Maker opens from its header.',
    screens:[
-     S('Home: dashboard','/merchant/Polaris/Home_Polaris_v3.html','v3 2026-12-07, in review. Dashboard only, built in Polaris React 13.9.5 and Polaris Viz 16.16.0 (the app stack, no web components). Setup checklist on top led by Plan Maker; metric cards as in Analytics (New subscriptions, GMV, Average order value, Past-due amount); View more opens subscription counts, GMV by payment type and Pay as you go paid, past due, scheduled; widgets and landing pages; deliveries; live plans with Edit offer.'),
+     S('Home: new store','/merchant/Polaris/Home_Polaris_v3.html#state=new','Nothing set up yet: setup checklist (0 of 5, Hide collapses it), widget and landing page cards. Approve the StackBack plan after the other steps to go live.'),
+     S('Home: halfway','/merchant/Polaris/Home_Polaris_v3.html#state=half','Plan Maker done, other steps open: checklist with progress, Plan Maker card, your plans.'),
+     S('Home: first live','/merchant/Polaris/Home_Polaris_v3.html#state=first','Just went live: success line, metrics at zero, deliveries empty, live plans with 0 subscriptions, AutoPay nudge if Razorpay is open.'),
+     S('Home: live','/merchant/Polaris/Home_Polaris_v3.html#state=live','v3 2026-12-07, in review. Dashboard only, built in Polaris React 13.9.5 and Polaris Viz 16.16.0 (the app stack, no web components). Setup checklist on top led by Plan Maker; metric cards as in Analytics (New subscriptions, GMV, Average order value, Past-due amount); View more opens subscription counts, GMV by payment type and Pay as you go paid, past due, scheduled; widgets and landing pages; deliveries; live plans with Edit offer.'),
      S('Plan Maker','/merchant/Polaris/PlanMaker_Polaris_v1.html','v1, approved 2026-12-04. Reads paid orders, suggests subscriptions and bundles with purchase options from onboarding, creates drafts, publishes.')
    ],
    todo:['Home v2 (maxima) parked: /merchant/Polaris/Home_Polaris_v2.html, use only when called for','Dev confirms for Home are open in the tracker'] },
@@ -392,7 +395,7 @@ function go(id, ix, noPush){
      A HASH is used, not a query string: some static servers (serve's clean-URL rewrite
      among them) redirect away the .html extension and drop the query with it, so ?bare=1
      silently never arrives. The hash survives that redirect. */
-  var src = s.path + '#bare';
+  var src = s.path + (s.path.indexOf('#')>-1 ? '&bare' : '#bare');
   var cap = s.kind==='storefront'
     ? '<div class="sfCap">Storefront surface, not an admin screen. It carries StackBack brand tokens (cream, amber, purple) rather than the Polaris-neutral admin palette, because the palette follows what is being shown.</div>'
     : '';
