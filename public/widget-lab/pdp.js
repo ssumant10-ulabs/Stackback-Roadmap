@@ -378,6 +378,45 @@
     return el;
   }
 
+  /* A one-time bundle offer on the page: a bundle / quantity-break app, or the theme's own
+     variant tiles when every option is a pack size ("1 Box", "2 Boxes", "Buy 3"). It is shown
+     on One-time only: the widget's plans are the subscription offer. Never a block that holds
+     the title or the buy button, which the preview handles on its own. */
+  var BUNDLE_APP = /kaching|bundle|quantity[-_ ]?break|qty[-_]?break|volume[-_]?discount|vtl-vd|pumper|bogos|tiered[-_]?(price|discount)|wide[-_]?bundle|zoorix|selleasy/i;
+  var PACK = /^\s*(buy\s*\d+|pack\s+of\s*\d+|\d+\s*x\b|\d+\s*(box|boxes|pack|packs|bottle|bottles|jar|jars|tub|tubs|pouch|pouches|unit|units|pcs|pieces?|sachets?|strips?|kits?|bags?|cans?|months?)\b)/i;
+  function findBundler(section, buy) {
+    var h1 = section.querySelector('h1');
+    var ok = function (el) { return el && el !== section && !(h1 && el.contains(h1)) && !(buy && el.contains(buy)); };
+    var apps = Array.prototype.slice.call(section.querySelectorAll('[class],[id]')).filter(function (el) {
+      return BUNDLE_APP.test((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')) && ok(el);
+    });
+    /* The outermost match, so the whole offer goes and not one of its rows. */
+    var app = apps.filter(function (el) { return !apps.some(function (o) { return o !== el && o.contains(el); }); })[0];
+    if (app) return app;
+    var groups = {};
+    section.querySelectorAll('input[type="radio"][name]').forEach(function (r) { (groups[r.name] = groups[r.name] || []).push(r); });
+    var found = null;
+    Object.keys(groups).some(function (name) {
+      var rs = groups[name];
+      var labels = rs.map(function (r) {
+        var l = (r.id && section.querySelector('label[for="' + r.id.replace(/"/g, '\\"') + '"]')) || r.closest('label');
+        return (l && l.textContent) || r.value || '';
+      });
+      if (rs.length < 2 || !labels.every(function (t) { return PACK.test(t); })) return false;
+      var box = rs[0].closest('fieldset');
+      if (!box) { box = rs[0].parentElement; while (box && !rs.every(function (r) { return box.contains(r); })) box = box.parentElement; }
+      if (ok(box)) found = box;
+      return !!found;
+    });
+    if (found) return found;
+    var sel = Array.prototype.slice.call(section.querySelectorAll('select')).filter(function (x) {
+      var o = Array.prototype.slice.call(x.options).filter(function (op) { return op.value; });
+      return o.length > 1 && o.every(function (op) { return PACK.test(op.textContent); });
+    })[0];
+    var wrap = sel && (sel.closest('fieldset, .product-form__input, [class*="product-option"]') || sel.parentElement);
+    return ok(wrap) ? wrap : null;
+  }
+
   /* The block of buy controls around one element: climb while the parent holds nothing else a
      shopper picks (options, images). That is the qty + buttons row on nearly every theme. */
   function buyBlock(el, section) {
@@ -544,6 +583,13 @@
     var target = before, pos = 'before';
     if (L.pos === 'below') { target = after; pos = 'after'; }
     else if (L.pos === 'variants' && picker.length) { target = picker[picker.length - 1]; pos = 'after'; }
+    /* A bundle offer shows on One-time only. Above the buy button, the widget sits above it. */
+    var bundler = findBundler(section, btns[0]);
+    if (bundler) {
+      bundler.setAttribute('data-sbw-hide', '');
+      var aboveBuy = !btns[0] || !!(bundler.compareDocumentPosition(btns[0]) & 4);
+      if (aboveBuy && L.pos !== 'below') { target = bundler; pos = 'before'; }
+    }
     if (L.sel) { try { var custom = section.querySelector(L.sel); if (custom) { target = custom; pos = L.pos === 'below' ? 'after' : 'before'; } } catch (e) { /* bad selector */ } }
     target.setAttribute('data-sbw-anchor', '');
 
