@@ -164,7 +164,8 @@
     function syncPdp() {
       var w = widgets[active], hide = !!(w && w._sub);
       ((cfg.pdp && cfg.pdp.hideOnSubscribe) || []).forEach(function (sel) {
-        $$(sel).forEach(function (n) { n.style.display = hide ? 'none' : ''; });
+        /* !important: themes force display on their own blocks (Anvika's tiles are flex !important). */
+        $$(sel).forEach(function (n) { if (hide) n.style.setProperty('display', 'none', 'important'); else n.style.removeProperty('display'); });
       });
     }
     function renderActive() {
