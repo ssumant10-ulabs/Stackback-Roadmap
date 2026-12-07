@@ -55,7 +55,10 @@
   .hide{display:none !important}
   a.navApp{text-decoration:none;color:inherit}
   .appmain .Polaris-Frame{min-height:0;background:transparent}
-  .fab .Polaris-Button{width:44px;height:44px;min-height:44px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .fab .Polaris-Button{min-width:128px;height:40px;min-height:40px;border-radius:999px;justify-content:flex-start;padding:0 16px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .promo,.promo>.Polaris-ShadowBevel,.promo>.Polaris-ShadowBevel>.Polaris-Box{height:100%}
+  .promoIn{display:flex;flex-direction:column;gap:8px;height:100%}
+  .promoAct{margin-top:auto;padding-top:4px}
   .proto{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:600;display:flex;gap:4px;align-items:center;background:#1a1a1a;color:#fff;border-radius:12px;padding:6px 8px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   .proto b{padding:0 6px;font-weight:600}.proto a{color:#fff;text-decoration:none;padding:5px 9px;border-radius:8px}.proto a.on{background:#fff;color:#1a1a1a}
 </style>
@@ -268,10 +271,15 @@ function App(){
     </${Collapsible}>
   </${BlockStack}>`;
 
+  const Promo = ({t, d, children}) => html`<div class="promo"><${Card} padding="300"><div class="promoIn">
+    <${Text} as="h2" variant="headingSm">${t}</${Text}>
+    <${Text} as="p" variant="bodySm" tone="subdued">${d}</${Text}>
+    <div class="promoAct"><${InlineStack} gap="200" blockAlign="center">${children}</${InlineStack}></div>
+  </div></${Card}></div>`;
   const promos = html`<${InlineGrid} columns=${{xs:1, md:done.plans ? 3 : 2}} gap="200">
-    ${done.plans ? html`<${Card} padding="300"><${BlockStack} gap="200"><${Text} as="h2" variant="headingSm">Plan Maker</${Text}><${Text} as="p" variant="bodySm" tone="subdued">Find more products customers rebuy and the plans to run on them.</${Text}><${InlineStack}><${Button} variant="primary" url="PlanMaker_Polaris_v1.html">Open Plan Maker</${Button}></${InlineStack}></${BlockStack}></${Card}>` : null}
-    <${Card} padding="300"><${BlockStack} gap="200"><${Text} as="h2" variant="headingSm">Widgets</${Text}><${Text} as="p" variant="bodySm" tone="subdued">${hasData ? 'Purchase Options is your default on 7 products. Layouts that open on Subscribe and show the saving per delivery usually lift subscribe rate.' : 'Layout, colors and which option opens first decide how many shoppers pick subscribe. Start from a tested layout and match it to your theme.'}</${Text}><${InlineStack} gap="200"><${Button} url="Widgets_Polaris_v1.html">Manage widgets</${Button}><${Button} variant="plain" url="Widgets_Polaris_v1.html#tab=lib">Browse library</${Button}></${InlineStack}></${BlockStack}></${Card}>
-    <${Card} padding="300"><${BlockStack} gap="200"><${InlineStack} gap="200" blockAlign="center"><${Text} as="h2" variant="headingSm">Landing pages</${Text}>${hasData ? html`<${Badge} tone="success">3 live</${Badge}>` : null}</${InlineStack}><${Text} as="p" variant="bodySm" tone="subdued">${hasData ? '3 pages live. Send Meta, Google and WhatsApp ads here: one offer, no menu or other products, so more clicks turn into subscriptions.' : 'A page per subscription or bundle with no menu or other products. Ad traffic lands on one offer, which converts better than a product page.'}</${Text}><${InlineStack} gap="200"><${Button} url="LandingPages_Polaris_v1.html">Manage pages</${Button}><${Button} variant="plain" url="LandingPages_Polaris_v1.html#tab=lib">Create a page</${Button}></${InlineStack}></${BlockStack}></${Card}>
+    ${done.plans ? html`<${Promo} t="Plan Maker" d="See what customers rebuy and which plans to run on them."><${Button} variant="primary" url="PlanMaker_Polaris_v1.html">Open Plan Maker</${Button}></${Promo}>` : null}
+    <${Promo} t="Widgets" d=${hasData ? 'Default on 7 products. Opening on Subscribe converts best.' : 'Start from a tested layout. Opening on Subscribe converts best.'}><${Button} url="Widgets_Polaris_v1.html">Manage widgets</${Button}><${Button} variant="plain" url="Widgets_Polaris_v1.html#tab=lib">Browse library</${Button}></${Promo}>
+    <${Promo} t="Landing pages" d="One offer, no menu. Made for Meta, Google and WhatsApp ads."><${Button} url="LandingPages_Polaris_v1.html">Manage pages</${Button}><${Button} variant="plain" url="LandingPages_Polaris_v1.html#tab=lib">Create a page</${Button}></${Promo}>
   </${InlineGrid}>`;
 
   const deliveries = html`<${Card} padding="300"><${BlockStack} gap="200">
@@ -312,7 +320,7 @@ function App(){
   ];
   const CONTACT = [{content:'WhatsApp us', url:'#whatsapp'},{content:'Book a call', url:'#call'},{content:'Email support', url:'#email'}];
   const fabs = html`<div style=${{position:'fixed',right:24,bottom:24,zIndex:500,display:'flex',flexDirection:'column',gap:10,alignItems:'flex-end'}}>
-    <${Popover} active=${fabFaq} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabFaq(false)} activator=${html`<div class="fab"><${Button} icon=${QuestionCircleIcon} accessibilityLabel="FAQs" onClick=${() => { setFabFaq(!fabFaq); setFabCt(false); }} /></div>`}>
+    <${Popover} active=${fabFaq} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabFaq(false)} activator=${html`<div class="fab"><${Button} icon=${QuestionCircleIcon} onClick=${() => { setFabFaq(!fabFaq); setFabCt(false); }}>FAQs</${Button}></div>`}>
       <div style=${{width:380,maxHeight:460,overflow:'auto'}}><${Box} padding="300"><${BlockStack} gap="100">
         <${Text} as="h2" variant="headingSm">${isLive ? 'Common questions' : 'Questions while you set up'}</${Text}>
         ${FAQ.map((q, i) => html`<div key=${i} style=${{borderTop:i ? '1px solid #ebebeb' : 'none'}}>
@@ -322,7 +330,7 @@ function App(){
         <div style=${{paddingTop:8}}><${Button} variant="plain" url="#help-center">Open Help center</${Button}></div>
       </${BlockStack}></${Box}></div>
     </${Popover}>
-    <${Popover} active=${fabCt} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabCt(false)} activator=${html`<div class="fab dark"><${Button} variant="primary" icon=${ChatIcon} accessibilityLabel="Contact us" onClick=${() => { setFabCt(!fabCt); setFabFaq(false); }} /></div>`}>
+    <${Popover} active=${fabCt} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabCt(false)} activator=${html`<div class="fab dark"><${Button} variant="primary" icon=${ChatIcon} onClick=${() => { setFabCt(!fabCt); setFabFaq(false); }}>Contact us</${Button}></div>`}>
       <${Box} padding="300" paddingBlockEnd="0"><${BlockStack} gap="050"><${Text} as="h2" variant="headingSm">Contact us</${Text}><${Text} as="p" variant="bodySm" tone="subdued">Mon to Sat, 10 am to 7 pm IST</${Text}></${BlockStack}></${Box}>
       <${ActionList} actionRole="menuitem" items=${CONTACT} />
     </${Popover}>
