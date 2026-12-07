@@ -123,7 +123,7 @@
     <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16h12M6 16V9m4 7V5m4 11v-4"/></svg>Analytics</div>
     <div class="navSec">Sales channels<span class="chev">&#8250;</span></div>
     <div class="navSec">Apps<span class="chev">&#8250;</span></div>
-    <a class="navApp" href="Home_Polaris_v1.html"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></a>
+    <a class="navApp" href="Home_Polaris_v3.html"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></a>
     <a class="navSub" href="../PurchaseOptions_Listing_v13.html">Plans</a>
     <a class="navSub" href="Subscriptions_Polaris_v1.html">Subscriptions</a>
     <a class="navSub" href="Orders_Polaris_v5.html">Orders</a>
@@ -502,7 +502,7 @@
 
   /* ---------- render ---------- */
   function render(){
-    var fr=(location.hash.match(/from=([a-z]+)/)||[])[1]||h.get('from'), BK={home:['Home_Polaris_v1.html#pay=pre,auto&step=5&rzp=','Back to Home'],planmaker:['PlanMaker_Polaris_v1.html#rzp=','Back to Plan Maker'],plan:['PlanSetup_Polaris_v3.html#rzp=','Back to Create plan']}[fr];
+    var fr=(location.hash.match(/from=([a-z]+)/)||[])[1]||h.get('from'), BK={home:['Home_Polaris_v3.html#state=live&rzp=','Back to Home'],planmaker:['PlanMaker_Polaris_v1.html#rzp=','Back to Plan Maker'],plan:['PlanSetup_Polaris_v3.html#rzp=','Back to Create plan']}[fr];
     var tb=function(id,l){ return '<button type="button" data-tab="'+id+'"'+(S.tab===id?' class="on"':'')+'>'+l+'</button>'; };
     var body=S.tab==='dunning'?dunningTab():(S.conn?connectedSection()+journeySection()+mandateSection():connectSection());
     $('root').innerHTML='<div class="stackv">'+
