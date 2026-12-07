@@ -4,7 +4,9 @@
  * for the product page under the widget:
  *   - sample (default): the neutral page in pdp.html, which belongs to no brand;
  *   - src.u: a merchant's product link, fetched through /api/widget-lab/pdp;
- *   - src.up: a saved product page uploaded in the lab, handed over in sessionStorage.
+ *   - src.up: a saved product page uploaded in the lab, handed over in IndexedDB (this browser only);
+ *   - src.pg + src.pn: the shared copy of an upload (product section + styles, gzipped in
+ *     Firestore `links` chunks), read through /api/widget-lab/page so it opens in any browser.
  * For a merchant page only the product section is kept, every script and handler is removed,
  * and the widget is placed inside their own product form. */
 (function () {
@@ -376,6 +378,45 @@
     return el;
   }
 
+  /* A one-time bundle offer on the page: a bundle / quantity-break app, or the theme's own
+     variant tiles when every option is a pack size ("1 Box", "2 Boxes", "Buy 3"). It is shown
+     on One-time only: the widget's plans are the subscription offer. Never a block that holds
+     the title or the buy button, which the preview handles on its own. */
+  var BUNDLE_APP = /kaching|bundle|quantity[-_ ]?break|qty[-_]?break|volume[-_]?discount|vtl-vd|pumper|bogos|tiered[-_]?(price|discount)|wide[-_]?bundle|zoorix|selleasy/i;
+  var PACK = /^\s*(buy\s*\d+|pack\s+of\s*\d+|\d+\s*x\b|\d+\s*(box|boxes|pack|packs|bottle|bottles|jar|jars|tub|tubs|pouch|pouches|unit|units|pcs|pieces?|sachets?|strips?|kits?|bags?|cans?|months?)\b)/i;
+  function findBundler(section, buy) {
+    var h1 = section.querySelector('h1');
+    var ok = function (el) { return el && el !== section && !(h1 && el.contains(h1)) && !(buy && el.contains(buy)); };
+    var apps = Array.prototype.slice.call(section.querySelectorAll('[class],[id]')).filter(function (el) {
+      return BUNDLE_APP.test((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')) && ok(el);
+    });
+    /* The outermost match, so the whole offer goes and not one of its rows. */
+    var app = apps.filter(function (el) { return !apps.some(function (o) { return o !== el && o.contains(el); }); })[0];
+    if (app) return app;
+    var groups = {};
+    section.querySelectorAll('input[type="radio"][name]').forEach(function (r) { (groups[r.name] = groups[r.name] || []).push(r); });
+    var found = null;
+    Object.keys(groups).some(function (name) {
+      var rs = groups[name];
+      var labels = rs.map(function (r) {
+        var l = (r.id && section.querySelector('label[for="' + r.id.replace(/"/g, '\\"') + '"]')) || r.closest('label');
+        return (l && l.textContent) || r.value || '';
+      });
+      if (rs.length < 2 || !labels.every(function (t) { return PACK.test(t); })) return false;
+      var box = rs[0].closest('fieldset');
+      if (!box) { box = rs[0].parentElement; while (box && !rs.every(function (r) { return box.contains(r); })) box = box.parentElement; }
+      if (ok(box)) found = box;
+      return !!found;
+    });
+    if (found) return found;
+    var sel = Array.prototype.slice.call(section.querySelectorAll('select')).filter(function (x) {
+      var o = Array.prototype.slice.call(x.options).filter(function (op) { return op.value; });
+      return o.length > 1 && o.every(function (op) { return PACK.test(op.textContent); });
+    })[0];
+    var wrap = sel && (sel.closest('fieldset, .product-form__input, [class*="product-option"]') || sel.parentElement);
+    return ok(wrap) ? wrap : null;
+  }
+
   /* The block of buy controls around one element: climb while the parent holds nothing else a
      shopper picks (options, images). That is the qty + buttons row on nearly every theme. */
   function buyBlock(el, section) {
@@ -492,6 +533,18 @@
     if (!section) return status({ ok: false, error: 'No product section was found on that page. Is it a product page?' });
     if (!product || !product.variants || !product.variants.length) return status({ ok: false, error: 'Found the product section, but not the product\'s prices. Try the product link instead.' });
 
+    /* An upload in the lab frame: hand the lab the part of the page the preview uses (its
+       styles and the product section, untouched), so it can be saved for a share link. */
+    var slim = null;
+    if (embedded && src.up) {
+      var keep = Array.prototype.slice.call(doc.querySelectorAll('link[rel~="stylesheet"][href], style')).filter(function (n) { return !section.contains(n); });
+      slim = JSON.stringify({ b: base, p: product, c: currency || '',
+        h: '<!doctype html><html class="' + esc(doc.documentElement.className || '') + '"><head>' +
+          (SAVED.theme ? '<!-- Shopify.theme = {"id":' + SAVED.theme + '} -->' : '') +
+          keep.map(function (n) { return n.outerHTML; }).join('') +
+          '</head><body class="' + esc(doc.body.className || '') + '">' + section.outerHTML + '</body></html>' });
+    }
+
     /* Their styles, ahead of ours so the widget's own rules win a tie. */
     var styles = Array.prototype.slice.call(doc.querySelectorAll('link[rel~="stylesheet"][href], style'));
     var tmp = doc.createElement('div'); styles.forEach(function (s) { tmp.appendChild(s.cloneNode(true)); });
@@ -530,6 +583,13 @@
     var target = before, pos = 'before';
     if (L.pos === 'below') { target = after; pos = 'after'; }
     else if (L.pos === 'variants' && picker.length) { target = picker[picker.length - 1]; pos = 'after'; }
+    /* A bundle offer shows on One-time only. Above the buy button, the widget sits above it. */
+    var bundler = findBundler(section, btns[0]);
+    if (bundler) {
+      bundler.setAttribute('data-sbw-hide', '');
+      var aboveBuy = !btns[0] || !!(bundler.compareDocumentPosition(btns[0]) & 4);
+      if (aboveBuy && L.pos !== 'below') { target = bundler; pos = 'before'; }
+    }
     if (L.sel) { try { var custom = section.querySelector(L.sel); if (custom) { target = custom; pos = L.pos === 'below' ? 'after' : 'before'; } } catch (e) { /* bad selector */ } }
     target.setAttribute('data-sbw-anchor', '');
 
@@ -580,7 +640,7 @@
     var brand = null;
     try { brand = readBrand(wrap, doc, wrap.querySelector('[data-sbw-buy]')); } catch (e) { /* the preview works without it */ }
     status({ brand: brand && brand.t, font: brand && brand.font, ok: true, title: product.title, variants: variants.length, price: variants[0].price, currency: currency || 'INR', buy: formFound,
-      partial: !!product.partial, live: liveCount, url: base ? base.split('?')[0] : '' });
+      partial: !!product.partial, live: liveCount, url: base ? base.split('?')[0] : '', slim: slim });
     boot(buildCfg({ title: product.title, image: product.image || variants[0].image, variants: variants, selected: variants[0].name },
       SYMBOL[currency] || (currency ? currency + ' ' : '₹'), {
         anchor: '[data-sbw-anchor]', position: pos,
@@ -632,6 +692,21 @@
       if (j && j.ok) { try { sessionStorage.setItem(key, JSON.stringify(j)); } catch (e) { /* too big to cache */ } }
       go(j);
     }).catch(function () { status({ ok: false, error: 'Could not reach the page loader.' }); });
+  } else if (src.pg && src.pn) {
+    var pkey = 'sbw-lab-pg:' + src.pg + src.pn, page = null;
+    try { page = JSON.parse(sessionStorage.getItem(pkey) || 'null'); } catch (e) { /* storage blocked */ }
+    var show = function (j) {
+      if (!j || !j.ok) {
+        if (!embedded) document.body.innerHTML = '<div class="pp-err"><b>This preview could not be loaded.</b><p>' + esc((j && j.error) || 'The shared page is missing.') + '</p></div>';
+        return status({ ok: false, error: (j && j.error) || 'Could not load the shared page.' });
+      }
+      merchant(j.h, j.b || null, j.p || null, j.c || null);
+    };
+    if (page) show(page);
+    else fetch('/api/widget-lab/page?pg=' + encodeURIComponent(src.pg) + '&pn=' + (+src.pn)).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) { try { sessionStorage.setItem(pkey, JSON.stringify(j)); } catch (e) { /* too big to cache */ } }
+      show(j);
+    }).catch(function () { show({ ok: false, error: 'Could not reach the page loader.' }); });
   } else if (src.up) {
     readUpload(function (u) {
       if (!u || !u.html) {
