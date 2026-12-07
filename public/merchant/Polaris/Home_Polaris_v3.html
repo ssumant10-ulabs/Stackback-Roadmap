@@ -55,6 +55,7 @@
   .hide{display:none !important}
   a.navApp{text-decoration:none;color:inherit}
   .appmain .Polaris-Frame{min-height:0;background:transparent}
+  .fab .Polaris-Button{width:44px;height:44px;min-height:44px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.18)}
   .proto{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:600;display:flex;gap:4px;align-items:center;background:#1a1a1a;color:#fff;border-radius:12px;padding:6px 8px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   .proto b{padding:0 6px;font-weight:600}.proto a{color:#fff;text-decoration:none;padding:5px 9px;border-radius:8px}.proto a.on{background:#fff;color:#1a1a1a}
 </style>
@@ -102,9 +103,9 @@
 import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import htm from 'htm';
-import {AppProvider, Frame, Toast, Page, Layout, Card, BlockStack, InlineStack, InlineGrid, Box, Text, Button, Badge, Banner, ProgressBar, Select, Collapsible, DataTable, IndexTable, EmptyState, Modal, ChoiceList, Icon, Divider, FooterHelp, Link, Tooltip} from '@shopify/polaris';
+import {AppProvider, Frame, Toast, Page, Layout, Card, BlockStack, InlineStack, InlineGrid, Box, Text, Button, Badge, Banner, ProgressBar, Select, Collapsible, DataTable, IndexTable, EmptyState, Modal, ChoiceList, Icon, Divider, FooterHelp, Link, Tooltip, Popover, ActionList} from '@shopify/polaris';
 import {PolarisVizProvider, SparkLineChart, BarChart} from '@shopify/polaris-viz';
-import {CheckCircleIcon} from '@shopify/polaris-icons';
+import {CheckCircleIcon, QuestionCircleIcon, ChatIcon} from '@shopify/polaris-icons';
 
 const html = htm.bind(React.createElement);
 const en = await fetch('https://unpkg.com/@shopify/polaris@13.9.5/locales/en.json').then(r => r.json());
@@ -191,11 +192,18 @@ function App(){
   const [toast, setToast] = useState(null);
   const [tierOpen, setTierOpen] = useState(false);
   const [tier, setTier] = useState(['GROWTH']);
-  const hasData = STATE === 'live', isLive = hasData || STATE === 'first';
+  const [mode, setMode] = useState(STATE);
+  const hasData = mode === 'live', isLive = hasData || mode === 'first';
+  const [fabFaq, setFabFaq] = useState(false), [fabCt, setFabCt] = useState(false);
   const [apHide, setApHide] = useState(false);
   const [faq, setFaq] = useState(null);
   const flash = (content, undo) => setToast({content, undo});
-  const mark = (k, v, msg) => { const prev = done[k]; setDone(Object.assign({}, done, {[k]:v})); flash(msg, () => setDone(d => Object.assign({}, d, {[k]:prev}))); const nx = ['plans','widget','portal','autopay','billing'].find(x => x !== k && !done[x]); if (v) setOpen(nx || null); };
+  const approve = () => {
+    const nd = Object.assign({}, done, {billing:true}); setDone(nd);
+    if (!isLive && nd.plans && nd.widget && nd.portal) { setMode('first'); setAlert(true); setHideList(false); flash('Plan approved. StackBack is live on your store.'); window.scrollTo(0, 0); }
+    else flash('Plan approved.' + (isLive ? '' : ' Finish the open steps to go live.'), () => setDone(d => Object.assign({}, d, {billing:false})));
+  };
+  const mark = (k, v, msg) => { const prev = done[k]; const nd = Object.assign({}, done, {[k]:v}); setDone(nd); if (v && !isLive && nd.plans && nd.widget && nd.portal && nd.billing) { setMode('first'); setAlert(true); flash('StackBack is live on your store.'); window.scrollTo(0, 0); return; } flash(msg, () => setDone(d => Object.assign({}, d, {[k]:prev}))); const nx = ['plans','widget','portal','autopay','billing'].find(x => x !== k && !done[x]); if (v) setOpen(nx || null); };
 
   const ITEMS = [
     {k:'plans', t:'Find what to sell on subscription with Plan Maker', d:'Plan Maker reads your Shopify orders and shows which products customers buy again, how often, and the subscriptions and bundles to run on them.', a:html`<${BlockStack} gap="300">
@@ -215,14 +223,14 @@ function App(){
   const n = ITEMS.filter(i => done[i.k]).length;
 
   const onlyAp = !done.autopay && n === ITEMS.length - 1;
-  const apNudge = !done.autopay && !apHide && (hideList || onlyAp);
-  const checklist = hideList || n === ITEMS.length || onlyAp ? null : html`<${Card} padding="0">
+  const apNudge = isLive && onlyAp && !apHide;
+  const checklist = n === ITEMS.length || (isLive && onlyAp) ? null : html`<${Card} padding="0">
     <${Box} padding="300"><${BlockStack} gap="100">
-      <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Setup checklist</${Text}><${Button} variant="plain" onClick=${() => { setHideList(true); flash('Checklist hidden.', () => setHideList(false)); }}>Hide</${Button}></${InlineStack}>
+      <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Setup checklist</${Text}><${Button} variant="plain" disclosure=${hideList ? 'down' : 'up'} onClick=${() => setHideList(!hideList)} ariaExpanded=${!hideList}>${hideList ? 'Show steps' : 'Hide steps'}</${Button}></${InlineStack}>
       <${InlineStack} gap="200" blockAlign="center" wrap=${false}><${Text} as="span" variant="bodySm" tone="subdued">${n} of ${ITEMS.length} done</${Text}><div style=${{width:160}}><${ProgressBar} progress=${n / ITEMS.length * 100} size="small" tone="primary" /></div></${InlineStack}>
     </${BlockStack}></${Box}>
-    <${Divider} />
-    <${Box} padding="100">${ITEMS.map(i => html`<div key=${i.k} style=${{borderRadius:10, background:open === i.k ? '#f7f7f7' : 'transparent'}}>
+    ${hideList ? null : html`<${Divider} />`}
+    <${Box} padding=${hideList ? '0' : '100'}>${hideList ? null : ITEMS.map(i => html`<div key=${i.k} style=${{borderRadius:10, background:open === i.k ? '#f7f7f7' : 'transparent'}}>
       <${Box} paddingInline="200" paddingBlock="150"><${InlineStack} gap="300" blockAlign="start" wrap=${false}>
         <span style=${{width:20,flex:'none',paddingTop:1}}>${done[i.k] ? html`<${Icon} source=${CheckCircleIcon} tone="success" />` : html`<${Dot} />`}</span>
         <${BlockStack} gap="150">
@@ -262,8 +270,8 @@ function App(){
 
   const promos = html`<${InlineGrid} columns=${{xs:1, md:done.plans ? 3 : 2}} gap="200">
     ${done.plans ? html`<${Card} padding="300"><${BlockStack} gap="200"><${Text} as="h2" variant="headingSm">Plan Maker</${Text}><${Text} as="p" variant="bodySm" tone="subdued">Find more products customers rebuy and the plans to run on them.</${Text}><${InlineStack}><${Button} variant="primary" url="PlanMaker_Polaris_v1.html">Open Plan Maker</${Button}></${InlineStack}></${BlockStack}></${Card}>` : null}
-    <${Card} padding="300"><${BlockStack} gap="200"><${Text} as="h2" variant="headingSm">Widgets</${Text}><${Text} as="p" variant="bodySm" tone="subdued">${hasData ? 'Purchase Options is your store default, on 7 products.' : 'Pick how subscribe options look on product pages.'}</${Text}><${InlineStack} gap="200"><${Button} url="Widgets_Polaris_v1.html">Manage widgets</${Button}><${Button} variant="plain" url="Widgets_Polaris_v1.html#tab=lib">Browse library</${Button}></${InlineStack}></${BlockStack}></${Card}>
-    <${Card} padding="300"><${BlockStack} gap="200"><${InlineStack} gap="200" blockAlign="center"><${Text} as="h2" variant="headingSm">Landing pages</${Text}>${hasData ? html`<${Badge} tone="success">3 live</${Badge}>` : null}</${InlineStack}><${Text} as="p" variant="bodySm" tone="subdued">One page per subscription or bundle for your ads.</${Text}><${InlineStack} gap="200"><${Button} url="LandingPages_Polaris_v1.html">Manage pages</${Button}><${Button} variant="plain" url="LandingPages_Polaris_v1.html#tab=lib">Create a page</${Button}></${InlineStack}></${BlockStack}></${Card}>
+    <${Card} padding="300"><${BlockStack} gap="200"><${Text} as="h2" variant="headingSm">Widgets</${Text}><${Text} as="p" variant="bodySm" tone="subdued">${hasData ? 'Purchase Options is your default on 7 products. Layouts that open on Subscribe and show the saving per delivery usually lift subscribe rate.' : 'Layout, colors and which option opens first decide how many shoppers pick subscribe. Start from a tested layout and match it to your theme.'}</${Text}><${InlineStack} gap="200"><${Button} url="Widgets_Polaris_v1.html">Manage widgets</${Button}><${Button} variant="plain" url="Widgets_Polaris_v1.html#tab=lib">Browse library</${Button}></${InlineStack}></${BlockStack}></${Card}>
+    <${Card} padding="300"><${BlockStack} gap="200"><${InlineStack} gap="200" blockAlign="center"><${Text} as="h2" variant="headingSm">Landing pages</${Text}>${hasData ? html`<${Badge} tone="success">3 live</${Badge}>` : null}</${InlineStack}><${Text} as="p" variant="bodySm" tone="subdued">${hasData ? '3 pages live. Send Meta, Google and WhatsApp ads here: one offer, no menu or other products, so more clicks turn into subscriptions.' : 'A page per subscription or bundle with no menu or other products. Ad traffic lands on one offer, which converts better than a product page.'}</${Text}><${InlineStack} gap="200"><${Button} url="LandingPages_Polaris_v1.html">Manage pages</${Button}><${Button} variant="plain" url="LandingPages_Polaris_v1.html#tab=lib">Create a page</${Button}></${InlineStack}></${BlockStack}></${Card}>
   </${InlineGrid}>`;
 
   const deliveries = html`<${Card} padding="300"><${BlockStack} gap="200">
@@ -290,47 +298,50 @@ function App(){
   </${Card}>` : html`<${Card}><${EmptyState} heading="No live plans yet" action=${{content:'Open Plan Maker', url:'PlanMaker_Polaris_v1.html'}} secondaryAction=${{content:'Create a plan yourself', url:'PlanSetup_Polaris_v3.html'}} image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"><p>Plan Maker reads your paid orders and suggests plans to publish.</p></${EmptyState}></${Card}>`;
 
   const FAQ = isLive ? [
-    ['When is each delivery order created?','Prepaid: the days before delivery you set. AutoPay: when the debit is collected, unless you turned that off.'],
-    ['What happens when an AutoPay debit fails?','StackBack retries up to 3 times, 24 hours apart. Change this in AutoPay, Retry settings.'],
-    ['Can I change a subscriber\u2019s products or date?','Yes, from the subscription. Swaps and adds are charged at store price.'],
-    ['How do subscribers pause, skip or cancel?','From Manage subscriptions in your store menu.'],
-    ['How are WhatsApp messages charged?','Per message, sent from the StackBack WhatsApp number.']
+    ['When is each delivery order created?','Prepaid: StackBack creates the Shopify order the number of days before delivery you set in Settings (default 7), so you have time to pack. AutoPay: the order is created when Razorpay collects the debit. If you turned that off, AutoPay follows the same days as prepaid.'],
+    ['What happens when an AutoPay debit fails?','StackBack retries the debit up to 3 times, 24 hours apart, and the customer gets a reminder before each retry. After the last failure the delivery shows as past due and in your notifications. Change the number of retries and the gap in AutoPay, Retry settings.'],
+    ['Can I change a subscriber\u2019s products or delivery date?','Yes. Open the subscription from Subscriptions and swap or add products, or move a delivery. Swaps and adds are charged at your store price, and prepaid subscribers pay the difference before the next order.'],
+    ['How do subscribers pause, skip or cancel?','From the Manage subscriptions link in your store menu. They sign in with their phone or email and can pause, skip the next delivery, swap products or cancel. You choose which of these they can do in Portal settings.'],
+    ['How are WhatsApp messages charged?','Order updates and payment reminders go from the StackBack WhatsApp number and are billed per message on your monthly invoice. Turn off any message type in Settings, Notifications.']
   ] : [
-    ['When does billing start?','After the free window. Change plan any time in Billing.'],
-    ['Do I need Razorpay?','Only for AutoPay. Prepaid uses your store checkout.'],
-    ['Can I keep GoKwik or another checkout?','Yes, for prepaid. AutoPay checks out through Razorpay.'],
-    ['The widget isn\u2019t showing on my product page','The product must be in a live plan and the template needs the StackBack block.'],
-    ['Will my products or past orders change?','No. Nothing changes on your store until a plan is live.']
+    ['When does billing start?','Your StackBack plan bills after the free window ends, on the card linked to your Shopify account. You can upgrade, downgrade or cancel any time in Billing, and the change applies from the next cycle.'],
+    ['Do I need Razorpay?','Only to sell AutoPay, where customers approve one mandate and each delivery is debited automatically. Prepaid plans use your normal store checkout and need no Razorpay account.'],
+    ['Can I keep GoKwik or another checkout?','Yes. Prepaid orders go through whichever checkout your store already uses. AutoPay checkouts go through Razorpay because the mandate has to be set up there.'],
+    ['The widget isn\u2019t showing on my product page','Check two things: the product is in a live plan, and your product template has the StackBack block. Use Add to theme in the checklist, save the theme, then press Check again. Products on a different template need the block added there too.'],
+    ['Will my products or past orders change?','No. StackBack reads your products and orders but changes nothing on your store until you publish a plan. Past orders are never edited.']
   ];
   const CONTACT = [{content:'WhatsApp us', url:'#whatsapp'},{content:'Book a call', url:'#call'},{content:'Email support', url:'#email'}];
-  const help = html`<${Card} padding="300"><${InlineGrid} columns=${{xs:1, md:'2fr 1fr'}} gap="400">
-    <${BlockStack} gap="100"><${Text} as="h2" variant="headingSm">${isLive ? 'Common questions' : 'Questions while you set up'}</${Text}>
-      ${FAQ.map((q, i) => html`<div key=${i} style=${{borderTop:i ? '1px solid #ebebeb' : 'none'}}>
-        <button type="button" onClick=${() => setFaq(faq === i ? null : i)} aria-expanded=${faq === i} style=${{all:'unset',boxSizing:'border-box',width:'100%',display:'flex',justifyContent:'space-between',gap:8,padding:'8px 0',cursor:'pointer'}}><${Text} as="span" variant="bodySm" fontWeight="medium">${q[0]}</${Text}><${Text} as="span" variant="bodySm" tone="subdued">${faq === i ? '\u2212' : '+'}</${Text}></button>
-        <${Collapsible} id=${'faq' + i} open=${faq === i}><div style=${{paddingBottom:8}}><${Text} as="p" variant="bodySm" tone="subdued">${q[1]}</${Text}></div></${Collapsible}></div>`)}
-    </${BlockStack}>
-    <${BlockStack} gap="300">
-      <${BlockStack} gap="100"><${Text} as="h2" variant="headingSm">Contact us</${Text}><${Text} as="p" variant="bodySm" tone="subdued">Mon to Sat, 10 am to 7 pm IST. Replies within 2 hours.</${Text}></${BlockStack}>
-      <${InlineStack} gap="200">${CONTACT.map((c, i) => html`<${Button} key=${c.content} variant=${i ? undefined : 'primary'} url=${c.url}>${c.content}</${Button}>`)}</${InlineStack}>
-      <${Divider} />
-      <${BlockStack} gap="100"><${Text} as="h2" variant="headingSm">Help center</${Text}><${Text} as="p" variant="bodySm" tone="subdued">Guides for plans, widgets, AutoPay and the portal.</${Text}><${InlineStack}><${Button} variant="plain" url="#help-center">Open Help center</${Button}></${InlineStack}></${BlockStack}>
-    </${BlockStack}>
-  </${InlineGrid}></${Card}>`;
+  const fabs = html`<div style=${{position:'fixed',right:24,bottom:24,zIndex:500,display:'flex',flexDirection:'column',gap:10,alignItems:'flex-end'}}>
+    <${Popover} active=${fabFaq} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabFaq(false)} activator=${html`<div class="fab"><${Button} icon=${QuestionCircleIcon} accessibilityLabel="FAQs" onClick=${() => { setFabFaq(!fabFaq); setFabCt(false); }} /></div>`}>
+      <div style=${{width:380,maxHeight:460,overflow:'auto'}}><${Box} padding="300"><${BlockStack} gap="100">
+        <${Text} as="h2" variant="headingSm">${isLive ? 'Common questions' : 'Questions while you set up'}</${Text}>
+        ${FAQ.map((q, i) => html`<div key=${i} style=${{borderTop:i ? '1px solid #ebebeb' : 'none'}}>
+          <button type="button" onClick=${() => setFaq(faq === i ? null : i)} aria-expanded=${faq === i} style=${{all:'unset',boxSizing:'border-box',width:'100%',display:'flex',justifyContent:'space-between',gap:8,padding:'8px 0',cursor:'pointer'}}><${Text} as="span" variant="bodySm" fontWeight="medium">${q[0]}</${Text}><${Text} as="span" variant="bodySm" tone="subdued">${faq === i ? '\u2212' : '+'}</${Text}></button>
+          <${Collapsible} id=${'faq' + i} open=${faq === i}><div style=${{paddingBottom:8}}><${Text} as="p" variant="bodySm" tone="subdued">${q[1]}</${Text}></div></${Collapsible}></div>`)}
+        <${Divider} />
+        <div style=${{paddingTop:8}}><${Button} variant="plain" url="#help-center">Open Help center</${Button}></div>
+      </${BlockStack}></${Box}></div>
+    </${Popover}>
+    <${Popover} active=${fabCt} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabCt(false)} activator=${html`<div class="fab dark"><${Button} variant="primary" icon=${ChatIcon} accessibilityLabel="Contact us" onClick=${() => { setFabCt(!fabCt); setFabFaq(false); }} /></div>`}>
+      <${Box} padding="300" paddingBlockEnd="0"><${BlockStack} gap="050"><${Text} as="h2" variant="headingSm">Contact us</${Text}><${Text} as="p" variant="bodySm" tone="subdued">Mon to Sat, 10 am to 7 pm IST</${Text}></${BlockStack}></${Box}>
+      <${ActionList} actionRole="menuitem" items=${CONTACT} />
+    </${Popover}>
+  </div>`;
 
-  return html`<${Page} title="Home" primaryAction=${{content:'Create plan', url:'PlanSetup_Polaris_v3.html'}} secondaryActions=${[{content:'Plan Maker', url:'PlanMaker_Polaris_v1.html'}]} actionGroups=${[{title:'Contact us', actions:CONTACT}]}>
+  return html`<${Page} title="Home" primaryAction=${{content:'Create plan', url:'PlanSetup_Polaris_v3.html'}} secondaryActions=${[{content:'Plan Maker', url:'PlanMaker_Polaris_v1.html'}]} >
     <${BlockStack} gap="300">
       ${hasData && alert ? html`<${Banner} tone="critical" onDismiss=${() => { setAlert(false); flash('Hidden until a new issue comes in.', () => setAlert(true)); }}><${Text} as="p"><${Text} as="span" fontWeight="semibold">2 urgent issues need you.</${Text}> 9 notifications in all. <${Link} url="#notifications">View issues</${Link}></${Text}></${Banner}>` : null}
-      ${STATE === 'first' && alert ? html`<${Banner} tone="success" onDismiss=${() => setAlert(false)}><${Text} as="p"><${Text} as="span" fontWeight="semibold">StackBack is live on your store.</${Text}> Your first subscriptions show here as they sell. <${Link} url="#store">See it on your store</${Link}></${Text}></${Banner}>` : null}
+      ${mode === 'first' && alert ? html`<${Banner} tone="success" onDismiss=${() => setAlert(false)}><${Text} as="p"><${Text} as="span" fontWeight="semibold">StackBack is live on your store.</${Text}> Your first subscriptions show here as they sell. <${Link} url="#store">See it on your store</${Link}></${Text}></${Banner}>` : null}
       ${apNudge ? html`<${Banner} tone="warning" onDismiss=${() => { setApHide(true); flash('Reminder hidden for 7 days.', () => setApHide(false)); }}><${Text} as="p"><${Text} as="span" fontWeight="semibold">AutoPay isn\u2019t set up.</${Text}> Customers can only prepay until you connect Razorpay. <${Link} url="AutoPay_Polaris_v1.html#from=home">Connect Razorpay</${Link}></${Text}></${Banner}>` : null}
       ${checklist}
       ${isLive ? stats : null}
       ${promos}
       ${isLive ? deliveries : null}
       ${isLive || done.plans ? plans : null}
-      ${help}
     </${BlockStack}>
     <div style=${{height:56}}></div>
-    <${Modal} open=${tierOpen} onClose=${() => setTierOpen(false)} title="Choose your StackBack plan" primaryAction=${{content:'Approve plan', onAction:() => { setTierOpen(false); mark('billing', true, 'Plan approved.'); }}} secondaryActions=${[{content:'Cancel', onAction:() => setTierOpen(false)}]}>
+    ${fabs}
+    <${Modal} open=${tierOpen} onClose=${() => setTierOpen(false)} title="Choose your StackBack plan" primaryAction=${{content:'Approve plan', onAction:() => { setTierOpen(false); approve(); }}} secondaryActions=${[{content:'Cancel', onAction:() => setTierOpen(false)}]}>
       <${Modal.Section}><${ChoiceList} title="Plan" titleHidden choices=${TIERS.map(t => ({label:t[1] + ', ' + t[2], value:t[0], helpText:t[3] || undefined}))} selected=${tier} onChange=${setTier} /></${Modal.Section}>
     </${Modal}>
     ${toast ? html`<${Toast} content=${toast.content} onDismiss=${() => setToast(null)} action=${toast.undo ? {content:'Undo', onAction:() => { toast.undo(); setToast(null); }} : undefined} />` : null}
