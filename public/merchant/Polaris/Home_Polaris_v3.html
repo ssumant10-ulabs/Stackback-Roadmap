@@ -318,7 +318,8 @@ function App(){
     ['The widget isn\u2019t showing on my product page','Check two things: the product is in a live plan, and your product template has the StackBack block. Use Add to theme in the checklist, save the theme, then press Check again. Products on a different template need the block added there too.'],
     ['Will my products or past orders change?','No. StackBack reads your products and orders but changes nothing on your store until you publish a plan. Past orders are never edited.']
   ];
-  const CONTACT = [{content:'WhatsApp us', url:'#whatsapp'},{content:'Book a call', url:'#call'},{content:'Email support', url:'#email'}];
+  const CONTACT = [{content:'WhatsApp us', url:'#whatsapp'},{content:'Book a call', url:'#call'}];
+  const EMAILS = [['Support','support@stackback.ai']];
   const fabs = html`<div style=${{position:'fixed',right:24,bottom:24,zIndex:500,display:'flex',flexDirection:'column',gap:10,alignItems:'flex-end'}}>
     <${Popover} active=${fabFaq} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabFaq(false)} activator=${html`<div class="fab"><${Button} icon=${QuestionCircleIcon} onClick=${() => { setFabFaq(!fabFaq); setFabCt(false); }}>FAQs</${Button}></div>`}>
       <div style=${{width:380,maxHeight:460,overflow:'auto'}}><${Box} padding="300"><${BlockStack} gap="100">
@@ -333,6 +334,14 @@ function App(){
     <${Popover} active=${fabCt} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabCt(false)} activator=${html`<div class="fab dark"><${Button} variant="primary" icon=${ChatIcon} onClick=${() => { setFabCt(!fabCt); setFabFaq(false); }}>Contact us</${Button}></div>`}>
       <${Box} padding="300" paddingBlockEnd="0"><${BlockStack} gap="050"><${Text} as="h2" variant="headingSm">Contact us</${Text}><${Text} as="p" variant="bodySm" tone="subdued">Mon to Sat, 10 am to 7 pm IST</${Text}></${BlockStack}></${Box}>
       <${ActionList} actionRole="menuitem" items=${CONTACT} />
+      <${Divider} />
+      <${Box} padding="300"><${BlockStack} gap="150">
+        <${Text} as="h3" variant="headingXs">Connect with us</${Text}>
+        ${EMAILS.map(e => html`<${InlineStack} key=${e[1]} align="space-between" blockAlign="center" gap="200" wrap=${false}>
+          <${BlockStack} gap="0"><${Text} as="span" variant="bodySm" tone="subdued">${e[0]}</${Text}><${Link} url=${'mailto:' + e[1]} removeUnderline>${e[1]}</${Link}></${BlockStack}>
+          <${Button} variant="tertiary" size="slim" onClick=${() => { navigator.clipboard && navigator.clipboard.writeText(e[1]); flash('Email copied.'); }}>Copy</${Button}>
+        </${InlineStack}>`)}
+      </${BlockStack}></${Box}>
     </${Popover}>
   </div>`;
 

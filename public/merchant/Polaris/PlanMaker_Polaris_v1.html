@@ -172,6 +172,13 @@
   .proj{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;margin:-2px 0 10px;color:var(--p-muted)}
   .proj b{color:#0c5132;font-weight:650}
   .noopt{color:#8e1f0b;font-size:12px;font-weight:550}
+  .rznote.ck{border-color:#f1d18a;background:#fff8e6} .rznote.ck b{color:#5e4200}
+  .ckbox{margin:12px 18px 0;padding:10px 12px;border:1px solid #e3e3e3;border-radius:10px;font-size:13px}
+  .ckhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .ckopt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid #e3e3e3;border-radius:8px;margin-top:6px;cursor:pointer}
+  .ckopt.on{border-color:#303030;background:#f7f7f7} .ckopt input{margin-top:3px;accent-color:#303030}
+  .ckopt b{display:flex;gap:6px;align-items:center;font-size:13px} .ckopt small{display:block;color:var(--p-muted);font-size:12px;margin-top:2px}
+  .cknote{margin:8px 0 0;color:var(--p-muted);font-size:12px}
   .rznote{display:flex;align-items:center;gap:10px;margin:12px 18px 0;padding:10px 12px;border:1px solid #f4b5a8;background:#fff6f4;border-radius:10px;font-size:13px}
   .rznote b{display:block;color:#8e1f0b;font-size:13px}
   .rznote small{display:block;color:var(--p-muted);font-size:12px;margin-top:1px}
@@ -221,7 +228,7 @@
   var SP={pre:/pre/.test(PQ),auto:/auto/.test(PQ),payg:/payg/.test(PQ)};
   var RZ=!/rzp=0/.test(location.search+location.hash);
   function payQ(){ var a=[]; if(SP.pre) a.push('pre'); if(SP.auto) a.push('auto'); if(SP.payg) a.push('payg'); return '&pay='+a.join(',')+'&rzp='+(RZ?1:0); }
-  var S={ step:'read', months:3, data:'normal', checkout:'shopify', pct:0, tab:'subs', timer:null, thinTried:false };
+  var S={ step:'read', months:3, data:'normal', checkout:'shopify', ck3:null, adapt:'adapt', pct:0, tab:'subs', timer:null, thinTried:false };
 
   var STEPS=[['read','Read orders'],['found','What we found'],['suggest','Suggested plans'],['review','Create drafts']];
   function stepIdx(){ return {read:0,reading:0,error:0,thin:0,presets:0,found:1,suggest:2,review:3,created:4}[S.step]; }
@@ -359,7 +366,7 @@
         '<span class="k">Products</span><span class="prods">'+x.prods.map(function(p){ return '<span class="pc"><i></i>'+esc(p)+'</span>'; }).join('')+'</span>'+
         '<span class="k">Delivers</span><span><select class="sel" data-freq="'+x.id+'">'+x.freqs.map(function(f){ return '<option'+(f===x.freq?' selected':'')+'>'+f+'</option>'; }).join('')+'</select></span>'+
         '<span class="k">Purchase options</span><span>'+poChips(x)+'</span>'+
-        '<span class="k">Discount per option</span><span>'+ladder(x)+(S.checkout==='third'?' <span class="fa" style="font-size:12px">One discount code per option, made with the plan</span>':'')+'</span>'+
+        '<span class="k">Discount per option</span><span>'+ladder(x)+(S.checkout==='third'&&S.ck3==='yes'&&S.adapt==='adapt'?' <span class="fa" style="font-size:12px">One discount code per option, made with the plan</span>':'')+'</span>'+
       '</div>'+
       (x.id==='s2'||x.pay.pre?nudgeHtml(x.nudge,x.id,1):'')+(x.pay.payg?nudgeHtml(x.nudge2,x.id,2):'')+nudgeHtml(x.nudge3,x.id,3)+
     '</div></div>';
@@ -372,8 +379,18 @@
         '<span class="k">Price</span><span>'+x.price+'</span><span class="k">Buying</span><span>'+x.sub+'</span></div>'+
     '</div></div>';
   }
+  function ckHtml(){
+    if(S.checkout!=='third'||!(SP.pre||SP.payg)) return '';
+    if(S.ck3===null) return '<div class="rznote ck"><span class="dot a"></span><div style="flex:1"><b>Your store checks out on GoKwik</b><small>Confirm it, so prepaid plans are set up to work with that checkout.</small></div><button type="button" class="btn sm" id="ckNo">Not GoKwik</button><button type="button" class="btn sm pri" id="ckYes">Confirm</button></div>';
+    if(S.ck3!=='yes') return '';
+    function opt(v,t,d,rec){ return '<label class="ckopt'+(S.adapt===v?' on':'')+'"><input type="radio" name="adapt" value="'+v+'"'+(S.adapt===v?' checked':'')+'><span><b>'+t+(rec?' <span class="badge">Recommended</span>':'')+'</b><small>'+d+'</small></span></label>'; }
+    return '<div class="ckbox"><div class="ckhd"><b>Checkout: GoKwik</b><button type="button" class="lnk" id="ckUndo">Change</button></div>'+
+      opt('adapt','Custom Checkout Adapt','Subscribers pay on GoKwik. StackBack turns the paid order into a subscription, with a discount code per option.',true)+
+      opt('shopify','Shopify checkout for subscriptions','Subscription orders use Shopify checkout. One-time orders stay on GoKwik.',false)+
+      (SP.auto?'<p class="cknote">AutoPay always pays on Razorpay, whichever you pick.</p>':'')+'</div>';
+  }
   function suggestScreen(){
-    var rzn=SP.auto&&!RZ?'<div class="rznote"><span class="dot r"></span><div style="flex:1"><b>Connect Razorpay to turn on AutoPay</b><small>AutoPay options stay off on your store until it is. Or continue with Prepaid only.</small></div><button type="button" class="btn sm" id="rzPre">Continue with Prepaid only</button><button type="button" class="btn sm pri" id="rzGo">Connect Razorpay</button></div>':'';
+    var rzn=ckHtml()+(SP.auto&&!RZ?'<div class="rznote"><span class="dot r"></span><div style="flex:1"><b>Connect Razorpay to turn on AutoPay</b><small>AutoPay options stay off on your store until it is. Or continue with Prepaid only.</small></div><button type="button" class="btn sm" id="rzPre">Continue with Prepaid only</button><button type="button" class="btn sm pri" id="rzGo">Connect Razorpay</button></div>':'');
     var list=S.tab==='subs'?rzn+'<p class="help" style="padding:10px 18px 0;margin:0">Purchase options are the ways of paying you picked in onboarding: '+spLabel()+'. All are on by default. Turn one off per plan, or for every selected plan at once.</p>'+bulkBar()+SUBS.map(subRec).join(''):BUNS.map(bunRec).join('');
     var ns=SUBS.filter(function(x){return x.on;}).length, nb=BUNS.filter(function(x){return x.on;}).length;
     return '<div class="card">'+
@@ -393,6 +410,7 @@
       '<p class="help" style="padding:0 18px 10px;margin:0">Drafts don’t show on your store. Publish checks run on each one next, and you can publish every ready plan in one go.</p>'+
       (open?'<div style="padding:0 18px 10px"><div class="nudge attn" style="margin:0"><span class="dot a"></span><span><b>'+open+' suggestion'+(open===1?' has':'s have')+' an open note.</b> It carries into the draft and shows again before publish.<button type="button" class="lnk" id="backSug">Fix now</button></span></div></div>':'')+
       (SP.auto&&!RZ?'<div style="padding:0 0 12px"><div class="rznote" style="margin-top:0"><span class="dot r"></span><div style="flex:1"><b>Razorpay isn’t connected, so AutoPay can’t sell yet</b><small>Continue with Prepaid only, or connect Razorpay to keep AutoPay in these plans.</small></div><button type="button" class="btn sm" id="rzPre">Continue with Prepaid only</button><button type="button" class="btn sm pri" id="rzGo">Connect Razorpay</button></div></div>':'')+
+      (S.checkout==='third'&&S.ck3==='yes'&&(SP.pre||SP.payg)?'<div class="sum"><span class="dot n" style="margin-top:6px"></span><div class="t"><b>Checkout</b>GoKwik, '+(S.adapt==='adapt'?'Custom Checkout Adapt':'subscriptions on Shopify checkout')+'</div><span class="badge">Store</span></div>':'')+
       rows+
       '<div class="sticky"><span class="sp"></span><button type="button" class="btn" id="backSug2">Back</button><button type="button" class="btn pri" id="create">Create '+picked()+' drafts</button></div></div>';
   }
@@ -426,6 +444,10 @@
   }
   function startRead(){ S.pct=0; S.step='reading'; render(); }
   function bind(){
+    if($('ckYes')) $('ckYes').onclick=function(){ S.ck3='yes'; render(); };
+    if($('ckNo')) $('ckNo').onclick=function(){ S.ck3='no'; S.checkout='shopify'; render(); toast('Plans use Shopify checkout.'); };
+    if($('ckUndo')) $('ckUndo').onclick=function(){ S.ck3=null; render(); };
+    document.querySelectorAll('input[name=adapt]').forEach(function(r){ r.onchange=function(){ S.adapt=r.value; render(); }; });
     if($('rzGo')) $('rzGo').onclick=function(){ location.href='AutoPay_Polaris_v1.html#from=planmaker'; };
     if($('rzPre')) $('rzPre').onclick=function(){ SP.auto=false; if(!SP.pre&&!SP.payg) SP.pre=true; applyStorePay(); render(); toast('Prepaid only. Connect Razorpay later to add AutoPay.'); };
     document.querySelectorAll('[data-m]').forEach(function(b){ b.onclick=function(){ S.months=+b.dataset.m; render(); }; });
@@ -464,7 +486,7 @@
     document.querySelectorAll('[data-d]').forEach(function(x){ x.onclick=function(){
       var d=x.dataset.d;
       if(d==='pg'){ SP.payg=!SP.payg; applyStorePay(); render(); return; }
-      if(d==='ck'){ S.checkout=S.checkout==='third'?'shopify':'third'; render(); return; }
+      if(d==='ck'){ S.checkout=S.checkout==='third'?'shopify':'third'; S.ck3=null; render(); return; }
       if(d==='reset'){ location.reload(); return; }
       S.data=d; S.months=3; S.thinTried=false; S.step='read'; render();
     }; });
