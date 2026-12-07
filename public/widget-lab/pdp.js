@@ -4,7 +4,9 @@
  * for the product page under the widget:
  *   - sample (default): the neutral page in pdp.html, which belongs to no brand;
  *   - src.u: a merchant's product link, fetched through /api/widget-lab/pdp;
- *   - src.up: a saved product page uploaded in the lab, handed over in sessionStorage.
+ *   - src.up: a saved product page uploaded in the lab, handed over in IndexedDB (this browser only);
+ *   - src.pg + src.pn: the shared copy of an upload (product section + styles, gzipped in
+ *     Firestore `links` chunks), read through /api/widget-lab/page so it opens in any browser.
  * For a merchant page only the product section is kept, every script and handler is removed,
  * and the widget is placed inside their own product form. */
 (function () {
@@ -492,6 +494,18 @@
     if (!section) return status({ ok: false, error: 'No product section was found on that page. Is it a product page?' });
     if (!product || !product.variants || !product.variants.length) return status({ ok: false, error: 'Found the product section, but not the product\'s prices. Try the product link instead.' });
 
+    /* An upload in the lab frame: hand the lab the part of the page the preview uses (its
+       styles and the product section, untouched), so it can be saved for a share link. */
+    var slim = null;
+    if (embedded && src.up) {
+      var keep = Array.prototype.slice.call(doc.querySelectorAll('link[rel~="stylesheet"][href], style')).filter(function (n) { return !section.contains(n); });
+      slim = JSON.stringify({ b: base, p: product, c: currency || '',
+        h: '<!doctype html><html class="' + esc(doc.documentElement.className || '') + '"><head>' +
+          (SAVED.theme ? '<!-- Shopify.theme = {"id":' + SAVED.theme + '} -->' : '') +
+          keep.map(function (n) { return n.outerHTML; }).join('') +
+          '</head><body class="' + esc(doc.body.className || '') + '">' + section.outerHTML + '</body></html>' });
+    }
+
     /* Their styles, ahead of ours so the widget's own rules win a tie. */
     var styles = Array.prototype.slice.call(doc.querySelectorAll('link[rel~="stylesheet"][href], style'));
     var tmp = doc.createElement('div'); styles.forEach(function (s) { tmp.appendChild(s.cloneNode(true)); });
@@ -580,7 +594,7 @@
     var brand = null;
     try { brand = readBrand(wrap, doc, wrap.querySelector('[data-sbw-buy]')); } catch (e) { /* the preview works without it */ }
     status({ brand: brand && brand.t, font: brand && brand.font, ok: true, title: product.title, variants: variants.length, price: variants[0].price, currency: currency || 'INR', buy: formFound,
-      partial: !!product.partial, live: liveCount, url: base ? base.split('?')[0] : '' });
+      partial: !!product.partial, live: liveCount, url: base ? base.split('?')[0] : '', slim: slim });
     boot(buildCfg({ title: product.title, image: product.image || variants[0].image, variants: variants, selected: variants[0].name },
       SYMBOL[currency] || (currency ? currency + ' ' : '₹'), {
         anchor: '[data-sbw-anchor]', position: pos,
@@ -632,6 +646,21 @@
       if (j && j.ok) { try { sessionStorage.setItem(key, JSON.stringify(j)); } catch (e) { /* too big to cache */ } }
       go(j);
     }).catch(function () { status({ ok: false, error: 'Could not reach the page loader.' }); });
+  } else if (src.pg && src.pn) {
+    var pkey = 'sbw-lab-pg:' + src.pg + src.pn, page = null;
+    try { page = JSON.parse(sessionStorage.getItem(pkey) || 'null'); } catch (e) { /* storage blocked */ }
+    var show = function (j) {
+      if (!j || !j.ok) {
+        if (!embedded) document.body.innerHTML = '<div class="pp-err"><b>This preview could not be loaded.</b><p>' + esc((j && j.error) || 'The shared page is missing.') + '</p></div>';
+        return status({ ok: false, error: (j && j.error) || 'Could not load the shared page.' });
+      }
+      merchant(j.h, j.b || null, j.p || null, j.c || null);
+    };
+    if (page) show(page);
+    else fetch('/api/widget-lab/page?pg=' + encodeURIComponent(src.pg) + '&pn=' + (+src.pn)).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) { try { sessionStorage.setItem(pkey, JSON.stringify(j)); } catch (e) { /* too big to cache */ } }
+      show(j);
+    }).catch(function () { show({ ok: false, error: 'Could not reach the page loader.' }); });
   } else if (src.up) {
     readUpload(function (u) {
       if (!u || !u.html) {

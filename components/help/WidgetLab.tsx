@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readUpload, saveUpload } from "@/lib/help/labstore";
 import { openShort, shortLink } from "@/lib/shortlink";
+import { sharePage } from "@/lib/help/pageshare";
 
 /** Widget lab: every StackBack storefront widget, placed on a real product form, in the
  *  store's colours, with a link that shows exactly that to anybody.
@@ -101,8 +102,9 @@ const PAY: { id: "prepaid" | "ppd"; name: string }[] = [
 ];
 
 /** Where the product page under the widget comes from. `u`: a merchant's product link, fetched
- *  by the server. `up`: a saved page uploaded in this tab (a timestamp, so a new file reloads). */
-type Source = { u?: string; up?: number; name?: string };
+ *  by the server. `up`: a saved page uploaded in this tab (a timestamp, so a new file reloads).
+ *  `pg` + `pn`: the shared copy of an upload (lib/help/pageshare.ts), only in share links. */
+type Source = { u?: string; up?: number; name?: string; pg?: string; pn?: number };
 
 interface LabState {
   src?: Source;
@@ -228,6 +230,8 @@ function contrast(a: string, b: string): number {
 interface PdpStatus {
   ok: boolean; error?: string; title?: string; variants?: number; price?: number; currency?: string; buy?: boolean;
   partial?: boolean; live?: number; url?: string;
+  /** Upload only: the styles + product section the frame renders, for the share copy. */
+  slim?: string | null;
   /** Widget settings read from the merchant's own page, by the stackback-color-tokens rules. */
   brand?: Partial<Tokens>; font?: string;
 }
@@ -318,10 +322,35 @@ export default function WidgetLab() {
   const setTok = <K extends keyof Tokens>(k: K, v: Tokens[K]) => setS((x) => ({ ...x, t: { ...x.t, [k]: v,
     ...(k === "ok" && HEX.test(String(v)) ? { okBg: mix(String(v), "#ffffff", 0.88) } : {}) } }));
 
-  const shareUrl = () => `${window.location.origin}/widget-lab/pdp.html#c=${code}`;
+  const shareUrl = (c = code) => `${window.location.origin}/widget-lab/pdp.html#c=${c}`;
   const labUrl = () => `${window.location.origin}${window.location.pathname}${window.location.search}#/widgets/${code}`;
+  /* An upload is saved once per file (keyed by src.up), then shared like a product link:
+     the share settings point at the saved copy, never at this browser's IndexedDB. */
+  const shared = useRef<{ up: number; pg: string; pn: number } | null>(null);
+  const [shareErr, setShareErr] = useState<string | null>(null);
+  useEffect(() => { setShareErr(null); }, [srcKey]);
+  const shareCode = async (): Promise<string | null> => {
+    if (mode !== "upload") return code;
+    const up = s.src!.up!;
+    if (shared.current?.up !== up) {
+      if (!pdp?.ok || !pdp.slim) { setShareErr("Wait for the preview to load, then share."); return null; }
+      setBusy("share"); setShareErr(null);
+      const r = await sharePage(pdp.slim).catch(() => ({ error: "The page could not be saved for sharing. Try again." })).finally(() => setBusy(null));
+      if ("error" in r) { setShareErr(r.error); return null; }
+      shared.current = { up, pg: r.pg, pn: r.pn };
+    }
+    return encode({ ...s, src: { pg: shared.current.pg, pn: shared.current.pn, name: s.src?.name } });
+  };
+  const openPreview = async () => {
+    const w = window.open("", "_blank");
+    const c = await shareCode();
+    if (!c) { w?.close(); return; }
+    const url = await shortLink("w", "pdp", c, shareUrl(c));
+    if (w) { w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noreferrer");
+  };
   const copy = async (what: "share" | "lab") => {
-    const url = what === "share" ? await shortLink("w", "pdp", code, shareUrl()) : labUrl();
+    let url = labUrl();
+    if (what === "share") { const c = await shareCode(); if (!c) return; url = await shortLink("w", "pdp", c, shareUrl(c)); }
     try { await navigator.clipboard.writeText(url); } catch { window.prompt("Copy this link", url); }
     setCopied(what); setTimeout(() => setCopied(null), 1800);
   };
@@ -763,13 +792,13 @@ export default function WidgetLab() {
             </div>
             <p className="hc-labname"><b>{item.name}</b><span>{item.hint}</span></p>
             <button type="button" className="hc-btn ghost"
-              onClick={() => mode === "upload" ? window.open(`/widget-lab/pdp.html#c=${code}`, "_blank", "noreferrer") : openShort("w", "pdp", code, shareUrl())}>Open</button>
-            <button type="button" className="hc-btn primary" onClick={() => copy("share")} disabled={mode === "upload"}
-              title={mode === "upload" ? "An uploaded page stays in this browser. Use a product link to share." : undefined}>
-              {copied === "share" ? "Link copied" : "Copy share link"}
+              onClick={() => mode === "upload" ? void openPreview() : openShort("w", "pdp", code, shareUrl())}>Open</button>
+            <button type="button" className="hc-btn primary" onClick={() => copy("share")} disabled={busy === "share"}>
+              {busy === "share" ? "Saving page…" : copied === "share" ? "Link copied" : "Copy share link"}
             </button>
           </div>
 
+          {shareErr && <p className="hc-labwarn">{shareErr}</p>}
           <FitCheck fit={fit} view={view} />
 
           {/* Both views drawn smaller than life, so a phone does not read as zoomed in next to
@@ -792,7 +821,7 @@ export default function WidgetLab() {
 
           <p className="hc-note">
             {mode === "upload"
-              ? "An uploaded page stays in this browser tab, so it has no share link. Load the product link instead to share it. "
+              ? "Sharing saves a copy of the uploaded page's product section, so the link opens in any browser. "
               : mode === "link"
               ? "The share link reloads the store's product page each time it opens, keeps only the product section and adds the widget. Nothing on the store changes. "
               : "The share link opens this sample page with these settings, for anyone. "}
