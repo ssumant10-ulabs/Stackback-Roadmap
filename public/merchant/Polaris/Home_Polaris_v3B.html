@@ -61,6 +61,7 @@
   .promoAct{margin-top:auto;padding-top:4px}
   .attnRow{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;text-decoration:none;color:inherit}
   .attnRow:hover{background:#f1f1f1}
+  .usePill{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 12px;border-radius:999px;background:var(--p-color-bg-surface-warning);box-shadow:inset 0 0 0 1px var(--p-color-border-caution)}
   .sdot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
   .proto{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:600;display:flex;gap:4px;align-items:center;background:#1a1a1a;color:#fff;border-radius:12px;padding:6px 8px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   .proto b{padding:0 6px;font-weight:600}.proto a{color:#fff;text-decoration:none;padding:5px 9px;border-radius:8px}.proto a.on{background:#fff;color:#1a1a1a}
@@ -253,7 +254,11 @@ function App(){
   const TI = TIERS.find(t => t[0] === tier[0]) || TIERS[3];
   const CAP = {IGNITION:250, STARTER:500, PLUS:750, GROWTH:1000, UNLIMITED:0}[TI[0]];
   const used = hasData ? 812 : 0, share = CAP ? Math.round(used / CAP * 100) : 0;
-  const usage = CAP && hasData ? html`<${InlineStack} gap="200" blockAlign="center"><${Tip} t=${'Subscription orders StackBack created this month on your ' + TI[1] + ' plan. Resets 1 Jan.'}><${Text} as="span" variant="bodySm" tone=${share >= 80 ? 'caution' : 'subdued'}>${int(used)} of ${int(CAP)} orders used</${Text}></${Tip}>${share >= 80 ? html`<${Button} variant="plain" onClick=${() => setTierOpen(true)}>Upgrade</${Button}>` : null}</${InlineStack}>` : null;
+  const usage = CAP && hasData ? (share >= 80 ? html`<div class="usePill">
+    <${Text} as="span" variant="bodySm" fontWeight="semibold">${int(used)} of ${int(CAP)} orders used</${Text}>
+    <span style=${{width:64,height:6,borderRadius:3,background:'rgba(0,0,0,.1)',overflow:'hidden',flex:'none'}}><span style=${{display:'block',height:'100%',width:share + '%',background:'var(--p-color-bg-fill-warning)'}}></span></span>
+    <${Button} size="slim" variant="primary" onClick=${() => setTierOpen(true)}>Upgrade</${Button}>
+  </div>` : html`<${Text} as="span" variant="bodySm" tone="subdued">${int(used)} of ${int(CAP)} orders used</${Text}>`) : null;
   const stats = html`<${BlockStack} gap="200">
     <${InlineStack} align="space-between" blockAlign="center">
       <div style=${{width:180}}><${Select} label="Date range" labelHidden options=${Object.keys(RANGES).map(k => ({label:RANGES[k].l, value:k}))} value=${range} onChange=${setRange} /></div>
@@ -297,10 +302,11 @@ function App(){
     !checklist && !done.autopay && ['warning','AutoPay isn\u2019t set up, customers can only prepay','AutoPay_Polaris_v1.html#from=home']
   ].filter(Boolean);
   const DOT = {critical:'var(--p-color-bg-fill-critical)', warning:'var(--p-color-bg-fill-warning)'};
-  const attention = ATTN.length ? html`<${Card} padding="100">
-    <${Box} paddingInline="200" paddingBlockStart="100" paddingBlockEnd="050"><${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Needs attention</${Text}>${hasData ? html`<${Button} variant="plain" url="#notifications">View all</${Button}>` : null}</${InlineStack}></${Box}>
-    ${ATTN.map(x => html`<a key=${x[1]} class="attnRow" href=${x[2]}><span class="sdot" style=${{background:DOT[x[0]]}}></span><span style=${{flex:1}}><${Text} as="span" variant="bodyMd">${x[1]}</${Text}></span><span style=${{flex:'none'}}><${Icon} source=${ChevronRightIcon} tone="subdued" /></span></a>`)}
-  </${Card}>` : null;
+  const attention = ATTN.length ? html`<${Card} padding="100"><a class="attnRow" href="#notifications">
+    <span class="sdot" style=${{background:DOT[ATTN.some(x => x[0] === 'critical') ? 'critical' : 'warning']}}></span>
+    <span style=${{flex:1}}><${Text} as="span" variant="bodyMd" fontWeight="semibold">${ATTN.length} ${ATTN.length === 1 ? 'thing needs' : 'things need'} your attention</${Text}></span>
+    <span style=${{flex:'none'}}><${Icon} source=${ChevronRightIcon} tone="subdued" /></span>
+  </a></${Card}>` : null;
 
   const upcoming = html`<${Card} padding="300"><${BlockStack} gap="200">
     <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Coming up</${Text}>${hasData ? html`<${Button} variant="plain" url="Inventory_Polaris_v4.html">What to pack</${Button}>` : null}</${InlineStack}>

@@ -183,10 +183,10 @@ var MODULES = [
    sub:'Onboarding for a new store, a working dashboard after that. No nav slot: the app-name row above is the Home link.',
    next:'Home v1 approved 2026-12-05 as the app home: onboarding stepper, then the dashboard. Plan Maker opens from its header.',
    screens:[
-     S('Home: new store','/merchant/Polaris/Home_Polaris_v3.html#state=new','Nothing set up yet: setup checklist (0 of 5, Hide collapses it), widget and landing page cards. Approve the StackBack plan after the other steps to go live.'),
-     S('Home: halfway','/merchant/Polaris/Home_Polaris_v3.html#state=half','Plan Maker done, other steps open: checklist with progress, Plan Maker card, your plans.'),
-     S('Home: first live','/merchant/Polaris/Home_Polaris_v3.html#state=first','Just went live: success line, metrics at zero, deliveries empty, live plans with 0 subscriptions, AutoPay nudge if Razorpay is open.'),
-     S('Home: live','/merchant/Polaris/Home_Polaris_v3.html#state=live','v3 2026-12-07, in review. Dashboard only, built in Polaris React 13.9.5 and Polaris Viz 16.16.0 (the app stack, no web components). Setup checklist on top led by Plan Maker; metric cards as in Analytics (New subscriptions, GMV, Average order value, Past-due amount); View more opens subscription counts, GMV by payment type and Pay as you go paid, past due, scheduled; widgets and landing pages; deliveries; live plans with Edit offer.'),
+     S('Home: new store','/merchant/Polaris/Home_Polaris_v3B.html#state=new','Nothing set up yet: setup checklist (0 of 5, Hide collapses it), widget and landing page cards. Approve the StackBack plan after the other steps to go live.'),
+     S('Home: halfway','/merchant/Polaris/Home_Polaris_v3B.html#state=half','Plan Maker done, other steps open: checklist with progress, Plan Maker card, your plans.'),
+     S('Home: first live','/merchant/Polaris/Home_Polaris_v3B.html#state=first','Just went live: success line, metrics at zero, Coming up empty, live plans with 0 subscriptions; open setup items stay in the checklist.'),
+     S('Home: live','/merchant/Polaris/Home_Polaris_v3B.html#state=live','v3B 2026-12-08, approved. One Needs attention line (count, opens notifications); orders used vs StackBack plan limit, highlighted with Upgrade from 80%; Active subscriptions, New subscriptions with AutoPay share, GMV, Past-due amount; one Coming up card (deliveries next 7 days, AutoPay to collect and prepaid renewals in 30 days); Plan Maker, widget subscribe rate and landing page conversion cards; live plans.'),
      S('Plan Maker','/merchant/Polaris/PlanMaker_Polaris_v1.html','v1, approved 2026-12-04. Reads paid orders, suggests subscriptions and bundles with purchase options from onboarding, creates drafts, publishes.')
    ],
    todo:['Home v2 (maxima) parked: /merchant/Polaris/Home_Polaris_v2.html, use only when called for','Dev confirms for Home are open in the tracker'] },
