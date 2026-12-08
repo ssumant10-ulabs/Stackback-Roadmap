@@ -104,8 +104,8 @@
     <div id="root"></div>
   </div>
 </div>
-<div class="proto"><b>Prototype</b><a href="#state=new" data-s="new">New store</a><a href="#state=half" data-s="half">Halfway</a><a href="#state=first" data-s="first">First live</a><a href="#state=live" data-s="live">Live</a></div>
-<script>(function(){ var s=(location.hash.match(/state=(\w+)/)||[])[1]||'live'; document.querySelectorAll('.proto a').forEach(function(a){ if(a.dataset.s===s) a.classList.add('on'); }); window.addEventListener('hashchange',function(){ location.reload(); }); })();</script>
+<div class="proto"><b>Prototype</b><a href="#state=new" data-s="new">New store</a><a href="#state=half" data-s="half">Halfway</a><a href="#state=first" data-s="first">First live</a><a href="#state=live" data-s="live">Live</a><a href="#state=live&plan=unlimited" data-s="unlimited">Unlimited plan</a></div>
+<script>(function(){ var s=/plan=unlimited/.test(location.hash)?'unlimited':(location.hash.match(/state=(\w+)/)||[])[1]||'live'; document.querySelectorAll('.proto a').forEach(function(a){ if(a.dataset.s===s) a.classList.add('on'); }); window.addEventListener('hashchange',function(){ location.reload(); }); })();</script>
 <script type="module">
 import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -200,7 +200,7 @@ function App(){
   const [alert, setAlert] = useState(true);
   const [toast, setToast] = useState(null);
   const [tierOpen, setTierOpen] = useState(false);
-  const [tier, setTier] = useState(['GROWTH']);
+  const [tier, setTier] = useState([H.get('plan') === 'unlimited' ? 'UNLIMITED' : 'GROWTH']);
   const [mode, setMode] = useState(STATE);
   const hasData = mode === 'live', isLive = hasData || mode === 'first';
   const [fabFaq, setFabFaq] = useState(false), [fabCt, setFabCt] = useState(false);
@@ -252,13 +252,14 @@ function App(){
   const B = business(range), GT = B.gmv.reduce((a, r) => a + r[3], 0);
   const PAL = ['#5c6ac4','#f49342','#47c1bf','#9c6ade'];
   const TI = TIERS.find(t => t[0] === tier[0]) || TIERS[3];
-  const CAP = {IGNITION:250, STARTER:500, PLUS:750, GROWTH:1000, UNLIMITED:0}[TI[0]];
-  const used = hasData ? 812 : 0, share = CAP ? Math.round(used / CAP * 100) : 0;
-  const usage = CAP && hasData ? (share >= 80 ? html`<div class="usePill">
-    <${Text} as="span" variant="bodySm" fontWeight="semibold">${int(used)} of ${int(CAP)} orders used</${Text}>
+  // Billing counts active subscriptions; limits per tier are placeholders until dev confirms them
+  const CAP = {IGNITION:100, STARTER:200, PLUS:300, GROWTH:500, UNLIMITED:0}[TI[0]];
+  const used = hasData ? 412 : 0, share = CAP ? Math.round(used / CAP * 100) : 0;
+  const usage = !hasData ? null : !CAP ? html`<${InlineStack} gap="200" blockAlign="center"><${Badge} tone="success">Unlimited plan</${Badge}><${Text} as="span" variant="bodySm" tone="subdued">No subscription limit</${Text}></${InlineStack}>` : share >= 80 ? html`<div class="usePill">
+    <${Text} as="span" variant="bodySm" fontWeight="semibold">${int(used)} of ${int(CAP)} subscriptions used</${Text}>
     <span style=${{width:64,height:6,borderRadius:3,background:'rgba(0,0,0,.1)',overflow:'hidden',flex:'none'}}><span style=${{display:'block',height:'100%',width:share + '%',background:'var(--p-color-bg-fill-warning)'}}></span></span>
     <${Button} size="slim" variant="primary" onClick=${() => setTierOpen(true)}>Upgrade</${Button}>
-  </div>` : html`<${Text} as="span" variant="bodySm" tone="subdued">${int(used)} of ${int(CAP)} orders used</${Text}>`) : null;
+  </div>` : html`<${Text} as="span" variant="bodySm" tone="subdued">${int(used)} of ${int(CAP)} subscriptions used</${Text}>`;
   const stats = html`<${BlockStack} gap="200">
     <${InlineStack} align="space-between" blockAlign="center">
       <div style=${{width:180}}><${Select} label="Date range" labelHidden options=${Object.keys(RANGES).map(k => ({label:RANGES[k].l, value:k}))} value=${range} onChange=${setRange} /></div>
