@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Home v3B dashboard (Polaris React 13.9.5 + Polaris Viz 16.16.0)</title>
+<!-- Same stack as the app: @shopify/polaris ^13.9.5 and @shopify/polaris-viz 16.16.0 (package.json).
+     No s-* web components. Every block below maps 1:1 to Polaris React components. -->
+<link rel="stylesheet" href="https://unpkg.com/@shopify/polaris@13.9.5/build/esm/styles.css" />
+<link rel="stylesheet" href="https://unpkg.com/@shopify/polaris-viz@16.16.0/build/esm/styles.css" />
+<script type="importmap">{"imports":{
+"react":"https://esm.sh/react@18.3.1","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime","react-dom":"https://esm.sh/react-dom@18.3.1","react-dom/client":"https://esm.sh/react-dom@18.3.1/client",
+"@shopify/polaris":"https://esm.sh/@shopify/polaris@13.9.5?external=react,react-dom",
+"@shopify/polaris-viz":"https://esm.sh/@shopify/polaris-viz@16.16.0?external=react,react-dom",
+"@shopify/polaris-icons":"https://esm.sh/@shopify/polaris-icons@9?external=react,react-dom",
+"htm":"https://esm.sh/htm@3.1.1"}}</script>
+<script>if(/bare/.test(location.search+location.hash))document.documentElement.classList.add("bare");</script>
+<style>
+  :root{
+    --p-ink:#303030; --p-muted:#616161; --p-faint:#8a8a8a;
+    --p-line:#e3e3e3; --p-line2:#ebebeb; --p-surface:#fff;
+    --p-primary:#303030; --p-success:#29845a; --p-success-bg:#cdfee1;
+    --p-link:#005bd3; --p-attn-bg:#ffefcf; --p-attn:#8a6116;
+    --p-crit:#8e1f0b; --p-crit-bg:#fedad1;
+  }
+  body{margin:0;background:#f1f1f1;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--p-ink)}
+
+  /* Shopify admin shell, carried verbatim from the locked Orders and Payment Reminders screens so
+     the five admin wireframes share one chrome. */
+  .admin{display:flex;min-height:100vh}
+  .navL{flex:none;width:232px;background:#ebebeb;border-right:1px solid var(--p-line);
+    padding:10px 8px;display:flex;flex-direction:column;gap:1px;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto}
+  .navItem{display:flex;align-items:center;gap:9px;height:32px;padding:0 8px;border-radius:8px;color:var(--p-ink);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .navItem:hover{background:#dedede}
+  .navItem .ico{width:18px;height:18px;flex:none;color:#4a4a4a}
+  .navItem .ct{margin-left:auto;font-size:12px;color:var(--p-muted);background:#e0e0e0;border-radius:8px;padding:0 7px;line-height:18px}
+  .navSec{color:var(--p-muted);font-size:13px;font-weight:500;display:flex;align-items:center;height:30px;padding:0 8px;margin-top:6px}
+  .navSec .chev{margin-left:auto;color:var(--p-faint)}
+  .navApp{display:flex;align-items:center;gap:9px;height:32px;padding:0 8px;border-radius:8px;font-weight:600;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04);margin-top:2px}
+  .navApp .logo{width:20px;height:20px;border-radius:5px;background:var(--p-primary);display:grid;place-items:center;color:#fff;font-size:11px;flex:none}
+  .navApp .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#8a8a8a}
+  .navSub{display:flex;align-items:center;height:30px;padding:0 8px 0 34px;border-radius:8px;color:var(--p-muted);font-size:13px;cursor:pointer;text-decoration:none}
+  .navSub:hover{background:#dedede;color:var(--p-ink)}
+  .navSub.sel{color:var(--p-ink);font-weight:500}
+  .navGap{flex:1}
+  /* scrollbar-gutter keeps the content column one width whether or not the list scrolls. Without it
+     the table loses ~47px on the busy tabs, so columns jump between tabs and the row actions clip
+     only where there are most rows. */
+  html{scrollbar-gutter:stable}
+  .appmain{flex:1;min-width:0;display:flex;flex-direction:column}
+  .appbar{height:52px;background:#fff;border-bottom:1px solid var(--p-line);display:flex;align-items:center;gap:10px;padding:0 18px}
+  .appbar .logo{width:24px;height:24px;border-radius:6px;background:var(--p-primary);display:grid;place-items:center;color:#fff;font-size:12px}
+  .appbar .name{font-weight:650;font-size:14px}
+  .appbar .more{margin-left:auto;color:var(--p-muted);font-size:20px;cursor:pointer;letter-spacing:1px}
+  .hide{display:none !important}
+  a.navApp{text-decoration:none;color:inherit}
+  .appmain .Polaris-Frame{min-height:0;background:transparent}
+  .fab .Polaris-Button{min-width:128px;height:40px;min-height:40px;border-radius:999px;justify-content:flex-start;padding:0 16px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .promo,.promo>.Polaris-ShadowBevel,.promo>.Polaris-ShadowBevel>.Polaris-Box{height:100%}
+  .promoIn{display:flex;flex-direction:column;gap:8px;height:100%}
+  .promoAct{margin-top:auto;padding-top:4px}
+  .sdot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+  .proto{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:600;display:flex;gap:4px;align-items:center;background:#1a1a1a;color:#fff;border-radius:12px;padding:6px 8px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .proto b{padding:0 6px;font-weight:600}.proto a{color:#fff;text-decoration:none;padding:5px 9px;border-radius:8px}.proto a.on{background:#fff;color:#1a1a1a}
+</style>
+<style>html.bare .navL,html.bare .appbar,html.bare .proto{display:none!important}html.bare .admin{min-height:0}</style>
+</head>
+<body>
+<div class="admin">
+  <aside class="navL">
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8.5 10 3l7 5.5V16a1 1 0 0 1-1 1h-3v-5H7v5H4a1 1 0 0 1-1-1z"/></svg>Home</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="12" height="13" rx="2"/><path d="M7 8h6M7 11h6"/></svg>Orders<span class="ct">127</span></div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h12v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M7 6V5a3 3 0 0 1 6 0v1"/></svg>Products</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="7" r="3"/><path d="M4 16c0-3 2.7-5 6-5s6 2 6 5"/></svg>Customers</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 15V9m4 6V5m4 10v-4m4 4V7"/></svg>Growth</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="3"/><path d="M12 12l4 4M13.5 6.5 16 4"/></svg>Discounts</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M7 8h6M7 11h4"/></svg>Content</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6"/><path d="M4 10h12M10 4c2 2 2 10 0 12M10 4c-2 2-2 10 0 12"/></svg>Markets</div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16h12M6 16V9m4 7V5m4 11v-4"/></svg>Analytics</div>
+    <div class="navSec">Sales channels<span class="chev">&#8250;</span></div>
+    <div class="navSec">Apps<span class="chev">&#8250;</span></div>
+    <a class="navApp sel" href="Home_Polaris_v3.html"><span class="logo">&#9670;</span>StackBack Subscrip&hellip;<span class="dot"></span></a>
+    <a class="navSub" href="../PurchaseOptions_Listing_v13.html">Plans</a>
+    <a class="navSub" href="Subscriptions_Polaris_v1.html">Subscriptions</a>
+    <a class="navSub" href="Orders_Polaris_v5.html">Orders</a>
+    <a class="navSub" href="PaymentReminders_Polaris_v6.html">Payment reminders</a>
+    <a class="navSub" href="AutoPay_Polaris_v1.html">AutoPay</a>
+    <a class="navSub" href="Inventory_Polaris_v4.html">Inventory</a>
+    <div class="navSub">Customers</div>
+    <a class="navSub" href="Widgets_Polaris_v1.html">Widget</a>
+    <a class="navSub" href="Branding_Polaris_v2.html#scr=portal">Portal</a>
+    <a class="navSub" href="LandingPages_Polaris_v1.html">Landing pages</a>
+    <div class="navSub">Analytics</div>
+    <div class="navSub">Settings</div>
+    <div class="navSub">Billing</div>
+    <div class="navGap"></div>
+    <div class="navItem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v2m0 10v2m7-7h-2M5 10H3m12.5-5-1.5 1.5M6 14l-1.5 1.5m11 0L14 14M6 6 4.5 4.5"/></svg>Settings</div>
+  </aside>
+  <div class="appmain">
+    <div class="appbar"><span class="logo">&#9670;</span><span class="name">StackBack Subscriptions &amp; More</span><span class="more">&ctdot;</span></div>
+    <div id="root"></div>
+  </div>
+</div>
+<div class="proto"><b>Prototype</b><a href="#state=new" data-s="new">New store</a><a href="#state=half" data-s="half">Halfway</a><a href="#state=first" data-s="first">First live</a><a href="#state=live" data-s="live">Live</a></div>
+<script>(function(){ var s=(location.hash.match(/state=(\w+)/)||[])[1]||'live'; document.querySelectorAll('.proto a').forEach(function(a){ if(a.dataset.s===s) a.classList.add('on'); }); window.addEventListener('hashchange',function(){ location.reload(); }); })();</script>
+<script type="module">
+import React, {useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import htm from 'htm';
+import {AppProvider, Frame, Toast, Page, Layout, Card, BlockStack, InlineStack, InlineGrid, Box, Text, Button, Badge, Banner, ProgressBar, Select, Collapsible, DataTable, IndexTable, EmptyState, Modal, ChoiceList, Icon, Divider, FooterHelp, Link, Tooltip, Popover, ActionList} from '@shopify/polaris';
+import {PolarisVizProvider, SparkLineChart, BarChart} from '@shopify/polaris-viz';
+import {CheckCircleIcon, QuestionCircleIcon, ChatIcon} from '@shopify/polaris-icons';
+
+const html = htm.bind(React.createElement);
+const en = await fetch('https://unpkg.com/@shopify/polaris@13.9.5/locales/en.json').then(r => r.json());
+const DASH = '\u2014';
+
+const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const int = n => Math.round(n).toLocaleString('en-IN');
+const pct = c => (c > 0 ? '+' : '') + c.toFixed(1) + '%';
+function series(n, base, drift, seed){ var out=[], v=base; for(var i=0;i<n;i++){ v += drift + Math.sin((i+seed)*1.7)*base*0.06; out.push({key:String(i), value:Math.max(0,Math.round(v*10)/10)}); } return out; }
+
+// Prototype states: live (default), half, new. Hash: #state=new
+const H = new URLSearchParams(location.hash.slice(1));
+const STATE = H.get('state') || 'live';
+
+const RANGES = {'7':{l:'Last 7 days', f:0.25, n:7}, '30':{l:'Last 30 days', f:1, n:30}, '90':{l:'Last 90 days', f:3, n:90}};
+
+// Field names follow app/lib/admin/business-metrics.server.ts and app/routes/app.analytics.tsx
+function metrics(r){
+  const f = RANGES[r].f, n = RANGES[r].n;
+  return [
+    {title:'Active subscriptions', tip:'Every live subscription, all payment types.', value:412, prev:371, fmt:int, s:series(n, 380, 1.1, 5)},
+    {title:'New subscriptions', tip:'Subscriptions started in this period, all payment types.', value:64*f, prev:52*f, fmt:int, s:series(n, 20, 0.2, 1), sub:'38% AutoPay', subTip:'Share of new subscriptions that pay by AutoPay.'},
+    {title:'GMV', tip:'Value of StackBack orders in this period: prepaid, pay as you go, AutoPay and one-time.', value:684000*f, prev:598000*f, fmt:inr, s:series(n, 21000, 120, 2)},
+    {title:'Past-due amount', tip:'AutoPay debits not collected by their due date, after retries.', value:14350*Math.min(f,1.6), prev:17900*Math.min(f,1.6), fmt:inr, s:series(n, 600, -4, 4), lower:true}
+  ];
+}
+function business(r){
+  const f = RANGES[r].f;
+  return {
+    subscriptionCount:412, autopaySubscriptionCount:144, bundleSubscriptionCount:58, oneTimeBundleCount:21,
+    // pay_as_you_go is still a GMV method in the code; rows with no value are left out, so a store without it never sees it
+    gmv:[['Prepaid',198,1310,460600],['AutoPay',121,340,201200],['Pay as you go',0,0,0],['One-time',34,34,22200]].map(x => [x[0], Math.round(x[1]*f), Math.round(x[2]*f), x[3]*f]).filter(x => x[3] > 0),
+    // AutopaySummaryCard: Debits collected, Debit success rate, Active Autopay mandates; past due = payg.overdue.autopay
+    autopay:[['Debits collected',inr(201200*f),Math.round(340*f) + ' debits','AutoPay debits Razorpay collected in this period.'],['Debit success rate','94%','first attempt 88%','Debits collected out of debits attempted, retries included.'],['Past due',inr(14350),'9 debits failed after retries','Debits not collected by their due date. Customers get a payment reminder.',1]]
+  };
+}
+
+const PLANS = [
+  ['Plant Milk Weekly','Subscription',['Prepaid','AutoPay'],4,186],
+  ['Cold Brew Monthly','Subscription',['Prepaid'],1,122],
+  ['Fresh Juice Subscription','Subscription',['AutoPay'],3,68],
+  ['Juice Starter Box','Bundle',['Prepaid'],5,36]
+];
+const DAYS = [['Thu',14],['Fri',18],['Sat',9],['Sun',6],['Mon',16],['Tue',19],['Wed',14]];
+const PACK = [['Cold Brew Coffee, 250 ml',34,120],['Almond Milk, 1 L',28,96],['Organic Cold-Pressed Juice',22,74],['Tender Coconut Water',16,58]];
+const TIERS = [['IGNITION','Ignition','$99/month','75% off for 3 months'],['STARTER','Starter','$99/month','No AutoPay'],['PLUS','Plus','$149/month',''],['GROWTH','Growth','$249/month',''],['UNLIMITED','Unlimited','$399/month','Most value']];
+const PTOK = [['Primary','#414217'],['Secondary','#F7941D'],['Accent','#FF4D8D'],['Text','#1A1A1A'],['Background','#FFF8E3'],['Cards','#FFFFFF']];
+
+const START = {
+  live:{plans:true, widget:true, portal:true, autopay:false, billing:true},
+  first:{plans:true, widget:true, portal:true, autopay:false, billing:true},
+  half:{plans:true, widget:false, portal:false, autopay:false, billing:false},
+  new:{plans:false, widget:false, portal:false, autopay:false, billing:false}
+}[STATE] || {};
+
+function MetricCard({m, comparing}){
+  const change = m.prev ? (m.value - m.prev) / m.prev * 100 : null;
+  const good = change !== null && (change >= 0) === !m.lower;
+  return html`<${Card} padding="300"><${BlockStack} gap="100">
+    <${Tip} t=${m.tip}><${Text} as="h3" variant="bodySm" tone="subdued">${m.title}</${Text}></${Tip}>
+    <${InlineStack} gap="200" blockAlign="baseline" wrap=${false}>
+      <${Text} as="p" variant="headingMd">${m.value === null ? DASH : m.fmt(m.value)}</${Text}>
+      ${comparing && change !== null ? html`<${Text} as="span" variant="bodySm" tone=${good ? 'success' : 'critical'}>${pct(change)}</${Text}>` : null}
+      ${m.sub ? html`<${Tip} t=${m.subTip}><${Text} as="span" variant="bodySm" tone="subdued">${m.sub}</${Text}></${Tip}>` : null}
+    </${InlineStack}>
+    <div style=${{height:m.s && m.value !== null ? 36 : 0}}>${m.value === null || !m.s ? null : html`<${SparkLineChart} accessibilityLabel=${m.title + ' over the selected period'} isAnimated=${false} data=${[{name:m.title, data:m.s}]} />`}</div>
+  </${BlockStack}></${Card}>`;
+}
+
+function Tip({t, children}){ return t ? html`<${Tooltip} content=${t} hasUnderline dismissOnMouseOut>${children}</${Tooltip}>` : children; }
+function Mini({label, value, sub, tip, tone, dot}){ return html`<${BlockStack} gap="050">
+  <${InlineStack} gap="100" blockAlign="center" wrap=${false}>${dot ? html`<span style=${{width:8,height:8,borderRadius:2,background:dot,flex:'none'}}></span>` : null}<${Tip} t=${tip}><${Text} as="span" variant="bodySm" tone="subdued">${label}</${Text}></${Tip}></${InlineStack}>
+  <${Text} as="span" variant="headingSm" tone=${tone}>${value}</${Text}>
+  ${sub ? html`<${Text} as="span" variant="bodyXs" tone="subdued">${sub}</${Text}>` : null}
+</${BlockStack}>`; }
+function Dot(){ return html`<span style=${{width:20,height:20,borderRadius:'50%',border:'1.5px dashed #8a8a8a',display:'inline-block',boxSizing:'border-box',flex:'none'}}></span>`; }
+
+function App(){
+  const [done, setDone] = useState(START);
+  const [open, setOpen] = useState(Object.keys(START).find(k => !START[k]) || null);
+  const [hideList, setHideList] = useState(false);
+  const [skipped, setSkipped] = useState(false), [createOpen, setCreateOpen] = useState(false);
+  const [range, setRange] = useState('30');
+  const [more, setMore] = useState(false);
+  const [alert, setAlert] = useState(true);
+  const [toast, setToast] = useState(null);
+  const [tierOpen, setTierOpen] = useState(false);
+  const [tier, setTier] = useState(['GROWTH']);
+  const [mode, setMode] = useState(STATE);
+  const hasData = mode === 'live', isLive = hasData || mode === 'first';
+  const [fabFaq, setFabFaq] = useState(false), [fabCt, setFabCt] = useState(false);
+  const [faq, setFaq] = useState(null);
+  const flash = (content, undo) => setToast({content, undo});
+  const approve = () => {
+    const nd = Object.assign({}, done, {billing:true}); setDone(nd);
+    if (!isLive && nd.plans && nd.widget && nd.portal) { setMode('first'); setAlert(true); setHideList(false); flash('Plan approved. StackBack is live on your store.'); window.scrollTo(0, 0); }
+    else flash('Plan approved.' + (isLive ? '' : ' Finish the open steps to go live.'), () => setDone(d => Object.assign({}, d, {billing:false})));
+  };
+  const mark = (k, v, msg) => { const prev = done[k]; const nd = Object.assign({}, done, {[k]:v}); setDone(nd); if (v && !isLive && nd.plans && nd.widget && nd.portal && nd.billing) { setMode('first'); setAlert(true); flash('StackBack is live on your store.'); window.scrollTo(0, 0); return; } flash(msg, () => setDone(d => Object.assign({}, d, {[k]:prev}))); const nx = ['plans','widget','portal','autopay','billing'].find(x => x !== k && !done[x]); if (v) setOpen(nx || null); };
+
+  const ITEMS = [
+    {k:'plans', t:'Find what to sell on subscription with Plan Maker', d:'Plan Maker reads your Shopify orders and shows which products customers buy again, how often, and the subscriptions and bundles to run on them.', a:html`<${BlockStack} gap="300">
+        <${Box} background="bg-surface-info" borderRadius="200" padding="300"><${InlineGrid} columns=${3} gap="300">
+          <${Mini} label="Orders read" value="1,240" sub="last 90 days" tip="Paid Shopify orders. Nothing changes until you publish a plan." />
+          <${Mini} label="Bought again" value="38 products" sub="by 2 or more customers" tip="Products the same customer ordered more than once." />
+          <${Mini} label="Reorder gap" value="Every 26 days" sub="median" tip="Typical days between repeat orders. Plan Maker sets the delivery frequency from this." />
+        </${InlineGrid}></${Box}>
+        <${InlineStack} gap="200"><${Button} variant="primary" url="PlanMaker_Polaris_v1.html">Open Plan Maker</${Button}><${Button} variant="plain" url="PlanSetup_Polaris_v3.html">Create a plan yourself</${Button}></${InlineStack}></${BlockStack}>`},
+    {k:'widget', t:'Show the widget on product pages', d:'Add the StackBack block to your product template, then save the theme.', a:html`<${InlineStack} gap="200"><${Button} variant="primary" onClick=${() => mark('widget', true, 'Widget found on your product template.')}>Add to theme</${Button}><${Button} variant="plain" url="Widgets_Polaris_v1.html">Choose a widget</${Button}></${InlineStack}>`},
+    {k:'portal', t:'Add the customer portal to your menu', d:'Subscribers pause, skip, swap and cancel from the portal. Portal colors are set from your theme.', a:html`<${BlockStack} gap="200">
+        <${InlineStack} gap="300" wrap=${true}>${PTOK.map(t => html`<${InlineStack} key=${t[0]} gap="100" blockAlign="center"><span style=${{width:14,height:14,borderRadius:4,background:t[1],boxShadow:'inset 0 0 0 1px rgba(0,0,0,.15)'}}></span><${Text} as="span" variant="bodySm" tone="subdued">${t[0]}</${Text}></${InlineStack}>`)}</${InlineStack}>
+        <${InlineStack} gap="200"><${Button} variant="primary" onClick=${() => mark('portal', true, 'Manage subscriptions added to Main menu.')}>Add to Main menu</${Button}><${Button} variant="plain" url="Branding_Polaris_v2.html#scr=portal&tab=ptset">Edit colors</${Button}></${InlineStack}></${BlockStack}>`},
+    {k:'autopay', t:'Connect Razorpay for AutoPay', d:'Recommended. Customers pay each delivery automatically instead of prepaying in full. Takes about 10 minutes.', a:html`<${InlineStack} gap="200"><${Button} variant="primary" url="AutoPay_Polaris_v1.html#from=home">Connect Razorpay</${Button}><${Button} variant="plain" onClick=${() => mark('autopay', true, 'Set to prepaid only.')}>Sell prepaid only</${Button}></${InlineStack}>`},
+    {k:'billing', t:'Choose your StackBack plan', d:'Billing starts after the free window. Change plan any time.', a:html`<${InlineStack} gap="200"><${Button} variant="primary" onClick=${() => setTierOpen(true)}>Choose plan</${Button}></${InlineStack}>`}
+  ];
+  const n = ITEMS.filter(i => done[i.k]).length;
+
+  const onlyAp = !done.autopay && n === ITEMS.length - 1;
+  const skipAll = () => { const m = mode; setSkipped(true); setHideList(true); if (!isLive) { setMode('first'); setAlert(true); } window.scrollTo(0, 0); flash('Setup skipped. Open the steps any time from the checklist.', () => { setSkipped(false); setHideList(false); setMode(m); }); };
+  const checklist = n === ITEMS.length || (isLive && onlyAp && !skipped) ? null : html`<${Card} padding="0">
+    <${Box} padding="300"><${BlockStack} gap="100">
+      <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Setup checklist</${Text}><${InlineStack} gap="400" blockAlign="center">${skipped ? null : html`<${Button} variant="plain" onClick=${skipAll}>Skip all</${Button}>`}<${Button} variant="plain" disclosure=${hideList ? 'down' : 'up'} onClick=${() => setHideList(!hideList)} ariaExpanded=${!hideList}>${hideList ? 'Show steps' : 'Hide steps'}</${Button}></${InlineStack}></${InlineStack}>
+      <${InlineStack} gap="200" blockAlign="center" wrap=${false}><${Text} as="span" variant="bodySm" tone="subdued">${n} of ${ITEMS.length} done</${Text}><div style=${{width:160}}><${ProgressBar} progress=${n / ITEMS.length * 100} size="small" tone="primary" /></div></${InlineStack}>
+    </${BlockStack}></${Box}>
+    ${hideList ? null : html`<${Divider} />`}
+    <${Box} padding=${hideList ? '0' : '100'}>${hideList ? null : ITEMS.map(i => html`<div key=${i.k} style=${{borderRadius:10, background:open === i.k ? '#f7f7f7' : 'transparent'}}>
+      <${Box} paddingInline="200" paddingBlock="150"><${InlineStack} gap="300" blockAlign="start" wrap=${false}>
+        <span style=${{width:20,flex:'none',paddingTop:1}}>${done[i.k] ? html`<${Icon} source=${CheckCircleIcon} tone="success" />` : html`<${Dot} />`}</span>
+        <${BlockStack} gap="150">
+          <span style=${{cursor:'pointer'}} onClick=${() => setOpen(open === i.k ? null : i.k)}><${Text} as="h3" variant="bodyMd" fontWeight=${open === i.k ? 'semibold' : 'medium'} tone=${done[i.k] && open !== i.k ? 'subdued' : undefined}>${i.t}</${Text}></span>
+          ${open === i.k ? html`<${BlockStack} gap="300"><${Text} as="p" variant="bodySm" tone="subdued">${i.d}</${Text}>${done[i.k] ? html`<${InlineStack} gap="200"><${Badge} tone="success">Done</${Badge}><${Button} variant="plain" onClick=${() => mark(i.k, false, 'Marked as not done.')}>Mark as not done</${Button}></${InlineStack}>` : i.a}</${BlockStack}>` : null}
+        </${BlockStack}>
+      </${InlineStack}></${Box}></div>`)}</${Box}>
+  </${Card}>`;
+
+  const M = metrics(range).map(m => hasData ? m : Object.assign({}, m, {value:isLive ? 0 : null, prev:null, s:null, sub:null}));
+  const B = business(range), GT = B.gmv.reduce((a, r) => a + r[3], 0);
+  const PAL = ['#5c6ac4','#f49342','#47c1bf','#9c6ade'];
+  const stats = html`<${BlockStack} gap="200">
+    <${InlineStack} align="space-between" blockAlign="center">
+      <div style=${{width:180}}><${Select} label="Date range" labelHidden options=${Object.keys(RANGES).map(k => ({label:RANGES[k].l, value:k}))} value=${range} onChange=${setRange} /></div>
+      <${Button} url="#analytics">View analytics</${Button}>
+    </${InlineStack}>
+    <${InlineGrid} columns=${{xs:1, sm:2, md:4}} gap="200">${M.map(m => html`<${MetricCard} key=${m.title} m=${m} comparing=${hasData} />`)}</${InlineGrid}>
+    ${hasData ? html`<${InlineStack} align="center"><${Button} variant="plain" disclosure=${more ? 'up' : 'down'} onClick=${() => setMore(!more)} ariaExpanded=${more} ariaControls="moreStats">${more ? 'View less' : 'View more'}</${Button}></${InlineStack}>` : html`<${Text} as="p" variant="bodySm" tone="subdued" alignment="center">Numbers fill in as your first subscriptions sell.</${Text}>`}
+    <${Collapsible} id="moreStats" open=${more && hasData} transition=${{duration:'150ms'}}>
+      <${Card} padding="300"><${BlockStack} gap="300">
+        <${InlineGrid} columns=${{xs:2, md:4}} gap="300">${[['Prepaid',B.subscriptionCount - B.autopaySubscriptionCount,'Subscriptions paid up front.'],['AutoPay',B.autopaySubscriptionCount,'Subscriptions with an active Razorpay AutoPay mandate.'],['Bundle',B.bundleSubscriptionCount,'Subscriptions to a bundle, any payment type.'],['Paused',23,'Subscriptions paused by the customer or by you.']].map(x => html`<${Mini} key=${x[0]} label=${x[0]} value=${int(x[1])} tip=${x[2]} />`)}</${InlineGrid}>
+        <${Divider} />
+        <${BlockStack} gap="200">
+          <${InlineStack} align="space-between" blockAlign="center"><${Tip} t="Split of GMV by how the customer pays. Hover a type for orders and deliveries."><${Text} as="h3" variant="headingSm">GMV by payment type</${Text}></${Tip}><${Text} as="span" variant="headingSm">${inr(GT)}</${Text}></${InlineStack}>
+          <div style=${{display:'flex',height:8,borderRadius:4,overflow:'hidden',gap:2}}>${B.gmv.map((r,i) => html`<span key=${r[0]} style=${{flex:r[3],background:PAL[i]}}></span>`)}</div>
+          <${InlineGrid} columns=${{xs:2, md:4}} gap="300">${B.gmv.map((r,i) => html`<${Mini} key=${r[0]} dot=${PAL[i]} label=${r[0] + ' ' + Math.round(r[3] / GT * 100) + '%'} value=${inr(r[3])} sub=${int(r[1]) + ' orders, ' + int(r[2]) + ' deliveries'} />`)}</${InlineGrid}>
+        </${BlockStack}>
+        <${Divider} />
+        <${BlockStack} gap="200">
+          <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h3" variant="headingSm">AutoPay</${Text}><${Button} variant="plain" url="AutoPay_Polaris_v1.html#tab=dunning">Retry settings</${Button}></${InlineStack}>
+          <${InlineGrid} columns=${{xs:2, md:4}} gap="300">${B.autopay.map(r => html`<${Mini} key=${r[0]} label=${r[0]} value=${r[1]} sub=${r[2]} tip=${r[3]} tone=${r[4] ? 'critical' : undefined} />`)}</${InlineGrid}>
+        </${BlockStack}>
+      </${BlockStack}></${Card}>
+    </${Collapsible}>
+  </${BlockStack}>`;
+
+  const Promo = ({t, d, stat, children}) => html`<div class="promo"><${Card} padding="300"><div class="promoIn">
+    <${Text} as="h2" variant="headingSm">${t}</${Text}>
+    ${stat ? html`<${InlineStack} gap="200" blockAlign="baseline"><${Tip} t=${stat[3]}><${Text} as="span" variant="headingMd">${stat[0]}</${Text}></${Tip}><${Text} as="span" variant="bodySm" tone="subdued">${stat[1]}</${Text}><${Text} as="span" variant="bodySm" tone="success">${stat[2]}</${Text}></${InlineStack}>` : null}
+    <${Text} as="p" variant="bodySm" tone="subdued">${d}</${Text}>
+    <div class="promoAct"><${InlineStack} gap="200" blockAlign="center">${children}</${InlineStack}></div>
+  </div></${Card}></div>`;
+  const promos = html`<${InlineGrid} columns=${{xs:1, md:done.plans ? 3 : 2}} gap="200">
+    ${done.plans ? html`<${Promo} t="Plan Maker" d="See what customers rebuy and which plans to run on them."><${Button} variant="primary" url="PlanMaker_Polaris_v1.html">Open Plan Maker</${Button}></${Promo}>` : null}
+    <${Promo} t="Widgets" stat=${hasData ? ['6.2%','chose Subscribe','+0.8 pts','Product page visitors who picked a subscription, out of 18,400 visits.'] : null} d=${hasData ? 'Default on 7 products. Opening on Subscribe converts best.' : 'Start from a tested layout. Opening on Subscribe converts best.'}><${Button} url="Widgets_Polaris_v1.html">Manage widgets</${Button}><${Button} variant="plain" url="Widgets_Polaris_v1.html#tab=lib">Browse library</${Button}></${Promo}>
+    <${Promo} t="Landing pages" stat=${hasData ? ['4.1%','converted','+0.3 pts','128 subscriptions from 3,120 landing page visits.'] : null} d="One offer, no menu. Made for Meta, Google and WhatsApp ads."><${Button} url="LandingPages_Polaris_v1.html">Manage pages</${Button}><${Button} variant="plain" url="LandingPages_Polaris_v1.html#tab=lib">Create a page</${Button}></${Promo}>
+  </${InlineGrid}>`;
+
+  const deliveries = html`<${Card} padding="300"><${BlockStack} gap="200">
+    <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Deliveries, next 7 days</${Text}>${hasData ? html`<${Button} variant="plain" url="Inventory_Polaris_v4.html">What to pack</${Button}>` : null}</${InlineStack}>
+    ${hasData ? html`<${BlockStack} gap="300">
+      <${Text} as="p" variant="bodySm" tone="subdued">96 orders, 312 units to pack</${Text}>
+      <div style=${{height:180}}><${BarChart} isAnimated=${false} showLegend=${false} data=${[{name:'Orders', data:DAYS.map(d => ({key:d[0], value:d[1]}))}]} /></div>
+    </${BlockStack}>` : html`<${Text} as="p" variant="bodySm" tone="subdued">No deliveries yet. Each new subscription adds its deliveries here.</${Text}>`}
+  </${BlockStack}></${Card}>`;
+
+  const ATTN = [
+    ['critical','9 AutoPay debits failed after retries','\u20b914,350 past due. Customers got a payment reminder.','Review','#past-due'],
+    ['warning','3 cancellation requests waiting','Oldest is 2 days old.','Review','#cancellations'],
+    ['warning','Almond Milk, 1 L is out of stock','In 2 live plans. 28 deliveries need it in the next 2 days.','View inventory','Inventory_Polaris_v4.html']
+  ];
+  const DOT = {critical:'var(--p-color-bg-fill-critical)', warning:'var(--p-color-bg-fill-warning)', ok:'var(--p-color-bg-fill-success)'};
+  const Row = ({tone, t, d, children}) => html`<div style=${{display:'flex',alignItems:'center',gap:12}}>
+    <span class="sdot" style=${{background:DOT[tone]}}></span>
+    <div style=${{flex:1,minWidth:0}}><${BlockStack} gap="0"><${Text} as="span" variant="bodyMd" fontWeight="medium">${t}</${Text}>${d ? html`<${Text} as="span" variant="bodySm" tone="subdued">${d}</${Text}>` : null}</${BlockStack}></div>
+    ${children}
+  </div>`;
+  const attention = hasData && alert ? html`<${Card} padding="0">
+    <${Box} padding="300" paddingBlockEnd="200"><${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Needs attention</${Text}><${Button} variant="plain" url="#notifications">View all 9</${Button}></${InlineStack}></${Box}>
+    ${ATTN.map((a, i) => html`<div key=${i}><${Divider} /><${Box} paddingInline="300" paddingBlock="200"><${Row} tone=${a[0]} t=${a[1]} d=${a[2]}><${Button} size="slim" url=${a[4]}>${a[3]}</${Button}></${Row}></${Box}></div>`)}
+  </${Card}>` : null;
+
+  const AP = hasData ? [['AutoPay to collect','\u20b91,64,600','486 debits','AutoPay debits due in the next 30 days.'],['Prepaid renewals due','38','\u20b92,12,800 if all renew','Prepaid subscriptions whose last paid delivery is in the next 30 days.']] : null;
+  const upcoming = html`<div class="promo"><${Card} padding="300"><${BlockStack} gap="300">
+    <${Text} as="h2" variant="headingSm">Coming up, next 30 days</${Text}>
+    ${AP ? html`<${InlineGrid} columns=${2} gap="300">${AP.map(r => html`<${Mini} key=${r[0]} label=${r[0]} value=${r[1]} sub=${r[2]} tip=${r[3]} />`)}</${InlineGrid}>
+      <${Text} as="p" variant="bodySm" tone="subdued">Customers get a renewal reminder 5 days before their last delivery.</${Text}>
+      <div><${Button} variant="plain" url="#settings-notifications">Edit reminder</${Button}></div>` : html`<${Text} as="p" variant="bodySm" tone="subdued">AutoPay debits and prepaid renewals show here once subscriptions sell.</${Text}>`}
+  </${BlockStack}></${Card}></div>`;
+
+  const HEALTH = [
+    done.widget ? ['ok','Widget','On 7 products'] : ['warning','Widget','Not on your product pages yet.','Add to theme','Widgets_Polaris_v1.html'],
+    done.portal ? ['ok','Customer portal','In Main menu'] : ['warning','Customer portal','Not in your store menu yet.','Add to menu','Branding_Polaris_v2.html#scr=portal'],
+    ['ok','Checkout','Shopify checkout'],
+    done.autopay ? ['ok','AutoPay','Razorpay connected'] : ['warning','AutoPay','Not connected. Customers can only prepay.','Connect','AutoPay_Polaris_v1.html#from=home']
+  ];
+  const health = html`<div class="promo"><${Card} padding="300"><${BlockStack} gap="300">
+    <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Store setup</${Text}><${InlineStack} gap="200" blockAlign="center"><${Text} as="span" variant="bodySm" tone="subdued">Checked 5 min ago</${Text}><${Button} variant="plain" onClick=${() => flash('Checked again. Nothing changed.')}>Check again</${Button}></${InlineStack}></${InlineStack}>
+    <${BlockStack} gap="200">${HEALTH.map(h => html`<${Row} key=${h[1]} tone=${h[0]} t=${h[1]} d=${h[2]}>${h[3] ? html`<${Button} size="slim" url=${h[4]}>${h[3]}</${Button}>` : null}</${Row}>`)}</${BlockStack}>
+  </${BlockStack}></${Card}></div>`;
+
+  const TI = TIERS.find(t => t[0] === tier[0]) || TIERS[3];
+  const CAP = {IGNITION:250, STARTER:500, PLUS:750, GROWTH:1000, UNLIMITED:0}[TI[0]];
+  const used = hasData ? 812 : 0, share = CAP ? Math.round(used / CAP * 100) : 0;
+  const usage = html`<div class="promo"><${Card} padding="300"><${BlockStack} gap="300">
+    <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">StackBack plan</${Text}><${Badge}>${TI[1]}</${Badge}></${InlineStack}>
+    ${CAP ? html`<${BlockStack} gap="150">
+      <${InlineStack} align="space-between" blockAlign="baseline"><${Tip} t="Subscription orders StackBack created this month, all payment types."><${Text} as="span" variant="bodySm">${int(used)} of ${int(CAP)} orders this month</${Text}></${Tip}><${Text} as="span" variant="bodySm" tone=${share >= 80 ? 'caution' : 'subdued'}>${share}%</${Text}></${InlineStack}>
+      <${ProgressBar} progress=${share} size="small" tone=${share >= 80 ? 'highlight' : 'primary'} />
+      <${Text} as="span" variant="bodySm" tone="subdued">${share >= 80 ? 'At this pace you reach the limit around 27 Dec. Resets 1 Jan.' : 'Resets 1 Jan.'}</${Text}>
+    </${BlockStack}>` : html`<${Text} as="p" variant="bodySm" tone="subdued">No order limit on this plan.</${Text}>`}
+    <div class="promoAct"><${InlineStack} gap="200">${CAP && share >= 80 ? html`<${Button} variant="primary" onClick=${() => setTierOpen(true)}>Upgrade</${Button}>` : html`<${Button} onClick=${() => setTierOpen(true)}>Change plan</${Button}>`}<${Button} variant="plain" url="#billing">Billing</${Button}></${InlineStack}></div>
+  </${BlockStack}></${Card}></div>`;
+
+  const plans = (hasData || done.plans) ? html`<${Card} padding="0">
+    <${Box} padding="300"><${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">${isLive ? 'Live plans' : 'Your plans'}</${Text}><${Button} variant="plain" url="../PurchaseOptions_Listing_v13.html">View all</${Button}></${InlineStack}></${Box}>
+    <${IndexTable} selectable=${false} itemCount=${PLANS.length} headings=${[{title:'Plan'},{title:'Type'},{title:'Payment types'},{title:'Products', alignment:'end'},{title:'Active subscriptions', alignment:'end'},{title:''}]}>
+      ${PLANS.map((p, i) => html`<${IndexTable.Row} id=${String(i)} key=${i} position=${i}>
+        <${IndexTable.Cell}><${Text} as="span" fontWeight="semibold">${p[0]}</${Text}></${IndexTable.Cell}>
+        <${IndexTable.Cell}>${p[1]}</${IndexTable.Cell}>
+        <${IndexTable.Cell}><${InlineStack} gap="100">${p[2].map(t => html`<${Badge} key=${t}>${t}</${Badge}>`)}</${InlineStack}></${IndexTable.Cell}>
+        <${IndexTable.Cell}><${Text} as="span" alignment="end" numeric>${p[3]}</${Text}></${IndexTable.Cell}>
+        <${IndexTable.Cell}><${Text} as="span" alignment="end" numeric>${hasData ? p[4] : 0}</${Text}></${IndexTable.Cell}>
+        <${IndexTable.Cell}><${InlineStack} align="end"><${Button} size="slim" url="PlanSetup_Polaris_v3.html">Edit offer</${Button}></${InlineStack}></${IndexTable.Cell}>
+      </${IndexTable.Row}>`)}
+    </${IndexTable}>
+  </${Card}>` : html`<${Card}><${EmptyState} heading="No live plans yet" action=${{content:'Open Plan Maker', url:'PlanMaker_Polaris_v1.html'}} secondaryAction=${{content:'Create a plan yourself', url:'PlanSetup_Polaris_v3.html'}} image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"><p>Plan Maker reads your paid orders and suggests plans to publish.</p></${EmptyState}></${Card}>`;
+
+  const FAQ = isLive ? [
+    ['When is each delivery order created?','Prepaid: StackBack creates the Shopify order the number of days before delivery you set in Settings (default 7), so you have time to pack. AutoPay: the order is created when Razorpay collects the debit. If you turned that off, AutoPay follows the same days as prepaid.'],
+    ['What happens when an AutoPay debit fails?','StackBack retries the debit up to 3 times, 24 hours apart, and the customer gets a reminder before each retry. After the last failure the delivery shows as past due and in your notifications. Change the number of retries and the gap in AutoPay, Retry settings.'],
+    ['Can I change a subscriber\u2019s products or delivery date?','Yes. Open the subscription from Subscriptions and swap or add products, or move a delivery. Swaps and adds are charged at your store price, and prepaid subscribers pay the difference before the next order.'],
+    ['How do subscribers pause, skip or cancel?','From the Manage subscriptions link in your store menu. They sign in with their phone or email and can pause, skip the next delivery, swap products or cancel. You choose which of these they can do in Portal settings.'],
+    ['How are WhatsApp messages charged?','Order updates and payment reminders go from the StackBack WhatsApp number and are billed per message on your monthly invoice. Turn off any message type in Settings, Notifications.']
+  ] : [
+    ['When does billing start?','Your StackBack plan bills after the free window ends, on the card linked to your Shopify account. You can upgrade, downgrade or cancel any time in Billing, and the change applies from the next cycle.'],
+    ['Do I need Razorpay?','Only to sell AutoPay, where customers approve one mandate and each delivery is debited automatically. Prepaid plans use your normal store checkout and need no Razorpay account.'],
+    ['Can I keep GoKwik or another checkout?','Yes. Prepaid orders go through whichever checkout your store already uses. AutoPay checkouts go through Razorpay because the mandate has to be set up there.'],
+    ['The widget isn\u2019t showing on my product page','Check two things: the product is in a live plan, and your product template has the StackBack block. Use Add to theme in the checklist, save the theme, then press Check again. Products on a different template need the block added there too.'],
+    ['Will my products or past orders change?','No. StackBack reads your products and orders but changes nothing on your store until you publish a plan. Past orders are never edited.']
+  ];
+  const CONTACT = [{content:'WhatsApp us', url:'#whatsapp'},{content:'Book a call', url:'#call'}];
+  const EMAILS = [['Support','support@stackback.ai']];
+  const fabs = html`<div style=${{position:'fixed',right:24,bottom:24,zIndex:500,display:'flex',flexDirection:'column',gap:10,alignItems:'flex-end'}}>
+    <${Popover} active=${fabFaq} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabFaq(false)} activator=${html`<div class="fab"><${Button} icon=${QuestionCircleIcon} onClick=${() => { setFabFaq(!fabFaq); setFabCt(false); }}>FAQs</${Button}></div>`}>
+      <div style=${{width:380,maxHeight:460,overflow:'auto'}}><${Box} padding="300"><${BlockStack} gap="100">
+        <${Text} as="h2" variant="headingSm">${isLive ? 'Common questions' : 'Questions while you set up'}</${Text}>
+        ${FAQ.map((q, i) => html`<div key=${i} style=${{borderTop:i ? '1px solid #ebebeb' : 'none'}}>
+          <button type="button" onClick=${() => setFaq(faq === i ? null : i)} aria-expanded=${faq === i} style=${{all:'unset',boxSizing:'border-box',width:'100%',display:'flex',justifyContent:'space-between',gap:8,padding:'8px 0',cursor:'pointer'}}><${Text} as="span" variant="bodySm" fontWeight="medium">${q[0]}</${Text}><${Text} as="span" variant="bodySm" tone="subdued">${faq === i ? '\u2212' : '+'}</${Text}></button>
+          <${Collapsible} id=${'faq' + i} open=${faq === i}><div style=${{paddingBottom:8}}><${Text} as="p" variant="bodySm" tone="subdued">${q[1]}</${Text}></div></${Collapsible}></div>`)}
+        <${Divider} />
+        <div style=${{paddingTop:8}}><${Button} variant="plain" url="#help-center">Open Help center</${Button}></div>
+      </${BlockStack}></${Box}></div>
+    </${Popover}>
+    <${Popover} active=${fabCt} preferredPosition="above" preferredAlignment="right" onClose=${() => setFabCt(false)} activator=${html`<div class="fab dark"><${Button} variant="primary" icon=${ChatIcon} onClick=${() => { setFabCt(!fabCt); setFabFaq(false); }}>Contact us</${Button}></div>`}>
+      <${Box} padding="300" paddingBlockEnd="0"><${BlockStack} gap="050"><${Text} as="h2" variant="headingSm">Contact us</${Text}><${Text} as="p" variant="bodySm" tone="subdued">Mon to Sat, 10 am to 7 pm IST</${Text}></${BlockStack}></${Box}>
+      <${ActionList} actionRole="menuitem" items=${CONTACT} />
+      <${Divider} />
+      <${Box} padding="300"><${BlockStack} gap="150">
+        <${Text} as="h3" variant="headingXs">Connect with us</${Text}>
+        ${EMAILS.map(e => html`<${InlineStack} key=${e[1]} align="space-between" blockAlign="center" gap="200" wrap=${false}>
+          <${BlockStack} gap="0"><${Text} as="span" variant="bodySm" tone="subdued">${e[0]}</${Text}><${Link} url=${'mailto:' + e[1]} removeUnderline>${e[1]}</${Link}></${BlockStack}>
+          <${Button} variant="tertiary" size="slim" onClick=${() => { navigator.clipboard && navigator.clipboard.writeText(e[1]); flash('Email copied.'); }}>Copy</${Button}>
+        </${InlineStack}>`)}
+      </${BlockStack}></${Box}>
+    </${Popover}>
+  </div>`;
+
+  return html`<${Page} title="Home" primaryAction=${html`<${Popover} active=${createOpen} onClose=${() => setCreateOpen(false)} preferredAlignment="right" activator=${html`<${Button} variant="primary" disclosure onClick=${() => setCreateOpen(!createOpen)}>Create plan</${Button}>`}><${ActionList} actionRole="menuitem" items=${[{content:'Subscription plan', helpText:'Repeat deliveries of one or more products', url:'PlanSetup_Polaris_v3.html'},{content:'Bundle', helpText:'Products sold together at one price', url:'BundleSetup_Polaris_v2.html'}]} /></${Popover}>`} secondaryActions=${[{content:'Plan Maker', url:'PlanMaker_Polaris_v1.html'}]} >
+    <${BlockStack} gap="300">
+      ${mode === 'first' && alert ? html`<${Banner} tone="success" onDismiss=${() => setAlert(false)}><${Text} as="p"><${Text} as="span" fontWeight="semibold">StackBack is live on your store.</${Text}> Your first subscriptions show here as they sell. <${Link} url="#store">See it on your store</${Link}></${Text}></${Banner}>` : null}
+      ${checklist}
+      ${attention}
+      ${isLive ? stats : null}
+      ${isLive ? html`<${InlineGrid} columns=${{xs:1, md:2}} gap="200"><div class="promo">${deliveries}</div>${upcoming}</${InlineGrid}>` : null}
+      ${isLive ? html`<${InlineGrid} columns=${{xs:1, md:2}} gap="200">${health}${usage}</${InlineGrid}>` : null}
+      ${promos}
+      ${isLive || done.plans ? plans : null}
+    </${BlockStack}>
+    <div style=${{height:56}}></div>
+    ${fabs}
+    <${Modal} open=${tierOpen} onClose=${() => setTierOpen(false)} title="Choose your StackBack plan" primaryAction=${{content:'Approve plan', onAction:() => { setTierOpen(false); approve(); }}} secondaryActions=${[{content:'Cancel', onAction:() => setTierOpen(false)}]}>
+      <${Modal.Section}><${ChoiceList} title="Plan" titleHidden choices=${TIERS.map(t => ({label:t[1] + ', ' + t[2], value:t[0], helpText:t[3] || undefined}))} selected=${tier} onChange=${setTier} /></${Modal.Section}>
+    </${Modal}>
+    ${toast ? html`<${Toast} content=${toast.content} onDismiss=${() => setToast(null)} action=${toast.undo ? {content:'Undo', onAction:() => { toast.undo(); setToast(null); }} : undefined} />` : null}
+  </${Page}>`;
+}
+
+createRoot(document.getElementById('root')).render(html`<${AppProvider} i18n=${en}><${PolarisVizProvider}><${Frame}><${App} /></${Frame}></${PolarisVizProvider}></${AppProvider}>`);
+
+</script>
+</body>
+</html>
