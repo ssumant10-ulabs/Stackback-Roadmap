@@ -189,7 +189,7 @@ function App(){
   const [done, setDone] = useState(START);
   const [open, setOpen] = useState(Object.keys(START).find(k => !START[k]) || null);
   const [hideList, setHideList] = useState(false);
-  const [skipped, setSkipped] = useState(false);
+  const [skipped, setSkipped] = useState(false), [createOpen, setCreateOpen] = useState(false);
   const [range, setRange] = useState('30');
   const [more, setMore] = useState(false);
   const [alert, setAlert] = useState(true);
@@ -228,10 +228,10 @@ function App(){
 
   const onlyAp = !done.autopay && n === ITEMS.length - 1;
   const apNudge = isLive && !done.autopay && !apHide && (onlyAp || skipped);
-  const skipAll = () => { setSkipped(true); flash('Setup skipped. Show it again from Setup checklist at the top.', () => setSkipped(false)); };
-  const checklist = skipped || n === ITEMS.length || (isLive && onlyAp) ? null : html`<${Card} padding="0">
+  const skipAll = () => { const m = mode; setSkipped(true); setHideList(true); if (!isLive) { setMode('first'); setAlert(true); } window.scrollTo(0, 0); flash('Setup skipped. Open the steps any time from the checklist.', () => { setSkipped(false); setHideList(false); setMode(m); }); };
+  const checklist = n === ITEMS.length || (isLive && onlyAp && !skipped) ? null : html`<${Card} padding="0">
     <${Box} padding="300"><${BlockStack} gap="100">
-      <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Setup checklist</${Text}><${InlineStack} gap="400" blockAlign="center"><${Button} variant="plain" onClick=${skipAll}>Skip all and hide</${Button}><${Button} variant="plain" disclosure=${hideList ? 'down' : 'up'} onClick=${() => setHideList(!hideList)} ariaExpanded=${!hideList}>${hideList ? 'Show steps' : 'Hide steps'}</${Button}></${InlineStack}></${InlineStack}>
+      <${InlineStack} align="space-between" blockAlign="center"><${Text} as="h2" variant="headingSm">Setup checklist</${Text}><${InlineStack} gap="400" blockAlign="center">${skipped ? null : html`<${Button} variant="plain" onClick=${skipAll}>Skip all</${Button}>`}<${Button} variant="plain" disclosure=${hideList ? 'down' : 'up'} onClick=${() => setHideList(!hideList)} ariaExpanded=${!hideList}>${hideList ? 'Show steps' : 'Hide steps'}</${Button}></${InlineStack}></${InlineStack}>
       <${InlineStack} gap="200" blockAlign="center" wrap=${false}><${Text} as="span" variant="bodySm" tone="subdued">${n} of ${ITEMS.length} done</${Text}><div style=${{width:160}}><${ProgressBar} progress=${n / ITEMS.length * 100} size="small" tone="primary" /></div></${InlineStack}>
     </${BlockStack}></${Box}>
     ${hideList ? null : html`<${Divider} />`}
@@ -347,7 +347,7 @@ function App(){
     </${Popover}>
   </div>`;
 
-  return html`<${Page} title="Home" primaryAction=${{content:'Create plan', url:'PlanSetup_Polaris_v3.html'}} secondaryActions=${[].concat(skipped && n < ITEMS.length ? [{content:'Setup checklist', onAction:() => { setSkipped(false); setHideList(false); }}] : [], [{content:'Plan Maker', url:'PlanMaker_Polaris_v1.html'}])} >
+  return html`<${Page} title="Home" primaryAction=${html`<${Popover} active=${createOpen} onClose=${() => setCreateOpen(false)} preferredAlignment="right" activator=${html`<${Button} variant="primary" disclosure onClick=${() => setCreateOpen(!createOpen)}>Create plan</${Button}>`}><${ActionList} actionRole="menuitem" items=${[{content:'Subscription plan', helpText:'Repeat deliveries of one or more products', url:'PlanSetup_Polaris_v3.html'},{content:'Bundle', helpText:'Products sold together at one price', url:'BundleSetup_Polaris_v2.html'}]} /></${Popover}>`} secondaryActions=${[{content:'Plan Maker', url:'PlanMaker_Polaris_v1.html'}]} >
     <${BlockStack} gap="300">
       ${hasData && alert ? html`<${Banner} tone="critical" onDismiss=${() => { setAlert(false); flash('Hidden until a new issue comes in.', () => setAlert(true)); }}><${Text} as="p"><${Text} as="span" fontWeight="semibold">2 urgent issues need you.</${Text}> 9 notifications in all. <${Link} url="#notifications">View issues</${Link}></${Text}></${Banner}>` : null}
       ${mode === 'first' && alert ? html`<${Banner} tone="success" onDismiss=${() => setAlert(false)}><${Text} as="p"><${Text} as="span" fontWeight="semibold">StackBack is live on your store.</${Text}> Your first subscriptions show here as they sell. <${Link} url="#store">See it on your store</${Link}></${Text}></${Banner}>` : null}
