@@ -468,7 +468,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
           <div class="card step" data-step>
             <div class="stephdr">
               <div class="num">2</div>
-              <div class="sttl"><h2>How can customers buy it? <span class="req-star">*</span></h2><p class="collsum">2 buying options &middot; drag to reorder</p></div>
+              <div class="sttl"><h2>How can customers buy it? <span class="req-star">*</span></h2><p class="collsum">3 buying options &middot; drag to reorder</p></div>
               <span class="stepchev">&#8250;</span>
             </div>
             <div class="stepbody collapsed">
@@ -492,7 +492,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                       <span class="seg durSeg">
                           <button data-dur="fixed" class="on">Fixed length</button>
                           <button data-dur="choice">Customer decides</button>
-                          <button data-dur="none" class="hide">No end date</button>
+                          <button data-dur="none" class="hide">Endless</button>
                         </span>
                       <p class="ssent">Deliver every <span class="field fin">2</span> <span class="field fin fchev">weeks</span><span class="sched-fixed"> for <span class="field fin">5</span> deliveries.</span><span class="sched-choice hide"> for <input class="field fin chMin" type="number" min="1" value="3" aria-label="Minimum deliveries" /> to <input class="field fin chMax" type="number" min="1" value="12" aria-label="Maximum deliveries" /> deliveries.</span><span class="sched-none hide"> until the customer cancels.</span></p>
                       <p class="help chErr hide" style="color:#b42318;margin:6px 0 0">Minimum can't be more than maximum.</p>
@@ -541,7 +541,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                       <span class="seg durSeg">
                           <button data-dur="fixed" class="on">Fixed length</button>
                           <button data-dur="choice">Customer decides</button>
-                          <button data-dur="none" class="hide">No end date</button>
+                          <button data-dur="none" class="hide">Endless</button>
                         </span>
                       <p class="ssent">Deliver every <span class="field fin">1</span> <span class="field fin fchev">month</span><span class="sched-fixed"> for <span class="field fin">6</span> deliveries.</span><span class="sched-choice hide"> for <input class="field fin chMin" type="number" min="1" value="3" aria-label="Minimum deliveries" /> to <input class="field fin chMax" type="number" min="1" value="12" aria-label="Maximum deliveries" /> deliveries.</span><span class="sched-none hide"> until the customer cancels.</span></p>
                       <p class="help chErr hide" style="color:#b42318;margin:6px 0 0">Minimum can't be more than maximum.</p>
@@ -565,6 +565,55 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                       <div class="extrasBody hide" style="margin-top:12px">
                         <p class="q">Badge <span class="help" style="font-weight:400">(optional)</span></p>
                         <div class="rowline"><input class="field badgeTxt" value="Most Popular" maxlength="24" placeholder="e.g. Best Value" style="width:150px;font-family:inherit;color:var(--p-ink)" aria-label="Badge text" /><label class="cpick" title="Badge colour"><input type="color" class="badgeCol" value="#6B5BD6" aria-label="Badge colour" /><span class="cpHex">#6B5BD6</span></label><span class="tagchip badgeChip" style="background:#6B5BD6">Most Popular</span></div>
+                      </div>
+                    </div>
+                    <div class="calc deliveryPreview"></div>
+                    <div class="rowline" style="margin-top:14px"><s-button variant="primary">Save option</s-button><s-button>Cancel</s-button></div>
+                  </div>
+                </div>
+
+                <div class="optcard" data-opt>
+                  <div class="optsum">
+                    <span class="draghandle" title="Drag to reorder">&#8942;&#8942;</span>
+                    <span class="title">Every month &middot; Endless</span>
+                    <span class="chips"></span>
+                    <span class="act"><button class="btnsm t-edit">Edit</button><button class="btnsm">Duplicate</button><button class="btnsm ico-x" title="Remove">&#10005;</button></span>
+                  </div>
+                  <div class="opteditor hide">
+                    <div class="qgroup">
+                      <p class="q">Payment &amp; pricing</p>
+                      <div class="rowline"><span class="chkchip pay-prepaid">Prepaid</span><span class="chkchip on pay-auto">Pay per delivery (AutoPay)</span><span class="chkchip pay-part">Partial prepaid + AutoPay</span><span class="chkchip on pay-payg">Pay as you go</span></div>
+                      <div class="methodGroup hide" style="margin-top:10px"><p class="help">Billed pay-as-you-go: the customer gets an invoice and email reminder to pay as each delivery ships.</p></div><div class="ppCfg hide"><p class="ssent">Prepay the first <input class="field fin ppN" type="number" min="1" value="3" aria-label="Deliveries paid upfront" /> deliveries, then AutoPay for the rest.</p><p class="help ppErr hide" style="color:#b42318;margin:0"></p></div>
+                    </div>
+                    <div class="qgroup">
+                      <p class="q">Schedule</p>
+                      <span class="seg durSeg">
+                          <button data-dur="fixed">Fixed length</button>
+                          <button data-dur="choice">Customer decides</button>
+                          <button data-dur="none" class="on">Endless</button>
+                        </span>
+                      <p class="ssent">Deliver every <span class="field fin">1</span> <span class="field fin fchev">month</span><span class="sched-fixed hide"> for <span class="field fin">5</span> deliveries.</span><span class="sched-choice hide"> for <input class="field fin chMin" type="number" min="1" value="3" aria-label="Minimum deliveries" /> to <input class="field fin chMax" type="number" min="1" value="12" aria-label="Maximum deliveries" /> deliveries.</span><span class="sched-none"> until the customer cancels.</span></p>
+                      <p class="help chErr hide" style="color:#b42318;margin:6px 0 0">Minimum can't be more than maximum.</p>
+                      <p class="ssent cmRow hide">Customers can cancel after <input class="field fin cmN" type="number" min="1" value="1" aria-label="Paid deliveries before cancelling" /> paid deliveries.</p>
+                      <p class="help cmErr hide" style="color:#b42318;margin:6px 0 0"></p>
+                      <p class="help upiWarn hide" style="color:var(--p-attn);margin:6px 0 0"></p>
+                    </div>
+                    <div class="qgroup">
+                      <div class="qhead"><p class="q" style="margin:0">Discount</p><select class="discType fin fsel" aria-label="Discount unit"><option value="pct">Percentage (%)</option><option value="amt">Amount off</option></select></div>
+                      <div class="ladder">
+                        <p class="help" style="margin:10px 0 8px">Give customers a different discount or a free gift on the deliveries you choose. A <b>discount</b> applies from its delivery onwards; a <b>free gift</b> ships with that delivery, and on the <b>onwards</b> row with every delivery after it. Only <b>paid</b> deliveries count.</p>
+                        <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
+                        <div class="ladrows"></div>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><span class="help ladcount"></span></div>
+                        <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
+                        <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
+                      </div>
+                    </div>
+                    <div class="qgroup" style="margin-bottom:12px">
+                      <button class="disc extrasToggle"><span class="chev">&#8250;</span>More options <span class="help extrasHint" style="font-weight:400">(badge)</span></button>
+                      <div class="extrasBody hide" style="margin-top:12px">
+                        <p class="q">Badge <span class="help" style="font-weight:400">(optional)</span></p>
+                        <div class="rowline"><input class="field badgeTxt" value="" maxlength="24" placeholder="e.g. Best Value" style="width:150px;font-family:inherit;color:var(--p-ink)" aria-label="Badge text" /><label class="cpick" title="Badge colour"><input type="color" class="badgeCol" value="#2f7d5b" aria-label="Badge colour" /><span class="cpHex">#2f7d5b</span></label><span class="tagchip badgeChip hide" style="background:#2f7d5b"></span></div>
                       </div>
                     </div>
                     <div class="calc deliveryPreview"></div>
@@ -1705,9 +1754,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       ['prepaid','auto','part','payg'].forEach(function(x){ var ch=c.querySelector('.pay-'+x); if(want[x] && !ch.classList.contains('on')) ch.click(); });
       ['prepaid','auto','part','payg'].forEach(function(x){ var ch=c.querySelector('.pay-'+x); if(!want[x] && ch.classList.contains('on')) ch.click(); });
       var f=c.querySelector('.sched-fixed').closest('.ssent').querySelectorAll('.field');
-      if(k==='autopay'){ f[0].textContent='1'; f[1].textContent='month'; c.querySelector('[data-dur="none"]').click(); c._lad=[{n:1,value:10,gifts:[]}]; c.querySelector('.optsum .title').innerHTML='Every month &middot; no end date'; }
+      if(k==='autopay'){ f[0].textContent='1'; f[1].textContent='month'; c.querySelector('[data-dur="none"]').click(); c._lad=[{n:1,value:10,gifts:[]}]; c.querySelector('.optsum .title').innerHTML='Every month &middot; Endless'; }
       if(k==='choice'){ f[0].textContent='1'; f[1].textContent='month'; c.querySelector('[data-dur="fixed"]').click(); f[2].textContent='6'; c._lad=[{n:1,value:10,gifts:[]}]; c.querySelector('.optsum .title').innerHTML='Every month &middot; 6 deliveries'; }
-      if(k==='save'){ f[0].textContent='1'; f[1].textContent='month'; c.querySelector('[data-dur="none"]').click(); c._lad=[{n:1,value:10,gifts:[]}]; c.querySelector('.optsum .title').innerHTML='Every month &middot; no end date'; }
+      if(k==='save'){ f[0].textContent='1'; f[1].textContent='month'; c.querySelector('[data-dur="none"]').click(); c._lad=[{n:1,value:10,gifts:[]}]; c.querySelector('.optsum .title').innerHTML='Every month &middot; Endless'; }
       if(k==='prepaid'){ f[0].textContent='1'; f[1].textContent='month'; c.querySelector('[data-dur="fixed"]').click(); f[2].textContent='3'; c._lad=[{n:1,value:15,gifts:[]}]; c.querySelector('.optsum .title').innerHTML='Every month &middot; 3 deliveries'; }
       if(k==='ladder'){ f[0].textContent='1'; f[1].textContent='month'; c.querySelector('[data-dur="fixed"]').click(); f[2].textContent='6'; c._lad=[{n:1,value:10,gifts:[]},{n:3,value:15,gifts:[]},{n:5,value:20,gifts:[]}]; c.querySelector('.optsum .title').innerHTML='Every month &middot; 6 deliveries'; }
       c._relad(); if(!fromLink) goTo(c); toast('Started from a preset. Change anything you like.');
