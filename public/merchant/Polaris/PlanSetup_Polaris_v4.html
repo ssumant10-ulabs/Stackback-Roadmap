@@ -150,7 +150,8 @@
   .calc{border:1px solid var(--p-line);background:#f7f7f7;border-radius:9px;padding:11px 13px;font-size:12.5px;color:var(--p-muted)}
   .calc b{color:var(--p-ink)}
   .reprow{border-top:1px dashed var(--p-line)}
-  .reprow .repN{width:46px!important}
+  .reprow .repN{width:38px!important}
+  .reprow > span:first-child{gap:4px!important}
 
   .optlist{margin-bottom:10px}
   .optcard{border:1px solid var(--p-line);border-radius:10px;margin-bottom:10px;background:#fff}
@@ -508,9 +509,10 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                         <p class="help" style="margin:10px 0 8px">Give customers a different discount or a free gift on the deliveries you choose. A <b>discount</b> applies from its delivery onwards; a <b>free gift</b> ships with that delivery, and on the <b>onwards</b> row with every delivery after it. Only <b>paid</b> deliveries count.</p>
                         <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
                         <div class="ladrows"></div>
-                        <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="help repTxt" style="white-space:normal"></span><span><button class="btnsm ico-x repRm" title="Remove repeating discount">&#10005;</button></span></div>
+                        <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /><span class="help repOrd">rd</span></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="gcol repGifts"></span><span><button class="btnsm ico-x repRm" title="Remove repeating row">&#10005;</button></span></div>
                         <p class="help repErr hide" style="color:#b42318;margin:4px 0 0"></p>
-                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating discount</button><span class="help ladcount"></span></div>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating row</button></div><div class="help ladcount" style="margin-top:6px"></div>
+                        <div class="calc repCalc hide" style="margin-top:12px"></div>
                         <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
                         <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
                       </div>
@@ -559,9 +561,10 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                         <p class="help" style="margin:10px 0 8px">Give customers a different discount or a free gift on the deliveries you choose. A <b>discount</b> applies from its delivery onwards; a <b>free gift</b> ships with that delivery, and on the <b>onwards</b> row with every delivery after it. Only <b>paid</b> deliveries count.</p>
                         <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
                         <div class="ladrows"></div>
-                        <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="help repTxt" style="white-space:normal"></span><span><button class="btnsm ico-x repRm" title="Remove repeating discount">&#10005;</button></span></div>
+                        <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /><span class="help repOrd">rd</span></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="gcol repGifts"></span><span><button class="btnsm ico-x repRm" title="Remove repeating row">&#10005;</button></span></div>
                         <p class="help repErr hide" style="color:#b42318;margin:4px 0 0"></p>
-                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating discount</button><span class="help ladcount"></span></div>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating row</button></div><div class="help ladcount" style="margin-top:6px"></div>
+                        <div class="calc repCalc hide" style="margin-top:12px"></div>
                         <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
                         <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
                       </div>
@@ -610,9 +613,10 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                         <p class="help" style="margin:10px 0 8px">Give customers a different discount or a free gift on the deliveries you choose. A <b>discount</b> applies from its delivery onwards; a <b>free gift</b> ships with that delivery, and on the <b>onwards</b> row with every delivery after it. Only <b>paid</b> deliveries count.</p>
                         <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
                         <div class="ladrows"></div>
-                        <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="help repTxt" style="white-space:normal"></span><span><button class="btnsm ico-x repRm" title="Remove repeating discount">&#10005;</button></span></div>
+                        <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /><span class="help repOrd">rd</span></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="gcol repGifts"></span><span><button class="btnsm ico-x repRm" title="Remove repeating row">&#10005;</button></span></div>
                         <p class="help repErr hide" style="color:#b42318;margin:4px 0 0"></p>
-                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating discount</button><span class="help ladcount"></span></div>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating row</button></div><div class="help ladcount" style="margin-top:6px"></div>
+                        <div class="calc repCalc hide" style="margin-top:12px"></div>
                         <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
                         <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
                       </div>
@@ -1281,19 +1285,36 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       var repRow=q('.reprow'), repAdd=q('.repAdd'), repN=q('.repN'), repVal=q('.repVal'), repErr=q('.repErr'), repTxt=q('.repTxt');
       card._repOn = !!card.dataset.rep;
       card._rep=function(){ if(!card._repOn || curDur()!=='none') return null; var n=parseInt(repN.value,10)||0, v=parseFloat(repVal.value); if(n<2) return null; return {n:n, v:isNaN(v)?0:v}; };
+      card._repGifts=[];
+      function ordSuf(n){ var t=n%100; return (t>10&&t<14)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'); }
+      function giftsTxt(G){ return G.map(function(x){ return ((x.q||1)>1?x.q+' &times; ':'')+esc(giftLabel(x.g)); }).join(', '); }
+      card._repLine=function(){ var rp=card._rep(); if(!rp) return ''; var G=card._repGifts;
+        return 'every '+rp.n+ordSuf(rp.n)+' delivery '+(rp.v>0?fmtVal(card,rp.v)+' off':'')+(G.length?(rp.v>0?' + ':'')+plural(G.length,'gift'):''); };
       function renderRep(){
         var endless=curDur()==='none', show=endless && card._repOn, amt=card.querySelector('.discType').value==='amt';
         repRow.classList.toggle('hide', !show); repAdd.classList.toggle('hide', !endless || card._repOn);
         q('.repPre').textContent = amt ? 'INR' : ''; q('.repSuf').textContent = amt ? 'off' : '% off';
-        var n=parseInt(repN.value,10)||0, msg = show && n<2 ? 'Repeat every 2 or more deliveries.' : '';
+        var n=parseInt(repN.value,10)||0; q('.repOrd').textContent = n>0 ? ordSuf(n) : '';
+        var msg = show && n<2 ? 'Repeat every 2nd delivery or later.' : '';
         repErr.textContent=msg; repErr.classList.toggle('hide', !msg);
-        var rp=card._rep(); if(!rp){ repTxt.textContent=''; return; }
-        var list=[rp.n, rp.n*2, rp.n*3].join(', ');
-        repTxt.innerHTML='Deliveries '+list+'&hellip; get this instead of their row\'s discount.';
+        var G=card._repGifts;
+        q('.repGifts').innerHTML = G.map(function(x,gi){ return giftCard(x,gi); }).join('')+(G.length ? '<button type="button" class="lnk lgadd">&#65291; Add another gift</button>' : '<button type="button" class="btnghost lgadd">&#65291; Add gift</button>');
+        var rp=card._rep(), calc=q('.repCalc'); calc.classList.toggle('hide', !rp); if(!rp) return;
+        var L=card._lad, flat=L.every(function(x){ return x.value===L[0].value; }), base = flat ? (L[0].value>0 ? fmtVal(card,L[0].value)+' off' : 'no discount') : card._discText();
+        var what=[]; if(rp.v>0) what.push(fmtVal(card,rp.v)+' off'); if(G.length) what.push(giftsTxt(G)+' free'); if(!what.length) what.push('no discount');
+        calc.innerHTML='<b>What the customer pays:</b> deliveries '+[rp.n,rp.n*2,rp.n*3].join(', ')+'&hellip; get '+what.join(' and ')+'. Every other delivery: '+base+'.';
       }
       card._renderRep=renderRep;
+      q('.repGifts').addEventListener('click', function(e){
+        var G=card._repGifts, gc=e.target.closest('[data-gi]'), x=gc ? G[+gc.dataset.gi] : null, rp=card._rep(), nm=rp ? 'every '+rp.n+ordSuf(rp.n)+' delivery' : 'the repeating row';
+        function done(){ renderRep(); renderDeliveryPreview(); }
+        if(x && e.target.closest('.lgrm')){ G.splice(+gc.dataset.gi,1); return done(); }
+        if(x && (e.target.closest('.qm')||e.target.closest('.qp'))){ x.q=Math.max(1,(x.q||1)+(e.target.closest('.qp')?1:-1)); return done(); }
+        if(x && e.target.closest('.lgchg')){ var gi=+gc.dataset.gi; openMultiPicker('Change gift', 'Whatever you tick replaces this gift.', [x.g], function(list){ G.splice.apply(G,[gi,1].concat(list.map(function(g){ return {g:g,q:x.q||1}; }))); done(); }); return; }
+        if(e.target.closest('.lgadd')) openMultiPicker('Add free gifts to '+nm, 'Any product in your store. Each goes out with '+nm+'.', [], function(list){ list.forEach(function(g){ G.push({g:g,q:1}); }); done(); });
+      });
       repAdd.addEventListener('click', function(){ card._repOn=true; renderRep(); renderDeliveryPreview(); });
-      q('.repRm').addEventListener('click', function(){ card._repOn=false; renderRep(); renderDeliveryPreview(); });
+      q('.repRm').addEventListener('click', function(){ card._repOn=false; card._repGifts=[]; renderRep(); renderDeliveryPreview(); });
       [repN, repVal].forEach(function(el){ el.addEventListener('input', function(){ renderRep(); renderDeliveryPreview(); }); });
       function fmtShort(v){ return card.querySelector('.discType').value==='amt' ? '&#8377;'+v : v+'%'; }
       card._discText=function(){ var L=card._lad, parts=[], prev=null; L.forEach(function(s,i){ if(s.value!==prev) parts.push(fmtVal(card,s.value)+(i===0?'':' from '+ord(s.n))); prev=s.value; }); return parts.length===1 ? parts[0]+' off' : parts.join(' &rsaquo; '); };
@@ -1313,7 +1334,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         var lv=[], prev=null; L.forEach(function(s){ if(s.value!==prev) lv.push(s.value); prev=s.value; });
         function discAt(n){ if(rp && n%rp.n===0) return rp.v; var v=L[0].value; L.forEach(function(s){ if(s.n<=n) v=s.value; }); return v; }
         if(rp && lv.indexOf(rp.v)<0) lv.push(rp.v);
-        function giftsAt(n){ var g=[]; L.forEach(function(s,i){ if(s.n===n && i<L.length-1) g=g.concat(s.gifts); }); return g; }
+        function giftsAt(n){ var g=[]; L.forEach(function(s,i){ if(s.n===n && i<L.length-1) g=g.concat(s.gifts); }); if(rp && n%rp.n===0) g=g.concat(card._repGifts); return g; }
         var endCol=C.length+2, r=0, h='<div class="tl" style="grid-template-columns:96px '+C.map(function(c){ return c.gap ? 'minmax(48px,1.25fr)' : 'minmax(30px,1fr)'; }).join(' ')+' 92px">';
         function at(row,c1,c2,cls,html,title){ return '<span class="'+cls+'"'+(title?' title="'+esc(title)+'"':'')+' style="grid-row:'+row+';grid-column:'+c1+' / '+c2+'">'+html+'</span>'; }
         function runs(vals, row, cls, label){ for(var i=0;i<vals.length;){ var j=i; while(j+1<vals.length && vals[j+1]===vals[i]) j++; h+=at(row,i+2,j+3,cls(vals[i]),label(vals[i]),label(vals[i]).replace(/<[^>]+>/g,'')); i=j+1; } }
@@ -1335,7 +1356,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
           runs(C.map(function(c){ return shipAt(c.n).join(','); }), r, function(){ return 'bar shp'; }, function(v){ var ids=v.split(','); var t=prod(ids[0]).t; return esc(t.length>18?t.slice(0,17)+'...':t)+(ids.length>1?' +'+(ids.length-1):''); });
         }
         // gifts
-        if(L.some(function(s){ return s.gifts.length; })){
+        if(L.some(function(s){ return s.gifts.length; }) || (rp && card._repGifts.length)){
           r++; h+=at(r,1,2,'lb','Free gift');
           C.forEach(function(c,i){ var g=(c.gap||c.more)?[]:giftsAt(c.n); if(!g.length) return; var q=g.reduce(function(a,x){ return a+(x.q||1); },0);
             h+=at(r,i+2,i+3,'gf',IC_GIFT+(q>1?'<small>'+q+'</small>':''), g.map(function(x){ return ((x.q||1)>1?x.q+' x ':'')+giftLabel(x.g); }).join(', ')); });
@@ -1520,6 +1541,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       L.forEach(function(x){ ng+=x.gifts.length; });
       disc = discMode(card)==='ladder' ? 'Ladder '+fmtVal(card,L[0].value)+' to '+fmtVal(card, Math.max.apply(null, L.map(function(x){ return x.value; }))) : fmtVal(card,L[0].value)+' off';
       if(ng) disc+=' + '+plural(ng,'gift');
+      var rl=card._repLine?card._repLine():''; if(rl) disc+=' · '+rl;
       var chips=card.querySelector('.chips'); chips.innerHTML='';
       if(ptype){ var a=document.createElement('span'); a.className='pill'; a.textContent=ptype; chips.appendChild(a); }
       var b=document.createElement('span'); b.className='pill'; b.textContent=disc; chips.appendChild(b);
