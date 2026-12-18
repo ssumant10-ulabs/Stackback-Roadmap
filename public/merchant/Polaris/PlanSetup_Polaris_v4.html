@@ -149,14 +149,8 @@
   .help{font-size:12px;color:var(--p-muted)}
   .calc{border:1px solid var(--p-line);background:#f7f7f7;border-radius:9px;padding:11px 13px;font-size:12.5px;color:var(--p-muted)}
   .calc b{color:var(--p-ink)}
-  .repGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--p-line)}
-  .repGrid label{display:block;font-size:13px;color:var(--p-ink);margin:0 0 6px}
-  .repGrid .fsel,.repGrid .sfx{width:100%}
-  .sfx{position:relative;display:block}
-  .sfx input.fin{width:100%;padding-right:96px}
-  .sfx span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--p-muted);font-size:13px;pointer-events:none}
-  .repV .sfx input.fin{padding-right:34px}
-  .repCalc{margin-top:12px}
+  .reprow{border-top:1px dashed var(--p-line)}
+  .reprow .repN{width:46px!important}
 
   .optlist{margin-bottom:10px}
   .optcard{border:1px solid var(--p-line);border-radius:10px;margin-bottom:10px;background:#fff}
@@ -514,17 +508,12 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                         <p class="help" style="margin:10px 0 8px">Give customers a different discount or a free gift on the deliveries you choose. A <b>discount</b> applies from its delivery onwards; a <b>free gift</b> ships with that delivery, and on the <b>onwards</b> row with every delivery after it. Only <b>paid</b> deliveries count.</p>
                         <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
                         <div class="ladrows"></div>
-                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><span class="help ladcount"></span></div>
+                        <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="help repTxt" style="white-space:normal"></span><span><button class="btnsm ico-x repRm" title="Remove repeating discount">&#10005;</button></span></div>
+                        <p class="help repErr hide" style="color:#b42318;margin:4px 0 0"></p>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating discount</button><span class="help ladcount"></span></div>
                         <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
                         <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
                       </div>
-                      <div class="repGrid">
-                        <div><label>Repeating discount</label><select class="fin fsel repType" aria-label="Repeating discount"><option value="none">None</option><option value="nth">Every nth delivery</option></select></div>
-                        <div class="repF hide"><label>Every</label><span class="sfx"><input class="fin repN" type="number" min="2" value="2" aria-label="Every how many deliveries" /><span>deliveries</span></span></div>
-                        <div class="repF repV hide"><label>Discount</label><span class="sfx" style="max-width:160px"><input class="fin repVal" type="number" min="0" value="0" aria-label="Repeating discount value" /><span class="repUnit">%</span></span></div>
-                      </div>
-                      <p class="help repErr hide" style="color:#b42318;margin:6px 0 0"></p>
-                      <div class="calc repCalc hide"></div>
                     </div>
                     <div class="qgroup" style="margin-bottom:12px">
                       <button class="disc extrasToggle"><span class="chev">&#8250;</span>More options <span class="help extrasHint" style="font-weight:400">(badge)</span></button>
@@ -570,17 +559,12 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                         <p class="help" style="margin:10px 0 8px">Give customers a different discount or a free gift on the deliveries you choose. A <b>discount</b> applies from its delivery onwards; a <b>free gift</b> ships with that delivery, and on the <b>onwards</b> row with every delivery after it. Only <b>paid</b> deliveries count.</p>
                         <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
                         <div class="ladrows"></div>
-                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><span class="help ladcount"></span></div>
+                        <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="help repTxt" style="white-space:normal"></span><span><button class="btnsm ico-x repRm" title="Remove repeating discount">&#10005;</button></span></div>
+                        <p class="help repErr hide" style="color:#b42318;margin:4px 0 0"></p>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating discount</button><span class="help ladcount"></span></div>
                         <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
                         <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
                       </div>
-                      <div class="repGrid">
-                        <div><label>Repeating discount</label><select class="fin fsel repType" aria-label="Repeating discount"><option value="none">None</option><option value="nth">Every nth delivery</option></select></div>
-                        <div class="repF hide"><label>Every</label><span class="sfx"><input class="fin repN" type="number" min="2" value="2" aria-label="Every how many deliveries" /><span>deliveries</span></span></div>
-                        <div class="repF repV hide"><label>Discount</label><span class="sfx" style="max-width:160px"><input class="fin repVal" type="number" min="0" value="0" aria-label="Repeating discount value" /><span class="repUnit">%</span></span></div>
-                      </div>
-                      <p class="help repErr hide" style="color:#b42318;margin:6px 0 0"></p>
-                      <div class="calc repCalc hide"></div>
                     </div>
                     <div class="qgroup" style="margin-bottom:12px">
                       <button class="disc extrasToggle"><span class="chev">&#8250;</span>More options <span class="help extrasHint" style="font-weight:400">(badge)</span></button>
@@ -594,7 +578,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                   </div>
                 </div>
 
-                <div class="optcard" data-opt>
+                <div class="optcard" data-opt data-rep="1">
                   <div class="optsum">
                     <span class="draghandle" title="Drag to reorder">&#8942;&#8942;</span>
                     <span class="title">Every month &middot; Endless</span>
@@ -626,17 +610,12 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                         <p class="help" style="margin:10px 0 8px">Give customers a different discount or a free gift on the deliveries you choose. A <b>discount</b> applies from its delivery onwards; a <b>free gift</b> ships with that delivery, and on the <b>onwards</b> row with every delivery after it. Only <b>paid</b> deliveries count.</p>
                         <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
                         <div class="ladrows"></div>
-                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><span class="help ladcount"></span></div>
+                        <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="help repTxt" style="white-space:normal"></span><span><button class="btnsm ico-x repRm" title="Remove repeating discount">&#10005;</button></span></div>
+                        <p class="help repErr hide" style="color:#b42318;margin:4px 0 0"></p>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating discount</button><span class="help ladcount"></span></div>
                         <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
                         <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
                       </div>
-                      <div class="repGrid">
-                        <div><label>Repeating discount</label><select class="fin fsel repType" aria-label="Repeating discount"><option value="none">None</option><option value="nth" selected>Every nth delivery</option></select></div>
-                        <div class="repF hide"><label>Every</label><span class="sfx"><input class="fin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /><span>deliveries</span></span></div>
-                        <div class="repF repV hide"><label>Discount</label><span class="sfx" style="max-width:160px"><input class="fin repVal" type="number" min="0" value="25" aria-label="Repeating discount value" /><span class="repUnit">%</span></span></div>
-                      </div>
-                      <p class="help repErr hide" style="color:#b42318;margin:6px 0 0"></p>
-                      <div class="calc repCalc hide"></div>
                     </div>
                     <div class="qgroup" style="margin-bottom:12px">
                       <button class="disc extrasToggle"><span class="chev">&#8250;</span>More options <span class="help extrasHint" style="font-weight:400">(badge)</span></button>
@@ -1298,26 +1277,24 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         else if(dur==='choice' && n>=mm.min) msg='Customers who pick '+n+' or fewer deliveries prepay all of them and never use AutoPay.';
         ppErr.textContent=msg; ppErr.classList.toggle('hide', !msg);
       }
-      // repeating discount (v4): every nth delivery gets its own discount; every other delivery keeps the plan discount
-      var repType=q('.repType'), repN=q('.repN'), repVal=q('.repVal'), repErr=q('.repErr'), repCalc=q('.repCalc');
-      card._rep=function(){ if(repType.value!=='nth') return null; var n=parseInt(repN.value,10)||0, v=parseFloat(repVal.value); if(n<2) return null; return {n:n, v:isNaN(v)?0:v}; };
+      // repeating discount (v4): Endless only. One extra ladder row: every nth delivery gets its own discount instead of its row's
+      var repRow=q('.reprow'), repAdd=q('.repAdd'), repN=q('.repN'), repVal=q('.repVal'), repErr=q('.repErr'), repTxt=q('.repTxt');
+      card._repOn = !!card.dataset.rep;
+      card._rep=function(){ if(!card._repOn || curDur()!=='none') return null; var n=parseInt(repN.value,10)||0, v=parseFloat(repVal.value); if(n<2) return null; return {n:n, v:isNaN(v)?0:v}; };
       function renderRep(){
-        var nth=repType.value==='nth';
-        card.querySelectorAll('.repF').forEach(function(el){ el.classList.toggle('hide', !nth); });
-        card.querySelector('.repUnit').textContent = card.querySelector('.discType').value==='amt' ? 'INR' : '%';
-        var n=parseInt(repN.value,10)||0, msg = nth && n<2 ? 'Pick 2 or more. Every delivery is already covered by the plan discount.' : '';
+        var endless=curDur()==='none', show=endless && card._repOn, amt=card.querySelector('.discType').value==='amt';
+        repRow.classList.toggle('hide', !show); repAdd.classList.toggle('hide', !endless || card._repOn);
+        q('.repPre').textContent = amt ? 'INR' : ''; q('.repSuf').textContent = amt ? 'off' : '% off';
+        var n=parseInt(repN.value,10)||0, msg = show && n<2 ? 'Repeat every 2 or more deliveries.' : '';
         repErr.textContent=msg; repErr.classList.toggle('hide', !msg);
-        var rp=card._rep(); repCalc.classList.toggle('hide', !rp);
-        if(!rp) return;
-        var dur=curDur(), end = dur==='fixed' ? (parseInt(schedFixed.querySelector('.field').textContent,10)||0) : dur==='choice' ? minMax().max : 0, list=[];
-        for(var k=rp.n; list.length<4 && (!end || k<=end); k+=rp.n) list.push(k);
-        var more = !end || list[list.length-1]+rp.n<=end;
-        var L=card._lad, flat=L.every(function(x){ return x.value===L[0].value; }), base = flat ? (L[0].value>0 ? fmtVal(card,L[0].value)+' off' : 'no discount') : card._discText();
-        repCalc.innerHTML = !list.length ? '<b>What the customer pays:</b> this option ends before delivery '+rp.n+', so the repeating discount never applies.'
-          : '<b>What the customer pays:</b> deliver'+(list.length>1||more?'ies ':'y ')+list.join(', ')+(more?'...':'')+' get'+(list.length>1||more?'':'s')+' '+fmtVal(card,rp.v)+' off. Delivery 1 and every other delivery use the plan discount ('+base+').';
+        var rp=card._rep(); if(!rp){ repTxt.textContent=''; return; }
+        var list=[rp.n, rp.n*2, rp.n*3].join(', ');
+        repTxt.innerHTML='Deliveries '+list+'&hellip; get this instead of their row\'s discount.';
       }
       card._renderRep=renderRep;
-      [repType, repN, repVal].forEach(function(el){ el.addEventListener(el===repType?'change':'input', function(){ renderRep(); renderDeliveryPreview(); }); });
+      repAdd.addEventListener('click', function(){ card._repOn=true; renderRep(); renderDeliveryPreview(); });
+      q('.repRm').addEventListener('click', function(){ card._repOn=false; renderRep(); renderDeliveryPreview(); });
+      [repN, repVal].forEach(function(el){ el.addEventListener('input', function(){ renderRep(); renderDeliveryPreview(); }); });
       function fmtShort(v){ return card.querySelector('.discType').value==='amt' ? '&#8377;'+v : v+'%'; }
       card._discText=function(){ var L=card._lad, parts=[], prev=null; L.forEach(function(s,i){ if(s.value!==prev) parts.push(fmtVal(card,s.value)+(i===0?'':' from '+ord(s.n))); prev=s.value; }); return parts.length===1 ? parts[0]+' off' : parts.join(' &rsaquo; '); };
       // visual breakup: a delivery track, then one bar row each for discount, gifts and every payment type; order cadence under it
@@ -1389,7 +1366,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         if(on(payPart)) parts.push('prepay the first '+ppN()+' deliveries at checkout, then AutoPay charges each later delivery '+(mode==='none'?'until they cancel':mode==='choice'?'up to the number they picked':'until the plan ends'));
         if(on(payGo)) parts.push('pay as you go '+count+', billed by invoice and email reminder as each delivery ships');
         var body = !parts.length ? 'no payment option is selected yet' : parts.length===1 ? 'the customer will '+parts[0] : 'the customer chooses to '+parts.join('; or to ');
-        deliveryPreview.innerHTML=breakupHTML(); if(card._renderRep) card._renderRep();
+        if(card._renderRep) card._renderRep(); deliveryPreview.innerHTML=breakupHTML();
         if(card._checks) card._checks();
         if(typeof renderWidget==='function') renderWidget();
         if(typeof renderAdaptCodes==='function') renderAdaptCodes();
