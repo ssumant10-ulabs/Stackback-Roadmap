@@ -150,7 +150,9 @@
   .calc{border:1px solid var(--p-line);background:#f7f7f7;border-radius:9px;padding:11px 13px;font-size:12.5px;color:var(--p-muted)}
   .calc b{color:var(--p-ink)}
   .reprow{border-top:1px dashed var(--p-line)}
-  .reprow .repN{width:38px!important}
+  .reprow .repN{width:44px!important;-moz-appearance:textfield;text-align:center;padding:0 4px}
+  .reprow .repN::-webkit-inner-spin-button,.reprow .repN::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .repNote{border-bottom:0;padding-top:0;margin-top:-4px}
   .reprow > span:first-child{gap:4px!important}
 
   .optlist{margin-bottom:10px}
@@ -510,9 +512,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                         <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
                         <div class="ladrows"></div>
                         <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /><span class="help repOrd">rd</span></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="gcol repGifts"></span><span><button class="btnsm ico-x repRm" title="Remove repeating row">&#10005;</button></span></div>
+                        <div class="lgap repNote repCalc hide"></div>
                         <p class="help repErr hide" style="color:#b42318;margin:4px 0 0"></p>
-                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating row</button></div><div class="help ladcount" style="margin-top:6px"></div>
-                        <div class="calc repCalc hide" style="margin-top:12px"></div>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Repeat on every nth delivery</button></div><div class="help ladcount" style="margin-top:6px"></div>
                         <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
                         <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
                       </div>
@@ -562,9 +564,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                         <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
                         <div class="ladrows"></div>
                         <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /><span class="help repOrd">rd</span></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="gcol repGifts"></span><span><button class="btnsm ico-x repRm" title="Remove repeating row">&#10005;</button></span></div>
+                        <div class="lgap repNote repCalc hide"></div>
                         <p class="help repErr hide" style="color:#b42318;margin:4px 0 0"></p>
-                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating row</button></div><div class="help ladcount" style="margin-top:6px"></div>
-                        <div class="calc repCalc hide" style="margin-top:12px"></div>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Repeat on every nth delivery</button></div><div class="help ladcount" style="margin-top:6px"></div>
                         <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
                         <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
                       </div>
@@ -614,9 +616,9 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
                         <div class="ladhead"><span>Delivery</span><span>Discount</span><span>Free gift</span><span></span></div>
                         <div class="ladrows"></div>
                         <div class="ladrow reprow hide"><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help">Every</span><input class="field lin repN" type="number" min="2" value="3" aria-label="Every how many deliveries" /><span class="help repOrd">rd</span></span><span class="rowline" style="gap:6px;flex-wrap:nowrap"><span class="help repPre"></span><input class="field lin lval repVal" type="number" min="0" value="25" aria-label="Repeating discount" /><span class="help repSuf">% off</span></span><span class="gcol repGifts"></span><span><button class="btnsm ico-x repRm" title="Remove repeating row">&#10005;</button></span></div>
+                        <div class="lgap repNote repCalc hide"></div>
                         <p class="help repErr hide" style="color:#b42318;margin:4px 0 0"></p>
-                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Add repeating row</button></div><div class="help ladcount" style="margin-top:6px"></div>
-                        <div class="calc repCalc hide" style="margin-top:12px"></div>
+                        <div class="rowline" style="margin-top:10px"><button class="btnghost addstep">&#65291; Add discount or gift</button><button class="btnghost repAdd hide">&#65291; Repeat on every nth delivery</button></div><div class="help ladcount" style="margin-top:6px"></div>
                         <div class="warnbox ladwarn hide" style="margin-top:8px"></div>
                         <p class="help ladPre hide" style="margin-top:10px">Prepaid charges every delivery upfront, each at its own discount.</p>
                       </div>
@@ -1292,8 +1294,8 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         return 'every '+rp.n+ordSuf(rp.n)+' delivery '+(rp.v>0?fmtVal(card,rp.v)+' off':'')+(G.length?(rp.v>0?' + ':'')+plural(G.length,'gift'):''); };
       function renderRep(){
         var endless=curDur()==='none', show=endless && card._repOn, amt=card.querySelector('.discType').value==='amt';
-        repRow.classList.toggle('hide', !show); repAdd.classList.toggle('hide', !endless || card._repOn);
-        q('.repPre').textContent = amt ? 'INR' : ''; q('.repSuf').textContent = amt ? 'off' : '% off';
+        repRow.classList.toggle('hide', !show); repAdd.classList.toggle('hide', !endless || card._repOn); repAdd.title='Give every 2nd, 3rd or nth delivery its own discount or free gift. Endless options only.'; if(typeof ladcount!=='undefined' && ladcount) ladcount.textContent=ladderHint();
+        q('.repPre').textContent = amt ? 'INR' : ''; q('.repPre').style.display = amt ? '' : 'none'; q('.repSuf').textContent = amt ? 'off' : '% off';
         var n=parseInt(repN.value,10)||0; q('.repOrd').textContent = n>0 ? ordSuf(n) : '';
         var msg = show && n<2 ? 'Repeat every 2nd delivery or later.' : '';
         repErr.textContent=msg; repErr.classList.toggle('hide', !msg);
@@ -1302,7 +1304,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
         var rp=card._rep(), calc=q('.repCalc'); calc.classList.toggle('hide', !rp); if(!rp) return;
         var L=card._lad, flat=L.every(function(x){ return x.value===L[0].value; }), base = flat ? (L[0].value>0 ? fmtVal(card,L[0].value)+' off' : 'no discount') : card._discText();
         var what=[]; if(rp.v>0) what.push(fmtVal(card,rp.v)+' off'); if(G.length) what.push(giftsTxt(G)+' free'); if(!what.length) what.push('no discount');
-        calc.innerHTML='<b>What the customer pays:</b> deliveries '+[rp.n,rp.n*2,rp.n*3].join(', ')+'&hellip; get '+what.join(' and ')+'. Every other delivery: '+base+'.';
+        calc.innerHTML='Deliveries '+[rp.n,rp.n*2,rp.n*3].join(', ')+' and so on get '+what.join(' + ')+', instead of '+base+'.';
       }
       card._renderRep=renderRep;
       q('.repGifts').addEventListener('click', function(e){
@@ -1433,7 +1435,7 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       // with no gift, and show as one summary line. The last row covers every delivery after it. Max 5 discount levels (LD-01).
       var GIFT_ICON='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="8" width="14" height="9" rx="1.5"/><path d="M2.5 5.5h15v2.5h-15zM10 5.5V17M10 5.5C8.5 3 6 2.6 6 4.2 6 5.5 10 5.5 10 5.5zM10 5.5c1.5-2.5 4-2.9 4-1.3 0 1.3-4 1.3-4 1.3z"/></svg>';
       function levels(){ var c=0, prev=null; card._lad.forEach(function(s){ if(s.value!==prev) c++; prev=s.value; }); return c; }
-      function ladderHint(){ var n=levels(); return n<2 ? 'e.g. 20% off from delivery 3, or a free gift on delivery 6' : n+' of 5 different discounts used'+(n>=5?' (the maximum)':''); }
+      function ladderHint(){ var n=levels(); return n<2 ? (curDur()==='none' && !card._repOn ? 'e.g. 20% off from delivery 3, or a free gift on every 3rd delivery' : 'e.g. 20% off from delivery 3, or a free gift on delivery 6') : n+' of 5 different discounts used'+(n>=5?' (the maximum)':''); }
       function sortLadder(){ var L=card._lad; card._lad=[L[0]].concat(L.slice(1).sort(function(a,b){ return a.n-b.n; })); }
       function giftCard(x, gi){
         return '<div class="gcard glean" data-gi="'+gi+'">'+GIFT_ICON+'<button type="button" class="gtx lgchg" title="Change gift"><span class="gt">'+esc(giftLabel(x.g))+'</span></button>'+
