@@ -161,8 +161,8 @@
   .optcard.dragover{border-color:var(--p-primary);box-shadow:inset 0 0 0 1px var(--p-primary)}
   .optsum{display:flex;align-items:center;gap:10px;padding:11px 14px}
   .draghandle{cursor:grab;color:var(--p-faint);font-size:15px;padding:0 2px;flex:none;line-height:1}
-  .optsum .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
-  .optsum .chips{display:flex;gap:6px;flex-wrap:nowrap;margin-left:6px;flex:none}
+  .optsum .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;max-width:45%}
+  .optsum .chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:6px;flex:0 1 auto;min-width:0}
   .optsum .chips .pill,.optsum .chips .tagchip{white-space:nowrap}
   .optsum .act{flex:none}
   .optsum .act{margin-left:auto;display:flex;gap:6px}
@@ -1543,10 +1543,10 @@ so the shell is not drawn twice. Standalone viewing is unaffected. -->
       L.forEach(function(x){ ng+=x.gifts.length; });
       disc = discMode(card)==='ladder' ? 'Ladder '+fmtVal(card,L[0].value)+' to '+fmtVal(card, Math.max.apply(null, L.map(function(x){ return x.value; }))) : fmtVal(card,L[0].value)+' off';
       if(ng) disc+=' + '+plural(ng,'gift');
-      var rl=card._repLine?card._repLine():''; if(rl) disc+=' · '+rl;
       var chips=card.querySelector('.chips'); chips.innerHTML='';
       if(ptype){ var a=document.createElement('span'); a.className='pill'; a.textContent=ptype; chips.appendChild(a); }
       var b=document.createElement('span'); b.className='pill'; b.textContent=disc; chips.appendChild(b);
+      var rp=card._rep?card._rep():null; if(rp){ var c=document.createElement('span'); c.className='pill'; var ng2=card._repGifts.length; c.textContent='Every '+rp.n+(({1:'st',2:'nd',3:'rd'}[rp.n%10]&&(rp.n%100<11||rp.n%100>13))?{1:'st',2:'nd',3:'rd'}[rp.n%10]:'th')+': '+(rp.v>0?fmtVal(card,rp.v)+' off':'')+(ng2?(rp.v>0?' + ':'')+plural(ng2,'gift'):''); chips.appendChild(c); }
     }
 
     // ---------- unified Edit / Collapse toggle + init each option editor ----------
