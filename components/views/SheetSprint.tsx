@@ -79,6 +79,7 @@ export default function SheetSprint() {
   docRef.current = docd;
 
   useEffect(() => {
+    localStorage.removeItem("sb-sprint-pull");   // pre-per-user key, never kept
     const un = subscribeSheet(setDocd);
     /* No Firestore (a local copy without keys): keep everything in this tab. */
     if (!un) { localMode.current = true; setDocd({}); }
