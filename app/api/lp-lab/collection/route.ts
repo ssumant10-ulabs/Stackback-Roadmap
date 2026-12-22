@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getText, safeUrl } from "@/lib/net/storefront";
-import { mapShopifyProducts, type ShopifyProduct } from "@/lib/help/collection";
+import { mapAddonProducts, mapShopifyProducts, type ShopifyProduct } from "@/lib/help/collection";
 
 /** A merchant's collection, for the Landing Page Lab's product picker.
  *
  *  GET /api/lp-lab/collection?url=https://store.com/collections/handle
+ *  `&full=1` returns every variant with its own price (the Widget Lab's add-on list).
  *
  *  Reads Shopify's own collection record (`/collections/<handle>/products.json`), which every
  *  open Shopify store answers: names, prices, compare-at, images, variants, product type.
@@ -60,6 +61,8 @@ export async function GET(req: Request) {
     catch { break; }
   }
 
+  const url = `${u.origin}/collections/${m[1]}`;
+  if (new URL(req.url).searchParams.get("full") === "1") return NextResponse.json({ ok: true, url, products: mapAddonProducts(list) });
   const products = mapShopifyProducts(list);
-  return NextResponse.json({ ok: true, url: `${u.origin}/collections/${m[1]}`, products });
+  return NextResponse.json({ ok: true, url, products });
 }

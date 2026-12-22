@@ -16,7 +16,7 @@ import { sharePage } from "@/lib/help/pageshare";
 type WidgetType =
   | "purchase-options" | "subscription-dropdown" | "subscription-grid" | "subscription-list" | "subscription-collapsible"
   | "single-plan" | "multi-delivery" | "multi-frequency" | "payg-only" | "prepaid-only" | "international-plan"
-  | "fixed-bundle" | "byob" | "bxgy-list" | "bxgy-grid" | "addon-1" | "addon-2" | "addon-3";
+  | "fixed-bundle" | "byob" | "bxgy-list" | "bxgy-grid" | "addon-bundle";
 
 const GROUPS: { title: string; items: { id: WidgetType; name: string; hint: string }[] }[] = [
   { title: "Subscription", items: [
@@ -39,13 +39,15 @@ const GROUPS: { title: string; items: { id: WidgetType; name: string; hint: stri
     { id: "bxgy-grid", name: "Buy X Get Y, grid", hint: "Offer as tiles" },
   ] },
   { title: "Add-ons", items: [
-    { id: "addon-1", name: "Add-On, carousel", hint: "Add-ons in a scrolling row" },
-    { id: "addon-2", name: "Add-On, single carousel", hint: "One add-on at a time" },
-    { id: "addon-3", name: "Add-On, list", hint: "Add-ons as a list" },
+    { id: "addon-bundle", name: "Add-On Bundle", hint: "The live widget. Add-ons come from a collection" },
   ] },
 ];
 
 const ALL = GROUPS.flatMap((g) => g.items);
+/** Links and kept state from before the live add-on widget named three drawn layouts. */
+const widgetId = (w: unknown): WidgetType => (/^addon-\d$/.test(String(w)) ? "addon-bundle" : ALL.some((i) => i.id === w) ? w as WidgetType : "purchase-options");
+/** The live Add-On Bundle widget's plan picker styles (its style_variant setting). */
+const PICKERS = ["Dropdown", "Grid", "List", "Collapsible"] as const;
 
 type Colours = { primary: string; secondary: string; accent: string; tileText: string; tile: string; bg: string; line: string };
 type ColourKey = keyof Colours | "onPrimary" | "ok" | "mute" | "chrome";
@@ -124,6 +126,10 @@ interface LabState {
   p: { title: string; price: number; compare: number };
   /** Widget settings beyond the theme, by the admin's own names. Absent = the defaults. */
   ws?: WidgetOpts;
+  /** Add-On Bundle: the collection whose products are the add-ons. */
+  ac?: string;
+  /** Add-On Bundle settings: plan picker style, add-on discount %, most products, tab label. */
+  ab?: { style?: (typeof PICKERS)[number]; off?: number; max?: number; label?: string };
 }
 
 interface WidgetOpts {
@@ -253,6 +259,9 @@ export default function WidgetLab() {
   const [scale, setScale] = useState(1);
   const [pdp, setPdp] = useState<PdpStatus | null>(null);
   const [linkIn, setLinkIn] = useState("");
+  const [collIn, setCollIn] = useState("");
+  /* What the preview read from the add-on collection: how many products, which ones. */
+  const [addons, setAddons] = useState<{ ok: boolean; n: number; error?: string; products: { title: string; handle: string }[] } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [pane, setPane] = useState<"setup" | "plan" | "theme" | "settings">("setup");
   const [srcTab, setSrcTab] = useState<"sample" | "link" | "upload">("link");
@@ -271,8 +280,9 @@ export default function WidgetLab() {
   useEffect(() => {
     try {
       const kept = JSON.parse(sessionStorage.getItem(KEEP) || "null");
-      if (kept?.s) setS({ ...DEFAULT, ...kept.s });
+      if (kept?.s) setS({ ...DEFAULT, ...kept.s, w: widgetId(kept.s.w) });
       if (typeof kept?.linkIn === "string") setLinkIn(kept.linkIn);
+      if (typeof kept?.collIn === "string") setCollIn(kept.collIn);
       if (typeof kept?.pane === "string") setPane(kept.pane);
       if (typeof kept?.srcTab === "string") setSrcTab(kept.srcTab);
     } catch { /* a fresh lab */ }
@@ -280,9 +290,10 @@ export default function WidgetLab() {
     const got = m && decode(m[1]);
     setReady(true);
     if (got) {
-      setS({ ...DEFAULT, ...got, t: { ...DEFAULT.t, ...(got.t || {}) }, d: { ...DEFAULT.d, ...(got.d || {}) },
+      setS({ ...DEFAULT, ...got, w: widgetId(got.w), t: { ...DEFAULT.t, ...(got.t || {}) }, d: { ...DEFAULT.d, ...(got.d || {}) },
         co: { ...DEFAULT.co, ...(got.co || {}) }, p: { ...DEFAULT.p, ...(got.p || {}) } });
       if (got.src?.u) setLinkIn(got.src.u);
+      if (got.ac) setCollIn(got.ac);
     }
   }, []);
 
@@ -293,6 +304,7 @@ export default function WidgetLab() {
   useEffect(() => { setFit(null); }, [frameCode, view]);
   const srcKey = JSON.stringify(s.src || null);
   useEffect(() => { setPdp(null); }, [srcKey]);
+  useEffect(() => { setAddons(null); }, [s.ac]);
   /* The page the reader just brought in, whose colours apply as soon as it is read. Only a
      fresh upload or link sets it: a shared lab link carries its own colours, and a frame
      reload after a manual tweak must not put the page's back. */
@@ -302,6 +314,7 @@ export default function WidgetLab() {
     const on = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || !e.data?.sbwLab) return;
       if (e.data.kind === "pdp") setPdp(e.data as PdpStatus);
+      else if (e.data.kind === "addons") setAddons(e.data);
       else setFit(e.data as Fit);
     };
     window.addEventListener("message", on);
@@ -362,6 +375,30 @@ export default function WidgetLab() {
     autoFor.current = JSON.stringify(src);
     set("src", src);
   };
+
+  /* The add-on collection. With no product link from that store yet, its first product
+     becomes the page the widget sits on, so one link is enough. */
+  const collOrigin = (() => { try { return s.ac ? new URL(s.ac).origin : ""; } catch { return ""; } })();
+  const loadColl = () => {
+    const v = collIn.trim();
+    if (!v) return;
+    set("ac", /^https?:\/\//i.test(v) ? v : "https://" + v);
+  };
+  const pickMain = (handle: string) => {
+    if (!collOrigin || !handle) return;
+    const u = `${collOrigin}/products/${handle}`;
+    setLinkIn(u);
+    autoFor.current = JSON.stringify({ u });
+    set("src", { u });
+  };
+  useEffect(() => {
+    if (!addons?.ok || !addons.products.length || !collOrigin) return;
+    const cur = (() => { try { return s.src?.u ? new URL(s.src.u).origin : ""; } catch { return ""; } })();
+    if (cur !== collOrigin) pickMain(addons.products[0].handle);
+    // pickMain only sets state from the collection that just loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addons, collOrigin]);
+  const mainHandle = (() => { try { return s.src?.u ? (new URL(s.src.u).pathname.match(/\/products\/([^/?#]+)/) || [])[1] || "" : ""; } catch { return ""; } })();
 
   /* A saved page goes to this tab's sessionStorage, which the preview frame shares. Scripts
      are cut first: they are most of a saved page's weight and none of them will run. */
@@ -428,10 +465,10 @@ export default function WidgetLab() {
   useEffect(() => { if (mode !== "sample") setSrcTab(mode); }, [mode]);
   useEffect(() => {
     if (!ready) return;
-    keep.current = JSON.stringify({ s, linkIn, pane, srcTab });
+    keep.current = JSON.stringify({ s, linkIn, collIn, pane, srcTab });
     const t = setTimeout(flush, 300);
     return () => clearTimeout(t);
-  }, [ready, s, linkIn, pane, srcTab]);
+  }, [ready, s, linkIn, collIn, pane, srcTab]);
   const isDropdown = s.w === "subscription-dropdown";
 
   const pickedTokens = parseTokens(paste);
@@ -441,6 +478,9 @@ export default function WidgetLab() {
   const setWs = <K extends keyof WidgetOpts>(k: K, v: WidgetOpts[K]) => setS((x) => ({ ...x, ws: { ...(x.ws || {}), [k]: v } }));
   const item = ALL.find((i) => i.id === s.w)!;
   const isBundle = /bundle|byob|bxgy|addon/.test(s.w);
+  const isAddon = s.w === "addon-bundle";
+  const ab = s.ab || {};
+  const setAb = <K extends keyof NonNullable<LabState["ab"]>>(k: K, v: NonNullable<LabState["ab"]>[K]) => setS((x) => ({ ...x, ab: { ...(x.ab || {}), [k]: v } }));
   const lowText = contrast(s.t.tileText, s.t.tile) < 4.5;
   const lowCta = contrast(s.t.onPrimary || "#ffffff", s.t.primary) < 3;
   const frameH = view === "desktop" ? 860 : 780;
@@ -467,8 +507,30 @@ export default function WidgetLab() {
             ))}
           </div>
           {pane === "setup" && (<>
+          {isAddon && (
+            <fieldset className="hc-labset">
+              <legend>Add-on products</legend>
+              <form className="hc-labrow" onSubmit={(e) => { e.preventDefault(); loadColl(); }}>
+                <input className="hc-labin" value={collIn} onChange={(e) => setCollIn(e.target.value)}
+                  placeholder="store.com/collections/handle" aria-label="Add-on collection link" />
+                <button type="submit" className="hc-btn primary" disabled={!collIn.trim()}>Load</button>
+              </form>
+              {!s.ac ? <p className="hc-labhint">The collection&rsquo;s products fill the add-on list, as on the live widget. Until one is loaded, sample products show.</p>
+                : addons == null ? <p className="hc-labhint">Reading the collection…</p>
+                : addons.ok ? <p className="hc-labok"><b>{addons.n} products</b> from the collection. The main product is left out of the list.</p>
+                : <p className="hc-labwarn">{addons.error}</p>}
+              {addons?.ok && addons.products.length > 1 && (
+                <label className="hc-labfield"><span>Main product</span>
+                  <select className="hc-labin" value={mainHandle} onChange={(e) => pickMain(e.target.value)}>
+                    {!addons.products.some((p) => p.handle === mainHandle) && <option value={mainHandle}>{pdp?.title || "Product link below"}</option>}
+                    {addons.products.map((p) => <option key={p.handle} value={p.handle}>{p.title}</option>)}
+                  </select>
+                </label>
+              )}
+            </fieldset>
+          )}
           <fieldset className="hc-labset">
-            <legend>Product page</legend>
+            <legend>{isAddon ? "Main product page" : "Product page"}</legend>
             <div className="hc-labseg full">
               {([["link", "Product link"], ["upload", "Upload page"], ["sample", "Sample"]] as const).map(([v, n]) => (
                 <button key={v} type="button" className={srcTab === v ? "on" : ""}
@@ -698,6 +760,35 @@ export default function WidgetLab() {
           {pane === "settings" && (<>
           <fieldset className="hc-labset">
             <legend>Widget settings</legend>
+            {isAddon ? (
+            <div className="hc-labgrp">
+              <p className="hc-labgh">Add-On Bundle</p>
+              <div className="hc-labrow">
+                <span><b>Plan picker</b></span>
+                <div className="hc-labseg">
+                  {PICKERS.map((v) => (
+                    <button key={v} type="button" className={(ab.style || "Dropdown") === v ? "on" : ""} onClick={() => setAb("style", v)}>{v}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="hc-labnums two">
+                <label><span>Add-on discount, %</span>
+                  <input type="number" min={0} max={60} value={ab.off ?? 10} onChange={(e) => setAb("off", Math.min(60, Math.max(0, +e.target.value || 0)))} />
+                </label>
+                <label><span>Most products</span>
+                  <input type="number" min={2} max={50} value={ab.max ?? 10} onChange={(e) => setAb("max", Math.min(50, Math.max(2, +e.target.value || 2)))} />
+                </label>
+              </div>
+              <label className="hc-labfield"><span>Bundle tab label</span>
+                <input className="hc-labin" value={ab.label || ""} maxLength={30} placeholder="Add Products & Save"
+                  onChange={(e) => setAb("label", e.target.value)} />
+              </label>
+              <label className="hc-labrange">
+                <span><b>Text size</b><em>{ws.fontScale ?? 100}%</em></span>
+                <input type="range" min={85} max={115} step={5} value={ws.fontScale ?? 100} onChange={(e) => setWs("fontScale", +e.target.value)} />
+              </label>
+            </div>
+            ) : (
             <div className="hc-labgrp">
               <p className="hc-labgh">Component styles</p>
               {([
@@ -720,16 +811,17 @@ export default function WidgetLab() {
                 <input type="range" min={85} max={120} step={5} value={ws.fontScale ?? 100} onChange={(e) => setWs("fontScale", +e.target.value)} />
               </label>
             </div>
+            )}
             <div className="hc-labgrp">
               <p className="hc-labgh">Text</p>
               <label className="hc-labfield"><span>Promo line</span>
                 <input className="hc-labin" value={ws.promo || ""} maxLength={80} placeholder="Save up to 15% OFF on all subscriptions"
                   onChange={(e) => setWs("promo", e.target.value)} />
               </label>
-              <label className="hc-labfield"><span>Tag on the best plan</span>
+              {!isAddon && <label className="hc-labfield"><span>Tag on the best plan</span>
                 <input className="hc-labin" value={ws.badgeText ?? "Best Value"} maxLength={24} placeholder="Leave empty for no tag"
                   onChange={(e) => setWs("badgeText", e.target.value)} />
-              </label>
+              </label>}
             </div>
             <div className="hc-labgrp">
               <p className="hc-labgh">Show</p>
@@ -739,7 +831,7 @@ export default function WidgetLab() {
                 ["noHow", "\u201cHow subscriptions work\u201d link", false],
                 ["noShipLine", "Free shipping line", false],
                 ["noBrand", "Powered by StackBack", false],
-              ] as const).map(([k, name, positive]) => {
+              ] as const).filter(([k]) => !isAddon || (k !== "freebies" && k !== "noHow")).map(([k, name, positive]) => {
                 const on = positive ? ws[k] !== false : !ws[k];
                 return (
                   <label key={k} className="hc-labcheck">
@@ -750,8 +842,8 @@ export default function WidgetLab() {
                 );
               })}
             </div>
-            {s.ws && (
-              <button type="button" className="hc-linkish" onClick={() => set("ws", undefined)}>Reset widget settings</button>
+            {(s.ws || (isAddon && s.ab)) && (
+              <button type="button" className="hc-linkish" onClick={() => setS((x) => ({ ...x, ws: undefined, ...(isAddon ? { ab: undefined } : {}) }))}>Reset widget settings</button>
             )}
           </fieldset>
 

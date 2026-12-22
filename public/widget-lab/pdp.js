@@ -30,7 +30,9 @@
   var L = readCfg();
   var WIDGETS = ['purchase-options', 'subscription-dropdown', 'subscription-grid', 'subscription-list', 'subscription-collapsible',
     'single-plan', 'multi-delivery', 'multi-frequency', 'payg-only', 'prepaid-only', 'international-plan',
-    'fixed-bundle', 'byob', 'bxgy-list', 'bxgy-grid', 'addon-1', 'addon-2', 'addon-3'];
+    'fixed-bundle', 'byob', 'bxgy-list', 'bxgy-grid', 'addon-bundle'];
+  /* The three drawn add-on layouts were never live: the live widget is one, addon-bundle. */
+  if (/^addon-\d$/.test(L.w || '')) L.w = 'addon-bundle';
   var type = WIDGETS.indexOf(L.w) >= 0 ? L.w : 'purchase-options';
   var embedded = parent !== window;
 
@@ -144,6 +146,7 @@
 
   /* ---------------------------------------------------------------- boot */
   function boot(cfg) {
+    if (type === 'addon-bundle') return bootLive(cfg);
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/widget-lab/sbw/widgets/' + type + '.css';
     document.head.appendChild(css);
     var files = ['/widget-lab/sbw/sbw-core.js', '/widget-lab/sbw/widgets/' + type + '.js'];
@@ -162,6 +165,24 @@
       s.onload = s.onerror = function () { next(i + 1); };
       document.body.appendChild(s);
     })(0);
+  }
+
+  /* The live Add-On Bundle widget (sb-live-lab.js), fed the lab's settings and collection. */
+  function bootLive(cfg) {
+    var s = document.createElement('script'); s.src = '/widget-lab/sb-live-lab.js';
+    s.onload = function () {
+      window.SBLIVE.boot(cfg, L, function (host, coll) {
+        if (embedded) parent.postMessage({ sbwLab: true, kind: 'addons', ok: !L.ac || !!(coll && coll.ok),
+          n: coll && coll.ok ? (coll.products || []).length : 0, error: coll && !coll.ok ? coll.error : undefined,
+          products: coll && coll.ok ? (coll.products || []).slice(0, 250).map(function (p) { return { title: p.title, handle: p.handle }; }) : [] }, location.origin);
+        if (!host) return;
+        if (window.ResizeObserver) new ResizeObserver(report).observe(host);
+        document.addEventListener('click', function () { setTimeout(report, 60); });
+        addEventListener('resize', report);
+        setTimeout(report, 600); setTimeout(report, 2000);
+      });
+    };
+    document.body.appendChild(s);
   }
 
   /* How the widget sits on the page, for the lab's fit check. */

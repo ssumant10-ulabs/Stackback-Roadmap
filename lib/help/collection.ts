@@ -6,7 +6,10 @@ export type LabProduct = {
   name: string; handle?: string; price: number; mrp?: number; image?: string; cat?: string;
   option?: string; variants?: string[]; available?: boolean;
 };
-type ShopifyVariant = { title?: string; price?: string; compare_at_price?: string | null; available?: boolean };
+type ShopifyVariant = {
+  id?: number; title?: string; price?: string; compare_at_price?: string | null; available?: boolean;
+  featured_image?: { src?: string } | null;
+};
 export type ShopifyProduct = {
   title?: string; handle?: string; product_type?: string; images?: { src?: string }[];
   options?: { name?: string }[]; variants?: ShopifyVariant[];
@@ -30,6 +33,24 @@ export function mapShopifyProducts(list: ShopifyProduct[]): LabProduct[] {
       available: vs.some((v) => v.available !== false),
     };
   }).filter((p) => p.name && p.price > 0);
+}
+
+/** Every variant with its own price, for the Widget Lab's add-on list (the live add-on widget
+ *  shows a variant picker per product). */
+export type AddonProduct = {
+  title: string; handle: string; image?: string; option: string;
+  variants: { id: number; title: string; price: number; compare?: number; available: boolean; image?: string }[];
+};
+export function mapAddonProducts(list: ShopifyProduct[]): AddonProduct[] {
+  return list.slice(0, 1000).map((p, i) => ({
+    title: String(p.title || ""), handle: String(p.handle || ""),
+    image: abs(p.images?.[0]?.src) || undefined, option: String(p.options?.[0]?.name || "Title"),
+    variants: (p.variants || []).map((v, j) => ({
+      id: Number(v.id) || (i + 1) * 1000 + j, title: String(v.title || "Default Title"), price: Number(v.price) || 0,
+      compare: Number(v.compare_at_price) > Number(v.price) ? Number(v.compare_at_price) : undefined,
+      available: v.available !== false, image: abs(v.featured_image?.src) || undefined,
+    })).filter((v) => v.price > 0),
+  })).filter((p) => p.title && p.variants.length > 0);
 }
 
 /** The store origin and collection handle out of a pasted link, or null. */
