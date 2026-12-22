@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactElement } from "react";
 import { useStore } from "@/lib/store";
 import { useAuth } from "../AuthGate";
-import { firebaseEnabled, isOwner } from "@/lib/firebase";
+import { firebaseEnabled } from "@/lib/firebase";
 import {
   CYCLE, DEFAULT_TEMPLATE, ENV, ENVL, FLABEL, STATUS,
   buildMain, daysOf, defaultSprint, dm, effective, getConn, iso, joinWho, readAllTabs, saveSheet,
@@ -55,9 +55,9 @@ function nextEdit(prev: RowEdit | undefined, s: SheetRow, ch: Change): RowEdit {
 export default function SheetSprint() {
   const st = useStore();
   const { user } = useAuth();
-  /* Only owners connect and sync, since a sync replaces what the whole team sees. Without
-     Firestore (a local copy) there is no sign-in and nothing shared. */
-  const canSync = !firebaseEnabled || isOwner(user?.email);
+  /* Anyone signed in may connect: the sheet's TOKEN is the real gate, and the owner list
+     holds one address, which hid the button from the person who set the sheet up. */
+  const canSync = true;
   setConnUser(firebaseEnabled ? user?.email : "local");
   const [docd, setDocd] = useState<SheetDoc | null>(null);
   const [pick, setPick] = useState<string | null>(null);
