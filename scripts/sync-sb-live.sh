@@ -2,7 +2,8 @@
 # Copies the live StackBack storefront widget (portal-blocks.js, its chunks and its three
 # stylesheets) into public/widget-lab/sb-live, so the Widget Lab's add-on preview runs the
 # same code shoppers see.
-#   sh scripts/sync-sb-live.sh [store-domain]   (a store with the StackBack app; default the1970shop.com)
+#   sh scripts/sync-sb-live.sh [store-domain]            (a store with the StackBack app; default the1970shop.com)
+#   ACCEPT=1 sh scripts/sync-sb-live.sh [store-domain]   (take files whose hashes differ from SHA256SUMS)
 #
 # These files are served from this app's own origin, so treat a sync as a code change:
 # the source is a merchant domain, not a StackBack build host. Files land in a temp folder
@@ -29,7 +30,20 @@ for f in portal-assets.css portal-assets2.css portal-assets3.css; do get "$f"; d
 if grep -ohE '(import|export)[{}*A-Za-z0-9_$, ]*from"[^"]*"|import\("[^"]*"\)|import"[^"]*"' "$TMP"/portal-*.js | grep -v '"\./portal-[A-Za-z0-9_-]*\.js"' >/dev/null; then
   echo "bundle imports something other than ./portal-* chunks; not syncing" >&2; exit 1
 fi
+# The stylesheets load nothing from elsewhere today: no @import, no url() but data:, no escapes.
+if grep -ohE '@import|url\([^)]*\)|image-set|\\[0-9a-fA-F]' "$TMP"/portal-*.css | grep -vE '^url\(["'"'"']?data:' >/dev/null; then
+  echo "a stylesheet loads something from elsewhere (@import, url(), image-set or an escape); not syncing" >&2; exit 1
+fi
+# These checks are tripwires, not a guarantee: the real gate is reading the diff before commit.
 (cd "$TMP" && shasum -a 256 portal-* > SHA256SUMS)
+# Fail closed: files that differ from the approved SHA256SUMS are only taken with ACCEPT=1,
+# after the new build has been read.
+if [ -f "$OUT/SHA256SUMS" ] && ! cmp -s "$OUT/SHA256SUMS" "$TMP/SHA256SUMS"; then
+  diff "$OUT/SHA256SUMS" "$TMP/SHA256SUMS" >&2 || true
+  if [ "${ACCEPT:-}" != "1" ]; then
+    echo "The widget build changed (above). Read it, then rerun with ACCEPT=1 to take it." >&2; exit 1
+  fi
+fi
 date -u +"%Y-%m-%d from $STORE" > "$TMP/VERSION.txt"
 mkdir -p "$OUT"
 rm -f "$OUT"/portal-* "$OUT"/SHA256SUMS "$OUT"/VERSION.txt
