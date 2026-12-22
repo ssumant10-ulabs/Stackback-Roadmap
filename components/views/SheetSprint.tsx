@@ -6,7 +6,7 @@ import { firebaseEnabled } from "@/lib/firebase";
 import {
   CYCLE, DEFAULT_TEMPLATE, ENV, ENVL, FLABEL, STATUS,
   buildMain, daysOf, defaultSprint, dm, effective, getConn, iso, joinWho, readAllTabs, saveSheet,
-  setConn, setConnUser, sprintsOf, subscribeSheet, toCSV, today, validUrl,
+  normalizeUrl, setConn, setConnUser, sprintsOf, subscribeSheet, toCSV, today, validUrl,
   type Day, type Env, type Focus, type Prio, type Row, type RowEdit, type SheetDoc, type SheetRow,
   type Status, type Weekday,
 } from "@/lib/sprintSheet";
@@ -442,9 +442,12 @@ sync: () => void; close: () => void;
   const [token, setToken] = useState("");
   const [msg, setMsg] = useState("");
   async function connect() {
-    if (!validUrl(url.trim())) return setMsg("That is not an Apps Script web app URL (it ends in /exec).");
-    if (token.trim().length < 12) return setMsg("Use the long TOKEN you set in the script.");
-    setConn({ url: url.trim(), token: token.trim() });
+    const u = normalizeUrl(url);
+    if (!u) return setMsg("Paste the Web app URL first.");
+    if (/\/dev$/.test(u)) return setMsg("That is the /dev test link. Use the /exec link from Deploy > Manage deployments.");
+    if (!validUrl(u)) return setMsg("That is not an Apps Script web app URL. Copy it from Deploy > Manage deployments; it ends in /exec.");
+    if (token.trim().length < 12) return setMsg("Paste the TOKEN you set in the script (the long random string, not the deployment ID).");
+    setConn({ url: u, token: token.trim() }); setUrl(u);
     try { const { tabs: t } = await readAllTabs(getConn()!); setMsg(`Connected. ${t.length} sprint tabs found; syncing now.`); setConnected(true); sync(); }
     catch (e) { setConn(null); setConnected(false); setMsg("Could not connect: " + (e instanceof Error ? e.message : e)); }
   }
@@ -458,8 +461,10 @@ sync: () => void; close: () => void;
         <div className="ss-mrow"><span className={"ss-pill " + (connected ? "ok" : "warn")}>{connected ? "Connected" : "Not connected"}</span>
           <label className="ss-blbl"><input type="checkbox" checked={hourly} onChange={(e) => { setHourly(e.target.checked); localStorage.setItem(SCHED_KEY, e.target.checked ? "60" : "0"); }} /> Sync every hour</label></div>
         <div className="ss-mrow">
-          <input className="ss-in" style={{ flex: 2 }} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/.../exec" />
-          <input className="ss-in" style={{ flex: 1 }} value={token} onChange={(e) => setToken(e.target.value)} type="password" placeholder={connected ? "TOKEN (saved)" : "TOKEN"} />
+          <label className="ss-field" style={{ flex: 2 }}>Web app URL (or the deployment ID)
+            <input className="ss-in" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/.../exec" autoFocus /></label>
+          <label className="ss-field" style={{ flex: 1 }}>Token (the one set in the script)
+            <input className="ss-in" value={token} onChange={(e) => setToken(e.target.value)} type="password" placeholder={connected ? "Saved" : "Paste the token"} /></label>
         </div>
         <div className="ss-mrow">
           <button className="ss-btn sm" onClick={connect}>Connect</button>

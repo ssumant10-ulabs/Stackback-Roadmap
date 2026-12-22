@@ -187,7 +187,15 @@ export function getConn(): Conn | null {
   try { return JSON.parse(localStorage.getItem(connKey()) || "null"); } catch { return null; }
 }
 export function setConn(c: Conn | null) { if (!who) return; if (c) localStorage.setItem(connKey(), JSON.stringify(c)); else localStorage.removeItem(connKey()); }
-export const validUrl = (u: string) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
+/** What people paste: the /exec link, the same with ?query or a trailing slash, or just the
+ *  deployment ID (AKfycb...). */
+export function normalizeUrl(raw: string): string {
+  let u = raw.trim().replace(/[?#].*$/, "").replace(/\/+$/, "");
+  if (/^AKfy[\w-]{20,}$/.test(u)) u = `https://script.google.com/macros/s/${u}/exec`;
+  return u;
+}
+/* Personal accounts get /macros/s/ID/exec; Workspace accounts often /a/macros/DOMAIN/s/ID/exec. */
+export const validUrl = (u: string) => /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u);
 
 async function call<T>(c: Conn, body: Record<string, unknown>): Promise<T> {
   /* text/plain keeps it a simple request, which Apps Script answers without a preflight. */
