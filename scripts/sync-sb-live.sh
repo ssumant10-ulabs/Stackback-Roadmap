@@ -1,22 +1,38 @@
 #!/bin/sh
 # Copies the live StackBack storefront widget (portal-blocks.js, its chunks and its three
 # stylesheets) into public/widget-lab/sb-live, so the Widget Lab's add-on preview runs the
-# same code shoppers see. Run again whenever the widget ships a new build.
-#   sh scripts/sync-sb-live.sh [store-domain]   (any store with the StackBack app; default the1970shop.com)
-set -e
+# same code shoppers see.
+#   sh scripts/sync-sb-live.sh [store-domain]   (a store with the StackBack app; default the1970shop.com)
+#
+# These files are served from this app's own origin, so treat a sync as a code change:
+# the source is a merchant domain, not a StackBack build host. Files land in a temp folder
+# first, only when every download succeeds do they replace the copy, and SHA256SUMS
+# records each file. Review `git diff --stat public/widget-lab/sb-live` and the hash
+# changes before committing; never commit a sync you have not looked at.
+set -eu
 STORE="${1:-the1970shop.com}"
-OUT="$(dirname "$0")/../public/widget-lab/sb-live"
+case "$STORE" in *[!a-z0-9.-]*|"") echo "store must be a bare domain" >&2; exit 1;; esac
+OUT="$(cd "$(dirname "$0")/.." && pwd)/public/widget-lab/sb-live"
 BASE="https://$STORE/apps/stackback-portal/assets"
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+get() { curl -fsSL --proto '=https' --proto-redir '=https' --max-redirs 2 -A "Mozilla/5.0" "$BASE/$1" -o "$TMP/$1"; }
+ok_name() { case "$1" in portal-[A-Za-z0-9_-]*.js) ;; *) echo "unexpected chunk name: $1" >&2; exit 1;; esac; }
+
+get portal-blocks.js
+for pass in 1 2; do
+  for f in $(cat "$TMP"/portal-*.js | grep -o '\./portal-[A-Za-z0-9_-]*\.js' | sort -u); do
+    f="${f#./}"; ok_name "$f"; [ -f "$TMP/$f" ] || get "$f"
+  done
+done
+for f in portal-assets.css portal-assets2.css portal-assets3.css; do get "$f"; done
+# The bundle must only import its own relative chunks: anything else means it changed shape.
+if grep -ohE '(import|export)[{}*A-Za-z0-9_$, ]*from"[^"]*"|import\("[^"]*"\)|import"[^"]*"' "$TMP"/portal-*.js | grep -v '"\./portal-[A-Za-z0-9_-]*\.js"' >/dev/null; then
+  echo "bundle imports something other than ./portal-* chunks; not syncing" >&2; exit 1
+fi
+(cd "$TMP" && shasum -a 256 portal-* > SHA256SUMS)
+date -u +"%Y-%m-%d from $STORE" > "$TMP/VERSION.txt"
 mkdir -p "$OUT"
-curl -fsSL -A "Mozilla/5.0" "$BASE/portal-blocks.js" -o "$OUT/portal-blocks.js"
-for f in $(grep -o '\./portal-[A-Za-z0-9_-]*\.js' "$OUT/portal-blocks.js" | sort -u); do
-  curl -fsSL -A "Mozilla/5.0" "$BASE/${f#./}" -o "$OUT/${f#./}"
-done
-for f in $(cat "$OUT"/portal-*.js | grep -o '\./portal-[A-Za-z0-9_-]*\.js' | sort -u); do
-  [ -f "$OUT/${f#./}" ] || curl -fsSL -A "Mozilla/5.0" "$BASE/${f#./}" -o "$OUT/${f#./}"
-done
-for f in portal-assets.css portal-assets2.css portal-assets3.css; do
-  curl -fsSL -A "Mozilla/5.0" "$BASE/$f" -o "$OUT/$f"
-done
-date -u +"%Y-%m-%d from $STORE" > "$OUT/VERSION.txt"
-ls -la "$OUT"
+rm -f "$OUT"/portal-* "$OUT"/SHA256SUMS "$OUT"/VERSION.txt
+cp "$TMP"/portal-* "$TMP"/SHA256SUMS "$TMP"/VERSION.txt "$OUT"/
+cat "$OUT/SHA256SUMS"
+echo "Review before committing: git diff --stat -- public/widget-lab/sb-live"
