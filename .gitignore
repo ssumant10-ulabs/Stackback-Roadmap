@@ -45,3 +45,6 @@ next-env.d.ts
 
 # landing page lab build scratch
 /.lp-build/
+
+# scripts/sync-sb-live.sh holds a changed widget build here until it is accepted
+/.sb-live-quarantine/
