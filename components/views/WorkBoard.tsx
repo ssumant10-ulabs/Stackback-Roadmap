@@ -14,7 +14,7 @@ import { StatusButton } from "../bits";
 import { CommentsThread } from "../CommentsThread";
 import CardDetail from "./CardDetail";
 import { CardExpand } from "./CardExpand";
-import SprintBoard from "./SprintBoard";
+import SheetSprint from "./SheetSprint";
 import { PRIORITIES } from "@/lib/constants";
 import { IcFilter, IcPlus } from "../icons";
 import { useAppUi } from "../appui";
@@ -48,7 +48,7 @@ export function WorkBoard() {
   /* The sprint is not a sixth column set, so it is not in BOARD_VIEWS: it reads the same
      cards a different way, by commitment rather than by stage. Local state, and picking any
      lens tab leaves it. */
-  const [sprint, setSprint] = useState(false);
+  const [sprint, setSprint] = useState(true);
 
   const all = s.boardCards();
   const filter = s.ui.filter;
@@ -168,18 +168,19 @@ export function WorkBoard() {
             the same cards. The Backlog is up here because it is not a team's board — it is
             everything no team has — and one level down it read as a fourth team. */}
         <nav className="wb-tabs wb-tabs-top" role="tablist" aria-label="Views">
+          {/* Sprint first and open by default: it is what the team works from each week. It
+              reads the Sprint tabs of the Tickets & Sprint sheet, see SheetSprint. */}
+          <button role="tab" aria-selected={sprint}
+            className={"wb-tab" + (sprint ? " on" : "")}
+            onClick={() => setSprint(true)}>
+            Sprint
+          </button>
           <button role="tab" aria-selected={!sprint && TEAM_LENSES.includes(view)}
             className={"wb-tab" + (!sprint && TEAM_LENSES.includes(view) ? " on" : "")}
             onClick={() => { setSprint(false); if (!TEAM_LENSES.includes(view)) s.setBoardView("pm"); }}>
             {/* No count: the three sub-tabs each carry their own, and a fourth number over
                 them only reads as a fourth board. */}
             Team board
-          </button>
-          <button role="tab" aria-selected={sprint}
-            className={"wb-tab" + (sprint ? " on" : "")}
-            onClick={() => setSprint(true)}>
-            Sprint
-            <em>{cards.filter((c) => cardPriority(c.node ?? c.feature) === 1).length}</em>
           </button>
           <button role="tab" aria-selected={!sprint && view === "roadmap"}
             className={"wb-tab" + (!sprint && view === "roadmap" ? " on" : "")}
@@ -212,7 +213,7 @@ export function WorkBoard() {
         {/* Fixed to the right of the row, not pushed there by the tabs: the tab strip is a
             different width on every lens, so `margin-left: auto` moved Filter and Add task
             every time you switched. */}
-        <span className="wb-actions">
+        {!sprint && <span className="wb-actions">
           {/* Two filters, two questions. "Who" is the team and person popover; "What" is the
               kind of work. They were a popover and a loose row of capsules, which read as one
               control and a decoration. */}
@@ -256,18 +257,17 @@ export function WorkBoard() {
           <button type="button" className="btn primary" onClick={() => ui.openAddTask(sprint ? 1 : 2)}>
             <IcPlus /> {sprint ? "Add to sprint" : "Add task"}
           </button>
-        </span>
+        </span>}
 
         <p className="wb-blurb">
-          {sprint ? "One week in a single view, drawn on the dates. Everything a team is holding is in it, plus anything on Now." : def.blurb}
+          {sprint ? "The sprint tabs of the Tickets & Sprint sheet, synced hourly. Start, env, assignees, day and focus are set here." : def.blurb}
           {!sprint && elsewhere.unowned > 0 && <> <span className="wb-else">{elsewhere.unowned} card{elsewhere.unowned === 1 ? "" : "s"} nobody has taken, in the backlog.</span></>}
           {!sprint && elsewhere.owned > 0 && <> <span className="wb-else">{elsewhere.owned} more on the other boards.</span></>}
           {filter && <> <span className="wb-else">Filtered to {filter.name}.</span></>}
         </p>
       </div>
 
-      {sprint && <SprintBoard cards={cards} onOpen={setDetail}
-        order={comparator(sort, addedAt)} sorted={sort !== "board"} />}
+      {sprint && <SheetSprint />}
 
       {/* An empty column takes a sliver, not a share. Seven equal columns with five of them
           saying "Nothing here" pushed the two that hold the work off the screen. */}
