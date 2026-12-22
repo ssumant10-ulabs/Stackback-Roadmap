@@ -2639,7 +2639,7 @@ select.wb-prio {
 }
 
 /* ---- Sprint tab (components/views/SheetSprint.tsx), scoped to .ss ---- */
-.ss{--ss-iss:#C4551A;--ss-rdm:#2560C4;--iss:var(--ss-iss);--rdm:var(--ss-rdm);
+.ss{--line:var(--border);--line-2:var(--border-2);--ss-iss:#C4551A;--ss-rdm:#2560C4;--iss:var(--ss-iss);--rdm:var(--ss-rdm);
   --iss-soft:color-mix(in srgb,var(--ss-iss) 16%,var(--card));--rdm-soft:color-mix(in srgb,var(--ss-rdm) 14%,var(--card));
   --mix-soft:var(--sunken);--prog:#A9760A;--prog-soft:color-mix(in srgb,#A9760A 18%,var(--card));
   --ss-start:color-mix(in srgb,var(--brand) 26%,var(--card));--primary:var(--ink);--primary-ink:var(--card);font-size:14px}
@@ -2789,3 +2789,4 @@ select.wb-prio {
 .ss .ss-apop{display:block}
 .ss .ss-scrim{display:grid}
 .ss .ss-modal{width:min(640px,100%)}
+.ss .ss-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--ink-2)}
