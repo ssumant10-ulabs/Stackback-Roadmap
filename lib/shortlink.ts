@@ -31,6 +31,9 @@ export async function saveLink(kind: "w" | "l", page: string, code: string, id =
 /* One short link per settings code per page load, so Copy and Open share it. */
 const made = new Map<string, string>();
 
+/** The short link already made for these settings on this page load, if any. */
+export const madeShort = (kind: "w" | "l", page: string, code: string): string | undefined => made.get(kind + "|" + page + "|" + code);
+
 export async function shortLink(kind: "w" | "l", page: string, code: string, longUrl: string): Promise<string> {
   const key = kind + "|" + page + "|" + code;
   const hit = made.get(key);
@@ -40,12 +43,4 @@ export async function shortLink(kind: "w" | "l", page: string, code: string, lon
   const url = `${originFor()}/${kind}/${id}`;
   made.set(key, url);
   return url;
-}
-
-/** Opens the preview in a new tab on its short link. The tab opens first (inside the click, so
- *  pop-up blockers allow it) and is pointed at the link once it exists. */
-export async function openShort(kind: "w" | "l", page: string, code: string, longUrl: string): Promise<void> {
-  const w = window.open("", "_blank");
-  const url = await shortLink(kind, page, code, longUrl);
-  if (w) { w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noreferrer");
 }

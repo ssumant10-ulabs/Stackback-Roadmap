@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readUpload, saveUpload } from "@/lib/help/labstore";
-import { openShort, shortLink } from "@/lib/shortlink";
+import { shortLink } from "@/lib/shortlink";
+import OpenLink from "./OpenLink";
 import { sharePage } from "@/lib/help/pageshare";
 
 /** Widget lab: every StackBack storefront widget, placed on a real product form, in the
@@ -353,13 +354,6 @@ export default function WidgetLab() {
       shared.current = { up, pg: r.pg, pn: r.pn };
     }
     return encode({ ...s, src: { pg: shared.current.pg, pn: shared.current.pn, name: s.src?.name } });
-  };
-  const openPreview = async () => {
-    const w = window.open("", "_blank");
-    const c = await shareCode();
-    if (!c) { w?.close(); return; }
-    const url = await shortLink("w", "pdp", c, shareUrl(c));
-    if (w) { w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noreferrer");
   };
   const copy = async (what: "share" | "lab") => {
     let url = labUrl();
@@ -883,8 +877,9 @@ export default function WidgetLab() {
               <button type="button" className={view === "mobile" ? "on" : ""} onClick={() => setView("mobile")}>Mobile</button>
             </div>
             <p className="hc-labname"><b>{item.name}</b><span>{item.hint}</span></p>
-            <button type="button" className="hc-btn ghost"
-              onClick={() => mode === "upload" ? void openPreview() : openShort("w", "pdp", code, shareUrl())}>Open</button>
+            {/* An uploaded page lives in this browser's storage: Open shows it here on the long link;
+                Copy share link is what saves it for other browsers. */}
+            <OpenLink kind="w" page="pdp" code={code} longUrl={`/widget-lab/pdp.html#c=${code}`} short={mode !== "upload"} />
             <button type="button" className="hc-btn primary" onClick={() => copy("share")} disabled={busy === "share"}>
               {busy === "share" ? "Saving page…" : copied === "share" ? "Link copied" : "Copy share link"}
             </button>

@@ -140,6 +140,7 @@
 .hc-btn:hover { background: var(--card-2); }
 .hc-btn:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 2px; }
 .hc-btn.ghost { background: transparent; }
+.hc-openlink { display: inline-flex; align-items: center; text-decoration: none; }
 .hc-btn.primary { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
 .hc-btn.primary:hover { filter: brightness(1.08); }
 .hc-int { background: var(--brand); color: var(--brand-ink); border-color: transparent; }
