@@ -177,12 +177,16 @@ export async function saveSheet(patch: SheetDoc): Promise<void> {
 }
 
 /* ---- the Apps Script web app (read-only) ---------------------------------------------- */
-const CONN_KEY = "sb-sprint-pull";
+/* Kept per signed-in user, so another account on the same browser does not inherit it. */
+let who = "";
+export const setConnUser = (email: string | null | undefined) => { who = (email || "").toLowerCase(); };
+const connKey = () => "sb-sprint-pull:" + who;
 export interface Conn { url: string; token: string }
 export function getConn(): Conn | null {
-  try { return JSON.parse(localStorage.getItem(CONN_KEY) || "null"); } catch { return null; }
+  if (!who) return null;
+  try { return JSON.parse(localStorage.getItem(connKey()) || "null"); } catch { return null; }
 }
-export function setConn(c: Conn | null) { if (c) localStorage.setItem(CONN_KEY, JSON.stringify(c)); else localStorage.removeItem(CONN_KEY); }
+export function setConn(c: Conn | null) { if (!who) return; if (c) localStorage.setItem(connKey(), JSON.stringify(c)); else localStorage.removeItem(connKey()); }
 export const validUrl = (u: string) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
 
 async function call<T>(c: Conn, body: Record<string, unknown>): Promise<T> {
@@ -198,15 +202,21 @@ export async function readAllTabs(c: Conn): Promise<{ tabs: SheetTab[]; skipped:
   const out: SheetTab[] = [], skipped: string[] = [];
   for (let i = 0; i < tabs.length; i += 5) {
     const part = await Promise.all(tabs.slice(i, i + 5).map((t) =>
-      call<{ values: string[][] }>(c, { action: "read", tab: t }).then((j) => ({ t, values: j.values }), () => ({ t, values: null }))));
+      call<{ values: string[][] }>(c, { action: "read", tab: t }).then((j) => ({ t, values: j.values }))));
+    /* A failed read throws above and aborts the whole sync, so a network blip can never
+       save a partial list over the team's sprints. Only a tab that was read but is not a
+       sprint (no Sprint header) is skipped. */
     for (const { t, values } of part) {
-      try { if (!values) throw 0; out.push({ name: t, rows: parseGrid(values) }); } catch { skipped.push(t); }
+      try { out.push({ name: t, rows: parseGrid(values) }); } catch { skipped.push(t); }
     }
   }
   return { tabs: out, skipped };
 }
 
 /* ---- the 7-column format, for Copy for sheet and CSV --------------------------------- */
+/** A cell starting with = + - @ would run as a formula when pasted or opened in a
+ *  spreadsheet; a leading apostrophe makes Sheets and Excel keep it as text. */
+export const safeCell = (v: string) => (/^[=+\-@\t\r]/.test(v) ? "'" + v : v);
 export const mainRow = (r: Row) => [r.num, r.mod, r.epic, r.task, r.kindText || (r.kind === "issue" ? "Issue" : "Roadmap"), r.whoText != null ? r.whoText : joinWho(r.who), statusCell(r)];
 const escH = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 /** An HTML table whose rowspans paste into Sheets as merged Module / Epic cells, plus TSV. */
@@ -218,7 +228,7 @@ export function buildMain(rows: Row[]): { html: string; tsv: string } {
   const values: string[][] = [MAIN.slice()];
   let html = `<table><thead><tr>${MAIN.map((h) => `<th><b>${h}</b></th>`).join("")}</tr></thead><tbody>`;
   list.forEach((r, i) => {
-    const v = mainRow(r);
+    const v = mainRow(r).map((x) => safeCell(String(x ?? "")));
     const ms = i === 0 || modKey(list[i - 1]) !== modKey(r) ? span(i, modKey) : 0;
     const es = i === 0 || epKey(list[i - 1]) !== epKey(r) ? span(i, epKey) : 0;
     html += `<tr><td>${cell(v[0])}</td>` + (ms ? `<td rowspan="${ms}" style="vertical-align:middle">${cell(v[1])}</td>` : "")
@@ -232,10 +242,10 @@ export function buildMain(rows: Row[]): { html: string; tsv: string } {
 }
 export function toCSV(rows: Row[], days: Day[], focus: Record<string, Focus>): string {
   const head = [...MAIN, "Env", "Priority", "Day", "Day focus", "Started", "Completed"];
-  const q = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const q = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const body = rows.slice().sort((a, b) => a.ord - b.ord).map((r) => {
     const d = days.find((x) => x.k === r.day);
     return [...mainRow(r), ENVL[r.env] || "", r.prio, d ? `${d.d} ${d.n}`.trim() : "", d ? FLABEL[focus[d.k]] : "", r.started, r.done];
   });
-  return "\ufeff" + [head, ...body].map((r) => r.map((v) => q(String(v ?? ""))).join(",")).join("\n");
+  return "\ufeff" + [head, ...body].map((r) => r.map((v, i) => q(i === 0 && r === head ? String(v) : safeCell(String(v ?? "")))).join(",")).join("\n");
 }

@@ -2,10 +2,11 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactElement } from "react";
 import { useStore } from "@/lib/store";
 import { useAuth } from "../AuthGate";
+import { firebaseEnabled, isOwner } from "@/lib/firebase";
 import {
   CYCLE, DEFAULT_TEMPLATE, ENV, ENVL, FLABEL, STATUS,
   buildMain, daysOf, defaultSprint, dm, effective, getConn, iso, joinWho, readAllTabs, saveSheet,
-  setConn, sprintsOf, subscribeSheet, toCSV, today, validUrl,
+  setConn, setConnUser, sprintsOf, subscribeSheet, toCSV, today, validUrl,
   type Day, type Env, type Focus, type Prio, type Row, type RowEdit, type SheetDoc, type SheetRow,
   type Status, type Weekday,
 } from "@/lib/sprintSheet";
@@ -54,6 +55,10 @@ function nextEdit(prev: RowEdit | undefined, s: SheetRow, ch: Change): RowEdit {
 export default function SheetSprint() {
   const st = useStore();
   const { user } = useAuth();
+  /* Only owners connect and sync, since a sync replaces what the whole team sees. Without
+     Firestore (a local copy) there is no sign-in and nothing shared. */
+  const canSync = !firebaseEnabled || isOwner(user?.email);
+  setConnUser(firebaseEnabled ? user?.email : "local");
   const [docd, setDocd] = useState<SheetDoc | null>(null);
   const [pick, setPick] = useState<string | null>(null);
   const [lens, setLens] = useState<Lens>("sheet");
@@ -84,12 +89,13 @@ export default function SheetSprint() {
 
   /* ---- sync: sheet to dashboard only ---- */
   async function sync(auto = false) {
-    const c = getConn();
-    if (!c) { if (!auto) setSettings(true); return; }
+    const c = canSync ? getConn() : null;
+    if (!c) { if (!auto && canSync) setSettings(true); return; }
     if (syncing) return;
     setSyncing(true);
     try {
       const { tabs, skipped } = await readAllTabs(c);
+      if (!tabs.length && docRef.current?.tabs?.length) throw new Error("the sheet returned no sprint tabs, so the saved sprints were kept");
       await save({ tabs, syncedAt: new Date().toISOString(), syncedBy: user?.email?.split("@")[0] || "" });
       const n = tabs.reduce((a, t) => a + t.rows.length, 0);
       setSyncMsg(`${tabs.length} sprints, ${n} rows${skipped.length ? `. Skipped (no Sprint header): ${skipped.join(", ")}` : ""}`);
@@ -250,7 +256,7 @@ export default function SheetSprint() {
   if (!sp) return (
     <div className="ss"><div className="ss-panel ss-emptybox">
       <b>No sprints yet.</b> The Sprint tab reads the &ldquo;Sprint ...&rdquo; tabs of the Tickets &amp; Sprint sheet.
-      <button className="ss-btn pri sm" onClick={() => setSettings(true)}>Connect the sheet</button>
+      {canSync && <button className="ss-btn pri sm" onClick={() => setSettings(true)}>Connect the sheet</button>}
     </div>{settings && <Settings connected={connected} setConnected={setConnected} hourly={hourly} setHourly={setHourly} sync={() => sync()} close={() => setSettings(false)} />}</div>
   );
 
@@ -283,8 +289,8 @@ export default function SheetSprint() {
           <span className="ss-pill" title={syncMsg}>{syncedLabel}{connected && hourly ? " · hourly" : ""}</span>
           <span className="ss-grow" />
           {flash && <span className="ss-msg">{flash}</span>}
-          <button className="ss-btn pri sm" disabled={syncing} onClick={() => sync()} title="Read the sprint tabs into the dashboard. Nothing is written to the sheet.">{syncing ? "Syncing…" : "Sync from sheet"}</button>
-          <button className="ss-btn sm" onClick={() => setSettings(true)}><span className={"ss-syncdot" + (connected ? " ok" : "")} />Sheet settings</button>
+          {canSync && <><button className="ss-btn pri sm" disabled={syncing} onClick={() => sync()} title="Read the sprint tabs into the dashboard. Nothing is written to the sheet.">{syncing ? "Syncing…" : "Sync from sheet"}</button>
+          <button className="ss-btn sm" onClick={() => setSettings(true)}><span className={"ss-syncdot" + (connected ? " ok" : "")} />Sheet settings</button></>}
           <button className="ss-btn sm" onClick={copyForSheet} title="Copy in the Sprint tab format: # | Module | Epic | Task | Roadmap / Issue | Assignee | Status">Copy for sheet</button>
           <button className="ss-btn sm" onClick={exportCSV}>Export CSV</button>
           <button className="ss-btn sm" onClick={copyUpdate}>Copy the update</button>
